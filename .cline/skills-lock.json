@@ -1,0 +1,173 @@
+[
+  {
+    "name": "frontend-design",
+    "source": "https://github.com/Junaid-PK/frontend-design-skill",
+    "commit": "5623a21235aa7949b3968dd48f54e147d31ce2b2",
+    "source_directory": "frontend-design",
+    "license": "Apache-2.0",
+    "files": {
+      "LICENSE": "eb3d7b5485466acbd81f2b496f595ab637d2792e268206b27d99e793bdb67549",
+      "PROVENANCE.md": "3e7249fee10e5ac94a212cb1b4d917dc6017d054411c9b7867c008767cc5ad36",
+      "SKILL.md": "cecb8d17ef2a5065f70c913571f56bc73db7aec03b660e2a5dbad0a1c99c5fae"
+    }
+  },
+  {
+    "name": "test-driven-development",
+    "source": "https://github.com/obra/superpowers",
+    "commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+    "source_directory": "skills/test-driven-development",
+    "license": "MIT",
+    "files": {
+      "LICENSE": "0da33ed814ee87e72db078f489c4447af72f13d9f25d9e17476f32efd77705fc",
+      "PROVENANCE.md": "313ba9507b4cfeb2714f6107ba9c983c4690c27ad4395a891d1a06663ca87d94",
+      "SKILL.md": "09b9fc39bfe8aba5397957a28f46e65dc2124d7f8d880731fd96968bf7543afb",
+      "writing-good-tests.md": "51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1"
+    }
+  },
+  {
+    "name": "systematic-debugging",
+    "source": "https://github.com/obra/superpowers",
+    "commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+    "source_directory": "skills/systematic-debugging",
+    "license": "MIT",
+    "files": {
+      "condition-based-waiting-example.ts": "40ae5ebe497fdf310200e43fe986552546d0a22837c0d39e855db1cfd33eb88e",
+      "condition-based-waiting.md": "e89fec8400d6cd50f43407cec9fab50976ba4d55d0ec2eb51c0bd68036b54c26",
+      "CREATION-LOG.md": "c24733a5b1821bd6bed1fc950261f0b9f4e90097e0bbb96459d8179713730789",
+      "defense-in-depth.md": "1e175fb86fc357e58c6aebf5441e481e1b7868b4380c0456b63a17eefbd18ba7",
+      "find-polluter.sh": "dd7b8f13c4cc2a24b33ff87b18da9248f3e1c80a085c3316224f69ff0fa5c43c",
+      "LICENSE": "0da33ed814ee87e72db078f489c4447af72f13d9f25d9e17476f32efd77705fc",
+      "PROVENANCE.md": "55ac5c50b58d3550879113d2a58d6f1803706b3cdde07fca79ff203dec18a445",
+      "root-cause-tracing.md": "75b933b6a8c40bdb2031b10f21654395b56ec6ab6bc7b018c18d3fe57aeb7fb8",
+      "SKILL.md": "705166e18ecb2014035645dad655bba045c0717a7ca2d04597946b2d7008d342",
+      "test-academic.md": "fe2ba480d78ac0d686dc025f41c2a32a43d642bf533f91b0c6053a04d35d6486",
+      "test-pressure-1.md": "0b6a915db0054577819834c79be9eb614e97bddba10d73768e1fbe91cfed048a",
+      "test-pressure-2.md": "b2030aeffba07050e8ad573ddf87486457c4a016a786bb326235bebd856f2016",
+      "test-pressure-3.md": "96b50a52e2c7989c9cf20fb752c47c1e9a3a70dc362f8f7989f8f5b64dac7708"
+    }
+  },
+  {
+    "name": "verification-before-completion",
+    "source": "https://github.com/obra/superpowers",
+    "commit": "bb92a77741419a4ab5f06e711a283343f1ada0c3",
+    "source_directory": "skills/verification-before-completion",
+    "license": "MIT",
+    "files": {
+      "LICENSE": "0da33ed814ee87e72db078f489c4447af72f13d9f25d9e17476f32efd77705fc",
+      "PROVENANCE.md": "d053616d1d4d5d60975b2e27d25e75403ad319cbc5e96310076196bf1399541a",
+      "SKILL.md": "fb962c347ea4fa53c655f0ed05ee690d5695ab79d5311f6a95a45b20eb9aa936"
+    }
+  },
+  {
+    "name": "property-based-testing",
+    "source": "https://github.com/trailofbits/skills",
+    "commit": "442fc9d6c89b1e937e6f7a477e7071ea75fcbea4",
+    "source_directory": "plugins/property-based-testing/skills/property-based-testing",
+    "license": "CC-BY-SA-4.0",
+    "files": {
+      "assets/trail-of-bits-mark.svg": "471d8587dce637c2603fa29b91aa73a6b5414bfd109cf38d1262c712213703cb",
+      "LICENSE": "fcc8a87920214067b4f9f81aceec79d4593e70184c25fe81f0e880ab30347856",
+      "PROVENANCE.md": "8f24165c60533fea04aa9a93a56bc32dd2c111f198c4d2df7162f3c3bbd2e1cd",
+      "README.md": "3a06b8efcc56e5b2d88c4d8d965433c4c06da9c45592c1870173d117c17b0318",
+      "references/generating.md": "48002c077546f736ab4fdc0bc1b3168801d3b0d5ea5f3c092917b4e1525b5ddf",
+      "references/interpreting-failures.md": "979dfc10ff760a56ae414aa8a5af062de62de7fc2c9350e05791384722c588dd",
+      "references/libraries.md": "38d60f1e03ad21c8b82dce8eab348fbe2f0ca4696bdc7f39f51a7aaecb507aa9",
+      "references/refactoring.md": "97226386484b0f063dbfce35c7567b8b214b1363d7f9198571fbe33380afe286",
+      "references/reviewing.md": "97ae11723f090d08c6575d26c6a7709404b68849d52123e5a83a63a1336a3022",
+      "SKILL.md": "8d3f907e59fc7c3234df4c9c0b19e740be4071eff8eb207dcbce75810a96b483"
+    }
+  },
+  {
+    "name": "sharp-edges",
+    "source": "https://github.com/trailofbits/skills",
+    "commit": "442fc9d6c89b1e937e6f7a477e7071ea75fcbea4",
+    "source_directory": "plugins/sharp-edges/skills/sharp-edges",
+    "license": "CC-BY-SA-4.0",
+    "files": {
+      "assets/trail-of-bits-mark.svg": "471d8587dce637c2603fa29b91aa73a6b5414bfd109cf38d1262c712213703cb",
+      "LICENSE": "fcc8a87920214067b4f9f81aceec79d4593e70184c25fe81f0e880ab30347856",
+      "PROVENANCE.md": "52bf6e6783e4bf0ab9efa1d43f919bbc068b69a8cb517a0cd3fa7ed2bd5b1c9a",
+      "references/auth-patterns.md": "82c8a34b333569b7a959b1c89588f7f4f35694791e94c2572785347f0f684c15",
+      "references/case-studies.md": "c37a26a9ef07b5a2f8d05ad2aab200c6c3edcb0b4092150b44d06ac7c40a29f5",
+      "references/config-patterns.md": "a083a3d8a04dc6c1758fc9ba069df388525c67c46d562ae47e3d99dd47228961",
+      "references/crypto-apis.md": "68ce266af1344f46de3ac2b21db7c3e8e9193dc6edb23ef723cbed9aa5439fa7",
+      "references/lang-c.md": "a20e264fbd276ce69706b89540bac5caeb0e4d058aff0028fb765a979bbaf8d2",
+      "references/lang-csharp.md": "e5d27a9b5c224455679b55873c6d5529ea9e85483a064fa0f22be64523240eb3",
+      "references/lang-go.md": "0f7b5041258db8dffe4e32ba874fbd12f20e4cc034089a6cef3f87906d9f1912",
+      "references/lang-java.md": "d6933c64f24d3d74ef6dcd09b64212f0d20cd8165bc940a6996355f3c82f121d",
+      "references/lang-javascript.md": "150899651fd15a8705b82a3900de0f9b8eea7fd27903e0e7e972b8e3f60adedd",
+      "references/lang-kotlin.md": "1bfde8d81258d8378dfb8ba4bd8b8012e7fae75cf0c3e8ea39ec4b3c23313f5f",
+      "references/lang-php.md": "c0db9d912d800f82295fc2ec06021e5719a274ff210d9100b6ae2b36d96dd597",
+      "references/lang-python.md": "e3c9e39cd61943d8a50d0ec5b9a7c23c6cf4e0ac0f59355b3d33dc92a68277d4",
+      "references/lang-ruby.md": "8e02eefda7997c7ac3bab158da1d2b35be11111af04591ca447f0d73450a1e52",
+      "references/lang-rust.md": "40d2ca013920d2d7e6c49cba8ff22553781175f8065a978b4ceb6d6fde89205d",
+      "references/lang-swift.md": "c1a4ebb1c3d5a67029b389d7cfeceaa460e22e324dfce7d8806a517138d13b47",
+      "references/language-specific.md": "dda9c1fc177c23d6b94f2e0f525bcea326ca933bbb9c32f8c25fabfea9065b62",
+      "SKILL.md": "6a43c62bdd1465d7e81fd33cffdfe312417c8b2bff7dc188887ed8762557f334"
+    }
+  },
+  {
+    "name": "differential-review",
+    "source": "https://github.com/trailofbits/skills",
+    "commit": "442fc9d6c89b1e937e6f7a477e7071ea75fcbea4",
+    "source_directory": "plugins/differential-review/skills/differential-review",
+    "license": "CC-BY-SA-4.0",
+    "files": {
+      "adversarial.md": "b2958140e37cf445c42a18b4a9e209af155dd4c251f6017db406e3b33b5be2ca",
+      "assets/trail-of-bits-mark.svg": "471d8587dce637c2603fa29b91aa73a6b5414bfd109cf38d1262c712213703cb",
+      "LICENSE": "fcc8a87920214067b4f9f81aceec79d4593e70184c25fe81f0e880ab30347856",
+      "methodology.md": "1ac704083312e2f440f9e368f65564d86d5b1699d55e703be26357ca78f67fa8",
+      "patterns.md": "c5b97894724659678f04a02c890c10f3d98eaa76c37c7dd8451eef398bd606e7",
+      "PROVENANCE.md": "5f34171180acd5d90f25d50e34ca8a532a7973f684f3a7c79b059a6af2e3dedb",
+      "reporting.md": "73d250e8391d8ee0af403ac348ac1d588bdb3b3f8c5df115987c8e6ddd32e446",
+      "SKILL.md": "41a26bd792fad4e1d4d9ce690a6761ae999ed1e04aecaca321cf98fb1310b685"
+    }
+  },
+  {
+    "name": "supply-chain-risk-auditor",
+    "source": "https://github.com/trailofbits/skills",
+    "commit": "442fc9d6c89b1e937e6f7a477e7071ea75fcbea4",
+    "source_directory": "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor",
+    "license": "CC-BY-SA-4.0",
+    "files": {
+      "assets/trail-of-bits-mark.svg": "471d8587dce637c2603fa29b91aa73a6b5414bfd109cf38d1262c712213703cb",
+      "LICENSE": "fcc8a87920214067b4f9f81aceec79d4593e70184c25fe81f0e880ab30347856",
+      "PROVENANCE.md": "8391fc472f660a5bb1ab454313a434cb67201066bcbc415d65683f9dcfff26ec",
+      "scripts/collect.py": "bc4a1adb89ddacc9c0f774eeee5161a31f0bae584c5db662723830ed41a44e7e",
+      "scripts/model.py": "edc7744a68c9e98531fbddcdfc1a9c9736a3dafce4cfcffaeb982326aadfe32e",
+      "scripts/pyproject.toml": "ad18d34d05315e1f76a220c1faa5997f2043cdde0b5236028debc0d404a93003",
+      "scripts/render.py": "7da6ff020644af2e43e7b3d40fca959c0172bdf39e08f02fdd3907ca59ece07d",
+      "scripts/sources.py": "6a0175ad1846c1f52ba2ccc81c0b1e09f3b2d11e9f4ded94e507aa14b92e04cc",
+      "scripts/test_collect.py": "2f6eddb684644c0cd811de14bdfc888c396d37865acddbb81df581cf1d7482b0",
+      "scripts/test_model.py": "fb963b294584e7f438f0dd516aa6f70e84ee7c1b922fa221fd651e4aa3b853bf",
+      "scripts/test_render.py": "f1b55e75d1c0a7b9f1f2eca0d24bd09b9222292d436eab7968f5c269b2836ad3",
+      "scripts/test_sources.py": "80d3059cde3dd2798a95124e60d42fec934cdf47d32f8355a17bd3e72d7ee259",
+      "scripts/uv.lock": "a17420429deb3ce64c33b57b0073869d8659cbf38617f15261654e41686830da",
+      "SKILL.md": "1bb74e197d791b2970f14b8e365fee5e2d746be36f1b4ce07c636d865bc13484"
+    }
+  },
+  {
+    "name": "insecure-defaults",
+    "source": "https://github.com/trailofbits/skills",
+    "commit": "442fc9d6c89b1e937e6f7a477e7071ea75fcbea4",
+    "source_directory": "plugins/insecure-defaults",
+    "license": "CC-BY-SA-4.0",
+    "files": {
+      "LICENSE": "fcc8a87920214067b4f9f81aceec79d4593e70184c25fe81f0e880ab30347856",
+      "PROVENANCE.md": "0209127e930df16c2fa063d48ffe87fc728e58cd294ccd32c311dfc926bc1cc1",
+      "references/debug-features.json": "4837f9fd3c21aeead3d0e15f7e92f9e18b94cf2a90c1f38df72f58f82d97bc7b",
+      "references/debug-features.md": "ea9f5b3cb520de4495b0ba45572b06a45bb94a53b711071b9afa5a9983105b0a",
+      "references/default-credentials.json": "c96832f1d475300e209a860760baa0204c6569372f17e33ce45f06ca370fb553",
+      "references/default-credentials.md": "97a98e6c966d6455d3cafd2909bbdbd671cb7ca0566c305c04ec0251b736c587",
+      "references/fail-open-security.json": "177510b93378915560149b3b2946a8eefe091d553b55950f9aeeb70836d31a85",
+      "references/fail-open-security.md": "9ae665bbb16258144bb50729ad6cc16e145b724b5fda7f20d358a9e15efd6ba8",
+      "references/fallback-secrets.json": "87de572e7b2c780e197ca1086b6489bb881ef302ba04ee8251179c88f660c3c9",
+      "references/fallback-secrets.md": "378453bc11f754be686c425825ac6994fa4e3b3cde9824674fa7fd43f1e9a570",
+      "references/permissive-access.json": "df2dade1f75b6960ca256bd0bd2f99c8c03fd251022c19072489ea4e8564e075",
+      "references/permissive-access.md": "feb685cbef8d6f6e2256e6379b56e957b41dcec5f931449cf04b128c39cc3b09",
+      "references/weak-crypto.json": "8bcd2933d413b714c4c6aa8bfeb3a91bf6585f3cf015c89f01889bfc1863846e",
+      "references/weak-crypto.md": "adfcb3221a35252e7364770a86ddb1e2258e133bec78289b2800735e4f6b9c53",
+      "SKILL.md": "25d48d14f19d0817296da956b2e4b697d732a7e8600f12e25e707ff9e70b4708"
+    }
+  }
+]

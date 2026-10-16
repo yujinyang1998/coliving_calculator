@@ -1,0 +1,114 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "Overview"
+      }
+    },
+    {
+      "path": "pages/bills/index",
+      "style": {
+        "navigationBarTitleText": "Bills"
+      }
+    },
+    {
+      "path": "pages/bill-add/index",
+      "style": {
+        "navigationBarTitleText": "Add bill"
+      }
+    },
+    {
+      "path": "pages/bill-detail/index",
+      "style": { "navigationBarTitleText": "Bill details" }
+    },
+    {
+      "path": "pages/invoice-detail/index",
+      "style": { "navigationBarTitleText": "Invoice details" }
+    },
+    {
+      "path": "pages/splitting/index",
+      "style": {
+        "navigationBarTitleText": "Splitting rules"
+      }
+    },
+    {
+      "path": "pages/attendance/index",
+      "style": {
+        "navigationBarTitleText": "Attendance"
+      }
+    },
+    {
+      "path": "pages/balances/index",
+      "style": {
+        "navigationBarTitleText": "Statements & balances"
+      }
+    },
+    {
+      "path": "pages/people/index",
+      "style": {
+        "navigationBarTitleText": "People & rooms"
+      }
+    },
+    {
+      "path": "pages/settings/index",
+      "style": {
+        "navigationBarTitleText": "Household settings"
+      }
+    },
+    {
+      "path": "pages/households/index",
+      "style": {
+        "navigationBarTitleText": "My households"
+      }
+    },
+    {
+      "path": "pages/household-add/index",
+      "style": {
+        "navigationBarTitleText": "Create household"
+      }
+    },
+    {
+      "path": "pages/join/index",
+      "style": {
+        "navigationBarTitleText": "Join household"
+      }
+    },
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "Login"
+      }
+    },
+    {
+      "path": "pages/register/index",
+      "style": {
+        "navigationBarTitleText": "Register"
+      }
+    },
+    {
+      "path": "pages/recovery/index",
+      "style": {
+        "navigationBarTitleText": "Account recovery"
+      }
+    },
+    {
+      "path": "pages/account/index",
+      "style": {
+        "navigationBarTitleText": "My account"
+      }
+    },
+    {
+      "path": "pages/reimbursements/index",
+      "style": {
+        "navigationBarTitleText": "Reimbursements"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#fafafa"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "coliving-calculator",
+  "main": "apps/api/index.js",
+  "compatibility_date": "2026-10-12",
+  "assets": {
+    "directory": "apps/client/dist/build/h5",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "coliving-calculator-dev",
+      "migrations_dir": "database/migrations"
+    }
+  ]
+}

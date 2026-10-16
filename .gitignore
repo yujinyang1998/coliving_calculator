@@ -1,0 +1,20 @@
+# Private verification sources and derived data
+/*.xlsx
+/*.zip
+/.private/
+/.playwright-mcp/
+.env
+.env.*
+!.env.example
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+__pycache__/
+*.pyc
+dist/
+unpackage/
+project.private.config.json
+# Generated development files and an accidental local scratch file
+vite.config.*.timestamp-*.mjs
+/Fraction(1

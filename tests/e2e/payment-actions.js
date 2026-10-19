@@ -1,5 +1,15 @@
 // Targeted action review in an isolated synthetic browser context.
 async page => {
+  // Import before polling a synchronous predicate; asynchronous module-loading
+  // predicates did not wait for actual model/transaction completion in this harness.
+  const waitForState = async (tab, predicate, argument) => {
+    await tab.evaluate(async () => {
+      const url = performance.getEntriesByType('resource').filter(row => /\/src\/household-preview-store\.js(?:\?|$)/.test(row.name)).at(-1)?.name;
+      window.__billingQaStore = await import(url || '/src/household-preview-store.js');
+    });
+    return tab.waitForFunction(predicate, argument);
+  };
+
   const context = await page.context().browser().newContext({ viewport: { width: 390, height: 844 } });
   const p = await context.newPage(), checks = [];
   const check = (ok, label) => { if (!ok) throw Error(label); checks.push(label); };
@@ -8,6 +18,20 @@ async page => {
     return Function('s', 'return (async()=>{' + body + '})()')(await import(url || '/src/household-preview-store.js'));
   }, body);
   const go = async url => { await p.evaluate(url => new Promise((resolve, reject) => uni.reLaunch({ url, success: resolve, fail: reject })), url); await p.locator('.main-content:visible').waitFor(); };
+  const dateChecks=async(id,save,scope,label)=>{
+    const input=p.locator('#'+id+' input'),original=await input.inputValue(),revision=await run('return s.state.value.revision');
+    await input.focus();await input.fill('2028-0');
+    check(await p.locator(scope+' [role="alert"]:visible').count()===0,label+' does not announce an incomplete date while typing');
+    await input.blur();await p.locator('#'+id+'-error').waitFor();
+    check(await input.getAttribute('aria-invalid')==='true',label+' reports the malformed date on blur');
+    await input.fill('2101-01-01');await input.blur();
+    check(await p.locator(save).getAttribute('disabled')!==null,label+' cannot save a typed date outside calendar bounds');
+    await input.fill(original);await input.blur();
+    await p.locator('#'+id+'-error').waitFor({state:'hidden'});
+    await p.waitForFunction(selector=>!document.querySelector(selector)?.hasAttribute('disabled'),save);
+    check(await input.getAttribute('aria-invalid')==='false',label+' clears the error and enables Save after correction');
+    check(await run('return s.state.value.revision')===revision,label+' date editing never commits a payment automatically');
+  };
   try {
     await p.goto('http://127.0.0.1:5173/?dataset=synthetic');
     await p.locator('#login-submit').waitFor();
@@ -30,10 +54,9 @@ async page => {
     await p.getByText('Review current unpaid charges', { exact: true }).click();
     check(await p.locator('#provider-payment-reference-scope-invoice:visible input').inputValue() === 'Retained payment draft', 'scope review retains typed reference');
     check((await p.locator('#provider-payment-save-scope-invoice:visible').innerText()).includes('30.00'), 'scope review freezes only displayed finalized unpaid charges');
+    await dateChecks('provider-payment-date-scope-invoice','#provider-payment-save-scope-invoice','.payment-editor:visible','Provider payment');
     await p.locator('#provider-payment-save-scope-invoice:visible').click();
-    await p.waitForFunction(async () => {
-      const url = performance.getEntriesByType('resource').filter(r => /\/src\/household-preview-store\.js(?:\?|$)/.test(r.name)).at(-1)?.name;
-      const s = await import(url);
+    await waitForState(p, ()=>{ const s=window.__billingQaStore;
       return s.state.value.billPayments.filter(x => ['scope-one', 'scope-two'].includes(x.billId)).length === 2;
     });
     check(await run(`return !s.state.value.billPayments.some(x=>x.billId==='scope-draft')`), 'narrow payment leaves unpaid draft funding untouched');
@@ -45,6 +68,7 @@ async page => {
     `);
     await go('/pages/balances/index?recipientId=A');
     check((await p.locator('#reimbursement-total:visible').innerText()).includes('15.00'), 'direct recipient link prefills full outstanding allocations');
+    await dateChecks('reimbursement-date','#submit-reimbursement','#reimbursement-form:visible','Member transfer');
     await p.locator('.allocation-list:visible > summary').click();
     await p.locator('#allocation-scope-one:visible input').fill('3.00');
     await p.locator('#allocation-scope-two:visible input').fill('0');

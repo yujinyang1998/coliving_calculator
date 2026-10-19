@@ -10,6 +10,7 @@ export function reconcileDraft(current, before, fresh, { resetKeys = [], reviewC
   const dirty = !!before && keys.some(key => Object.hasOwn(current, key) && !same(current[key], before[key]));
   const changed = !!before && keys.some(key => !same(before[key], fresh[key]));
   for (const [key, value] of Object.entries(fresh)) {
+    if (key === 'revision' && current.recoveryStale) continue;
     if (key === 'revision' || resetKeys.includes(key) || !Object.hasOwn(current, key) || same(current[key], before?.[key])) current[key] = copy(value);
   }
   if (resetKeys.length && !keys.some(key => !same(current[key], fresh[key]))) current.reviewMessage = '';
@@ -19,6 +20,6 @@ export function reconcileDraft(current, before, fresh, { resetKeys = [], reviewC
 
 export function rebaseEditorDrafts(drafts, revision) {
   for (const draft of Object.values(drafts)) {
-    if (draft && typeof draft === 'object' && Object.hasOwn(draft, 'revision')) draft.revision = revision;
+    if (draft && typeof draft === 'object' && Object.hasOwn(draft, 'revision') && !draft.recoveryStale) draft.revision = revision;
   }
 }

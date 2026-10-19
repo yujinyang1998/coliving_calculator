@@ -1,96 +1,124 @@
-// Playwright MCP local verification. Every write is confined to a fresh browser
-// context. Private source values never appear in the returned test evidence.
-async (page) => {
-  const context = await page.context().browser().newContext();
+// Private-source persistence verification. Every database belongs to a disposable
+// browser context. Source names, values and record bodies never leave this journey.
+async page => {
+  const context = await page.context().browser().newContext({ viewport: { width: 1440, height: 1000 } });
   const p = await context.newPage(), checks = [], errors = [];
   p.on('pageerror', error => errors.push(error.message));
   const run = body => p.evaluate(async body => {
-    const url = performance.getEntriesByType('resource').filter(item => /\/src\/household-preview-store\.js(?:\?|$)/.test(item.name)).at(-1)?.name;
-    const s = await import(url || '/src/household-preview-store.js');
-    const checks = [], assert = (condition, label) => { if (!condition) throw Error(label); checks.push(label); };
+    const resource = suffix => performance.getEntriesByType('resource').filter(r => r.name.split('?')[0].endsWith(suffix)).at(-1)?.name;
+    const s = await import(resource('/src/household-preview-store.js') || '/src/household-preview-store.js');
+    const labels = [], assert = (condition, label) => { if (!condition) throw Error(label); labels.push(label); };
     const saved = databaseName => new Promise((resolve, reject) => {
       const request = indexedDB.open(databaseName, 1);
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const db = request.result, tx = db.transaction('households', 'readonly'), get = tx.objectStore('households').get('current');
-        get.onsuccess = () => resolve(get.result.state); get.onerror = () => reject(get.error); tx.oncomplete = () => db.close();
+        get.onsuccess = () => resolve(get.result?.state); get.onerror = () => reject(get.error); tx.oncomplete = () => db.close();
       };
     });
-    return Function('s', 'assert', 'saved', 'checks', 'return (async () => {' + body + '; return checks; })()')(s, assert, saved, checks);
+    return Function('s', 'assert', 'saved', 'resource', 'return (async()=>{' + body + ';return true})()')(s, assert, saved, resource).then(() => labels);
   }, body);
   try {
     await p.goto('http://127.0.0.1:5173/?dataset=synthetic');
     await p.locator('#login-submit').waitFor();
     checks.push(...await run(`
-      assert(await s.initializePreview(), 'synthetic dataset loads explicitly');
-      assert(s.login('a@example.test', 'demo-only'), 'synthetic owner signs in');
-      assert(await s.act('editBill', {billId:'water',patch:{amount:'123.45'}}), 'synthetic saved work is prepared');
-      const previousRevision = s.state.value.revision;
-      assert(await s.switchDataset('workbook'), 'workbook dataset loads separately');
-      assert(s.actor.value===null && s.datasetMode.value==='workbook', 'dataset switch signs out and selects workbook');
-      const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-      assert(s.historyMode.value==='history' && s.selectedMonth.value===today.slice(0,7), 'workbook history and current operational month are independent');
-      assert(s.state.value.bills.length===0 && s.state.value.billPayments.length===0 && s.state.value.reimbursements.length===0, 'history creates no operational bills or debts');
-      assert(s.namedAccounts.value.length===4 && !s.namedAccounts.value.some(account=>['A','B','C','D'].includes(account.id)), 'workbook account list contains only current real identities');
-      assert(s.state.value.members.filter(member=>member.role==='owner').length===1, 'workbook starts with one owner');
-      assert(!s.login('a@example.test','demo-only'), 'synthetic credentials cannot enter workbook household');
-      const owner=s.namedAccounts.value.find(account=>account.id===s.state.value.primaryOwnerId);
-      assert(owner.role==='primary owner' && s.login(owner.email,'demo-only'), 'workbook owner role derives from saved household');
-      assert(s.historicalView.value.periods.length===19 && s.selectedHistoryPeriodId.value===s.historicalView.value.periods[0].id, 'all nineteen periods load with earliest selected');
-      const old=await saved('coliving-monthly-preview');
-      assert(old.revision===previousRevision && old.bills[0].amount==='123.45', 'initializing workbook preserves synthetic saved work');
-      assert(await s.act('addBill',{bill:{id:'qa-workbook-bill',category:'internet',billingMonth:'2025-01',amount:'17.25',taxBasis:'inclusive',start:'2025-01-14',end:'2025-02-03',participantIds:s.state.value.residents.map(person=>person.id),paid:false}}), 'new operational bill saves in real household');
+      assert(await s.initializePreview() && s.login('a@example.test','demo-only'), 'Explicit synthetic developer dataset opens');
+      assert(await s.act('editBill',{billId:'water',patch:{amount:'123.45'}}), 'Existing synthetic work is saved');
+      const response=await fetch('/__local/household-history',{headers:{'X-Local-Verification':'1'}});
+      assert(response.ok, 'Private verified source is available');
+      const source=await response.json();
+      const {createWorkbookHousehold}=await import(resource('/packages/application/workbook-history.js'));
+      const {execute}=await import(resource('/packages/application/household.js'));
+      const {createPreviewRepository}=await import('/src/preview-repository.js');
+      const repository=createPreviewRepository({databaseName:'coliving-workbook-household',initialState:()=>createWorkbookHousehold(source.profile)});
+      let old=await repository.load();
+      old=await repository.commit(old.primaryOwnerId,{householdId:old.id,expectedRevision:old.revision,commandId:'qa-existing-real-bill',type:'addBill',bill:{id:'qa-existing-real-bill',category:'internet',billingMonth:'2026-09',amount:'17.25',taxBasis:'inclusive',start:'2026-09-01',end:'2026-09-30',participantIds:old.residents.map(r=>r.id),paid:false}});
+      await repository.close();
+      old.schemaVersion=4;
+      for(const field of ['importedPeriods','importedClaims','importedProviderPayments','historicalReconciliations','importedSourceFingerprint']) delete old[field];
+      const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('coliving-workbook-household',1);r.onsuccess=()=>resolve(r.result);r.onerror=reject});
+      await new Promise((resolve,reject)=>{const tx=db.transaction('households','readwrite'),store=tx.objectStore('households'),r=store.get('current');r.onsuccess=()=>store.put({...r.result,state:old},'current');tx.oncomplete=resolve;tx.onabort=reject});db.close();
+      assert(await s.switchDataset('workbook'), 'Existing real dataset migrates and imports atomically');
+      assert(s.actor.value===null && s.state.value.schemaVersion===5, 'Migration selects real dataset and signs out');
+      assert(s.state.value.importedPeriods.length===19 && s.state.value.importedPeriods.reduce((n,p)=>n+Object.keys(p.current.bills).length,0)===95, 'All nineteen periods and ninety-five category records are saved');
+      assert(s.state.value.bills.length===1 && s.state.value.bills[0].id==='qa-existing-real-bill' && s.state.value.bills[0].amount==='17.25', 'Import preserves existing ordinary operational bill');
+      assert(s.state.value.appliedCommands.some(c=>c.id==='qa-existing-real-bill'||c.commandId==='qa-existing-real-bill'), 'Import preserves existing command receipts');
+      assert(s.state.value.importedClaims.length===0 && s.state.value.importedProviderPayments.length===0 && s.state.value.historicalReconciliations.length===0, 'Import invents no finalized claim, payer or transfer');
+      assert(s.namedAccounts.value.length===4 && s.state.value.members.filter(m=>m.role==='owner').length===1, 'Only four current accounts and one initial owner exist');
+      assert(!s.login('a@example.test','demo-only'), 'Synthetic credentials cannot enter real household');
+      const owner=s.namedAccounts.value.find(a=>a.id===s.state.value.primaryOwnerId);
+      assert(s.login(owner.email,'demo-only'), 'Configured primary owner signs in');
+      const before=s.state.value.revision;
+      assert(await s.reloadSaved() && s.state.value.revision===before && s.state.value.importedPeriods.length===19, 'Matching source reload deduplicates without a financial revision');
+      assert((await saved('coliving-monthly-preview')).bills[0].amount==='123.45', 'Real initialization preserves synthetic saved work');
       const real=await saved('coliving-workbook-household');
-      assert(real.bills.length===1 && real.bills[0].id==='qa-workbook-bill', 'real operational bill is in the separate database');
-      assert(!('periods' in real) && !('sourceHash' in real) && !('profile' in real), 'historical source responses stay outside saved envelope');
-      assert(real.householdName && Object.keys(real.roomNames).length===3, 'saved operational household retains room display names');
-      const promoted=s.namedAccounts.value.find(account=>account.id!==s.state.value.primaryOwnerId);
-      assert(await s.act('memberRole',{memberId:promoted.id,role:'owner'}) && s.namedAccounts.value.find(account=>account.id===promoted.id).role==='owner', 'account role labels update after an explicit owner change');
+      assert(real.importedPeriods.length===19 && !('profile' in real) && !('periods' in real), 'Saved envelope contains normalized imports rather than raw loader response');
+      const first=s.state.value.importedPeriods[0], original=IDBObjectStore.prototype.put, beforeState=JSON.stringify(s.state.value);
+      let result;const fields={periodId:first.id,category:'electricity',patch:{amount:String(Number(first.current.bills.electricity.amount)+1)},reason:'Isolated storage verification',commandId:'qa-imported-edit'};const reviewedRevision=s.state.value.revision;
+      try{IDBObjectStore.prototype.put=function(){throw new DOMException('Simulated quota failure','QuotaExceededError')};result=await s.act('updateImportedCharge',fields,reviewedRevision);}
+      finally{IDBObjectStore.prototype.put=original}
+      assert(result===false && JSON.stringify(s.state.value)===beforeState && s.notice.value==='', 'Quota failure adopts no imported edit and reports no success');
+      assert(JSON.stringify(await saved('coliving-workbook-household'))===beforeState, 'Failed imported write leaves the whole saved household unchanged');
+      assert(await s.act('updateImportedCharge',fields,reviewedRevision),'Unchanged imported command succeeds after storage recovers');
+      const afterRetry=JSON.stringify(s.state.value);assert(await s.act('updateImportedCharge',fields,reviewedRevision)&&JSON.stringify(s.state.value)===afterRetry,'Repeated imported submission preserves revision and single history record');
+      assert(await s.act('updateImportedCharge',{...fields,commandId:'qa-stale-edit',patch:{amount:'1.00'}},reviewedRevision)===false&&JSON.stringify(s.state.value)===afterRetry,'Stale imported edit cannot overwrite the successful retry');
     `));
-    await p.reload(); await p.locator('#login-submit').waitFor();
+    await p.route('**/__local/household-history', route => route.fulfill({status:503,contentType:'application/json',body:'{}'}));
     checks.push(...await run(`
-      assert(s.datasetMode.value==='workbook' && s.actor.value===null, 'refresh retains dataset choice without restoring login');
-      assert(s.state.value.bills.some(bill=>bill.id==='qa-workbook-bill'), 'refresh restores saved real operational bill');
-      assert(s.namedAccounts.value.some(account=>account.role==='owner' && account.id!==s.state.value.primaryOwnerId), 'source refresh preserves saved owner role changes');
-      const owner=s.namedAccounts.value.find(account=>account.id===s.state.value.primaryOwnerId);
-      assert(s.login(owner.email,'demo-only'), 'real household login works after refresh');
-      const before=s.state.value.revision, original=IDBObjectStore.prototype.put;
-      let result;
-      try { IDBObjectStore.prototype.put=function(){throw new DOMException('Simulated quota failure','QuotaExceededError')}; result=await s.act('editBill',{billId:'qa-workbook-bill',patch:{amount:'19.25'}}); }
-      finally { IDBObjectStore.prototype.put=original; }
-      assert(result===false && s.state.value.revision===before && s.notice.value==='', 'real storage failure reports no success or unsaved state');
-      assert((await saved('coliving-workbook-household')).bills[0].amount==='17.25', 'failed real save leaves previous browser data intact');
+      assert(await s.reloadSaved() && s.ready.value, 'Saved imported household remains usable when source is unavailable');
+      assert(s.state.value.importedPeriods.length===19 && Boolean(s.sourceWarning.value||s.sourceError.value), 'Offline source warning retains all saved imported periods');
+      assert(await s.act('editBill',{billId:'qa-existing-real-bill',patch:{amount:'18.25'}}), 'Explicit ordinary edit can save against loaded offline household');
+      const period=s.state.value.importedPeriods[0];assert(await s.act('updateImportedCharge',{periodId:period.id,category:'electricity',patch:{amount:String(Number(period.current.bills.electricity.amount)+2)},reason:'Isolated retained correction'}),'Imported correction also saves while verified source is unavailable');
     `));
-    await p.route('**/__local/household-history', route => route.fulfill({ status: 409, contentType: 'application/json', body: '{}' }));
+    await p.reload();await p.locator('#login-submit').waitFor();
     checks.push(...await run(`
-      assert(await s.reloadSaved()===false && !s.ready.value && /stale/i.test(s.sourceError.value), 'stale source disables writes with an actionable error');
-      assert(s.datasetMode.value==='workbook' && s.historicalView.value===null, 'stale history never substitutes synthetic source');
-      assert((await saved('coliving-workbook-household')).bills[0].amount==='17.25', 'source failure preserves real saved operations');
+      assert(s.ready.value && s.actor.value===null && s.state.value.importedPeriods.length===19, 'Offline refresh restores saved imports without restoring login');
+      assert(s.namedAccounts.value.length===4 && s.state.value.bills[0].amount==='18.25', 'Saved identity and ordinary edits survive offline refresh');
+      const owner=s.namedAccounts.value.find(a=>a.id===s.state.value.primaryOwnerId);assert(s.login(owner.email,'demo-only'),'Saved real account works while source is unavailable');
+    `));
+    await p.unroute('**/__local/household-history');
+    const changedSource=await p.evaluate(async()=>{
+      const data=await (await fetch('/__local/household-history',{headers:{'X-Local-Verification':'1'}})).json();
+      const url=performance.getEntriesByType('resource').filter(r=>r.name.split('?')[0].endsWith('/packages/application/imported-history.js')).at(-1).name;
+      const {importedFingerprint}=await import(url), source=data.periods[0].importSource;
+      source.bills.electricity.amount=String(Number(source.bills.electricity.amount)+1);
+      const {fingerprint,...body}=source;source.fingerprint=importedFingerprint(body);return data;
+    });
+    await p.route('**/__local/household-history',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(changedSource)}));
+    checks.push(...await run(`
+      const before=JSON.stringify(s.state.value.importedPeriods[0].current);
+      assert(await s.reloadSaved(), 'Changed verified source loads for explicit review');
+      assert(Boolean(s.state.value.importedPeriods[0].pendingSource) && JSON.stringify(s.state.value.importedPeriods[0].current)===before, 'Source changes never overwrite prepared saved inputs automatically');
+      assert(await s.act('acceptImportedSourceUpdate',{periodId:s.state.value.importedPeriods[0].id,keepEdits:true,reason:'Isolated explicit source review'}), 'Owner explicitly reviews a pending source with retained local input');
+      assert(!s.state.value.importedPeriods[0].pendingSource && JSON.stringify(s.state.value.importedPeriods[0].current)===before, 'Retain-input choice keeps existing calculation inputs');
+      const revision=s.state.value.revision;
+      assert(await s.reloadSaved() && s.state.value.revision===revision, 'Accepted source is not imported again on retry');
     `));
     await p.unroute('**/__local/household-history');
     checks.push(...await run(`
-      assert(await s.initializePreview() && !s.sourceError.value, 'source reload recovers when verified extracts return');
+      assert(await s.reloadSaved(), 'Verified source reconnects without losing saved operations');
       const before=s.state.value.revision;
-      assert(await s.reset(), 'real dataset reset succeeds');
-      assert(s.actor.value===null && s.state.value.revision>before && s.state.value.bills.length===0, 'reset signs out and clears only operational real records');
-      assert(s.state.value.members.filter(member=>member.role==='owner').length===1, 'reset restores source household ownership');
-      assert((await saved('coliving-monthly-preview')).bills[0].amount==='123.45', 'real reset preserves synthetic saved work');
-      const owner=s.namedAccounts.value.find(account=>account.id===s.state.value.primaryOwnerId);
-      assert(s.login(owner.email,'demo-only') && s.historicalView.value.periods.length===19, 'real reset preserves workbook history');
-      assert(await s.switchDataset('synthetic'), 'explicit switch returns to synthetic developer dataset');
-      assert(s.state.value.bills[0].amount==='123.45' && s.historicalView.value===null, 'synthetic saved work restores without historical source');
+      assert(await s.reset(),'Explicit real dataset reset succeeds');
+      assert(s.actor.value===null && s.state.value.revision>before && s.state.value.bills.length===0 && s.state.value.importedPeriods.length===19, 'Reset reimports all periods and clears only real operational changes');
+      assert((await saved('coliving-monthly-preview')).bills[0].amount==='123.45','Reset preserves synthetic saved work');
     `));
-    await p.route('**/__local/household-history', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
-    await p.goto('http://127.0.0.1:5173/?dataset=workbook');
-    await p.locator('#retry-household').waitFor();
-    checks.push(...await run(`
-      assert(!s.ready.value && /unavailable/i.test(s.sourceError.value), 'startup with unavailable extracts shows retry error');
-      assert(s.namedAccounts.value.length===0 && s.state.value.bills.length===0, 'unavailable startup never exposes fictional accounts or bills');
-      assert(await s.reset()===false, 'unavailable source cannot reset saved real data');
-      assert((await saved('coliving-monthly-preview')).bills[0].amount==='123.45', 'unavailable source never changes synthetic dataset');
-    `));
-    if (errors.length) throw Error('Browser runtime errors occurred during isolated dataset verification.');
-    checks.push('dataset verification completes without browser runtime errors');
-    return checks;
-  } finally { await context.close(); }
+    const emptyContext=await page.context().browser().newContext();
+    try{
+      const empty=await emptyContext.newPage();await empty.route('**/__local/household-history',route=>route.fulfill({status:503,contentType:'application/json',body:'{}'}));
+      await empty.goto('http://127.0.0.1:5173/');await empty.locator('#retry-household').waitFor();
+      const missing=await empty.evaluate(async()=>{const url=performance.getEntriesByType('resource').filter(r=>/\/src\/household-preview-store\.js(?:\?|$)/.test(r.name)).at(-1).name;const s=await import(url);return !s.ready.value&&s.namedAccounts.value.length===0&&s.state.value.bills.length===0});
+      if(!missing)throw Error('Fresh unavailable source must not create fictional records');checks.push('Fresh unavailable source shows retry without sample accounts or bills');
+      await empty.unroute('**/__local/household-history');
+      await empty.evaluate(()=>{window.__originalImportPut=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(){throw new DOMException('Isolated import quota failure','QuotaExceededError')}});
+      await empty.locator('#retry-household').click();await empty.locator('#retry-household').waitFor();
+      const failed=await empty.evaluate(async()=>{const url=performance.getEntriesByType('resource').filter(r=>/\/src\/household-preview-store\.js(?:\?|$)/.test(r.name)).at(-1).name;const s=await import(url);await s.initializePreview();const saved=await new Promise((resolve,reject)=>{const r=indexedDB.open('coliving-workbook-household',1);r.onsuccess=()=>{const db=r.result,get=db.transaction('households').objectStore('households').get('current');get.onsuccess=()=>{resolve(get.result);db.close()};get.onerror=reject};r.onerror=reject});return !s.ready.value&&!saved});
+      if(!failed)throw Error('Failed fresh import must remain atomic');checks.push('Fresh import quota failure saves neither household nor partial periods');
+      await empty.evaluate(()=>{IDBObjectStore.prototype.put=window.__originalImportPut;delete window.__originalImportPut});await empty.locator('#retry-household').click();await empty.locator('#login-submit').waitFor();
+      const recovered=await empty.evaluate(async()=>{const url=performance.getEntriesByType('resource').filter(r=>/\/src\/household-preview-store\.js(?:\?|$)/.test(r.name)).at(-1).name;const s=await import(url);return s.ready.value&&s.state.value.importedPeriods.length===19});
+      if(!recovered)throw Error('Explicit import retry failed');checks.push('Retry after source and storage recovery imports all periods once');
+    }finally{await emptyContext.close()}
+    if(errors.length)throw Error('Browser runtime errors during imported persistence verification');
+    checks.push('No uncaught runtime errors during imported persistence verification');
+    return {passed:checks.length,checks};
+  } finally {await context.close()}
 }

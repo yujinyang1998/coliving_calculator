@@ -6,6 +6,136 @@ This document owns technical boundaries and verification procedures.
 
 ## Engineering constraints
 
+### Persisted imported statements
+
+The October 19 editable-import milestone supersedes the transient read-only history
+contract retained below. Household schema 5 adds normalized imported periods, reviewed
+invoice claims, imported provider payments and historical reconciliation records without
+converting or rewriting ordinary bills, invoices, presets, snapshots or command receipts.
+The real and synthetic IndexedDB datasets remain separate. No public API or SQL migration
+is introduced by this browser-local schema change.
+
+The private loader remains the source-verification boundary. Normalize only the fields
+needed for calculation, provenance, editing and household identity into saved state;
+do not store raw workbook responses or files. Stable source/period/category identities
+make initial import idempotent and atomic. A matching source fingerprint performs no
+financial mutation. Source changes become reviewable pending baselines; explicit owner
+acceptance determines whether editable overrides are retained. Finalized snapshots remain
+immutable. A reasoned keep-saved decision acknowledges changed or missing source
+without replacing the baseline, enabling other draft claims to proceed. File-hash-only
+changes with identical normalized content do not create per-period review noise. Saved imports can load independently of a successful source request; a fresh
+empty real dataset still needs a verified source and must never fall back to sample data.
+
+Separate imported calculation/review commands from ordinary date-based billing commands.
+Reuse pure workbook arithmetic for exact room proportions, then normalize reviewed invoice
+controls into exact integer-cent member allocations. Command validation owns permissions,
+reviewed revisions, source identity, category membership, attendance locks, allocation
+bounds and retry receipts. Commit each whole command through one IndexedDB transaction;
+failed storage writes must neither adopt partial state nor display success.
+
+Owner projections include editable private inputs and correction evidence. Resident
+projections retain public charge/room breakdowns and only their own attendance inputs;
+private source baselines, unrelated transfer records and raw audit payloads are omitted.
+Former historical residents remain identities in imported statements, not new accounts.
+
+Verification must exercise the populated normal interface and all 19 runtime-source
+periods, not just the import helper. Use disposable browser contexts for writes, keep
+private expectations in memory and return only generic assertion labels. Cover an existing
+v4 real dataset upgrade, duplicate import, quota rollback, source change/review, saved
+source-unavailable use, reset isolation, claim review/finalization/payment, partial owner
+reconciliation/reversal, resident visibility and an ordinary new invoice end to end.
+
+### Input delivery and browser test synchronization
+
+Uni-app input events may arrive after the native text changes. Date, amount, count,
+weight, allocation, reason and reference fields must flush the visible native field
+on blur before an explicit action reads the model. Prefer the current event control;
+when resolving by ID, choose the visible route because retained hidden pages may share
+IDs. A blank native value must not fall back to the previous valid model. Avoid marking
+unchanged numeric weights as edited merely because focus moved.
+
+Test both stable model-driven workflows and last-field edits followed immediately by
+Save without a model wait. Verify the saved amount/date/count or unchanged database
+on invalid input. In the browser harness, import the store once before using synchronous
+`waitForFunction` predicates for model/revision completion; do not treat asynchronous
+module loading as evidence that the predicate has become true. A failed wait should
+report the stage, revision and generic validation state without logging private values.
+
+### Phone-web interaction and acceptance
+
+Use a browser-independent VisualViewport adapter to measure keyboard occlusion,
+excluding pinch zoom and small browser-toolbar changes. Keep focused fields above
+the sticky Save area, hide only phone navigation while editing with a visible
+keyboard, and measure the navigation height rather than assuming a fixed offset.
+Viewport/safe-area layout must support portrait, landscape and larger text.
+
+Share one accessible dialog implementation across settings and calendars. It owns
+focus trapping/return, inert background, scroll restoration and nested overlay Back
+steps while preserving the router's state. Hidden uni-app page instances must not
+mount active teleported dialogs. Closing, route navigation, Forward and HMR cleanup
+must leave no stale focus lock or active overlay history marker.
+
+The optional versioned sessionStorage draft cache is separate from the IndexedDB
+household envelope. Scope it by dataset, household and actor; store only allowlisted
+edited operational inputs and retry identities. Never cache workbook responses,
+login sessions, full state, audit records or finalization/confirmation targets.
+Recovery is explicit after sign-in; original reviewed revisions/target IDs remain
+frozen until the applicable review. Remove successful forms without clearing unrelated
+drafts, clear copies on logout/reset, expire them after seven days, and report storage
+or validation failures. Browser restoration of a closed tab is not guaranteed.
+
+Acceptance has three distinct layers:
+
+1. Automated application invariants and isolated browser journeys: reconcile exact
+   cents, permissions, immutable snapshots, partial transfers, pending confirmation,
+   retries, conflicts and storage failures; verify draft recovery never commits.
+2. Desktop Chromium at 1440px and phone widths 390px/320px: no page overflow or
+   obstructed actions, 16px editable text, 48px primary actions/44px calendar cells,
+   keyboard/focus/Back operation, nested panels and 200% text reflow. A simulated
+   VisualViewport tests adapter logic, not a device's actual keyboard behaviour.
+3. Physical iPhone Safari and Android Chrome before release: amount/reference entry,
+   keyboard dismissal, browser toolbar expansion, portrait/landscape, Back/Forward,
+   tab interruption, VoiceOver/TalkBack and text enlargement. Record device/OS/browser
+   versions and evidence. Observe an owner and residents completing bill entry,
+   attendance and reimbursement without coaching; record hesitation, wrong actions
+   and lost work. Passing code checks does not by itself prove understandable design.
+
+Physical access needs a separately reviewed phone-accessible test environment. Do
+not expose the current loopback-only private workbook loader to achieve device QA.
+Installation/offline service-worker support and native packaging remain later work.
+
+### Reusing saved input
+
+Service-period suggestions use only projected operational bills in the selected month.
+Autofill a unique valid period into a pristine composer, retain its source IDs/fingerprint,
+and mark manual edits so subsequent month navigation cannot replace them. Repetition
+creates new invoice/charge identities while stable preset/row identities preserve explicit
+fixed-amount choices. Reuse the latest preset's amount, category, tax basis and participants
+together; editing an older invoice must not roll newer preset settings back. Suggested
+next periods require an explicit action and fill only empty endpoints.
+
+Attendance reuse reads the actor's own submitted canonical dates for exactly matching
+endpoints, including finalized own submissions. Group equivalent answers, preserve zero,
+and request a source choice when answers disagree. Never reuse historical/manual counts,
+fixed-charge inputs or another resident's corrections. Existing review-needed or edited
+selections win. Keep targets frozen during an active batch; only a newly opened task after
+a successful save prepares fresh pending targets. The home-on-other-days option applies
+the inclusive range's complement only after the resident explicitly selects it.
+
+The version-1 tab cache gains optional, nested allowlists for repeat/source metadata and
+explicit zero-day intent. Old payloads remain readable. Restoring into a mounted form
+clears convenience fields absent from older payloads while retaining the reactive form
+reference; normalize missing new preset IDs once, never replacing recovered invoice,
+charge or retry identities. Source fingerprints and reviewed revisions remain available
+for conflict review. Cache neither full source records nor calculated/financial snapshots.
+Clear successful attendance retry identities before a later distinct submission, while
+retaining the same identity across failed unchanged retries.
+
+Verify unique/conflicting periods, manual overrides, month-end/leap transitions, fixed
+zero and variable amounts, roster changes, same-range attendance conflicts and privacy,
+frozen targets, old-cache restoration while mounted, migration and storage rollback.
+Record interaction counts and browser evidence separately from physical-device acceptance.
+
 ### Calendar selection
 
 PrimeVue is the selected calendar. The client retains pinned `primevue@3.53.1`
@@ -13,6 +143,28 @@ PrimeVue is the selected calendar. The client retains pinned `primevue@3.53.1`
 keep an old major version indefinitely. Review supported versions and dependencies
 before release. All dates pass through CalendarAdapter.vue as date-only ISO strings.
 The comparison libraries, their styles/plugins and picker selector were removed.
+
+RangeCalendar composes CalendarAdapter with explicit start/end editing targets;
+service fields and attendance interval edits share this control. Keep the underlying
+contract as date-only ISO strings and count both endpoints. A range is a UI draft:
+service selection updates the form, and attendance Apply unions or subtracts its
+dates from canonical present dates. Neither action commits household state. Only the
+existing revision-checked Save may submit the selected bills. Display-mode changes
+must not invert or otherwise modify the canonical selections.
+
+The pinned PrimeVue 3 calendar has no supported initial-view prop. The adapters set
+its display-only currentMonth/currentYear when opening, without selecting a date.
+Keep Date-valued bounds referentially stable: allocating new Date objects on each
+render triggers library watchers that can reset manual month navigation. Recheck
+these adapter details when upgrading PrimeVue. Month selection shares MobileDialog's
+focus/Back behaviour and preserves its keyboard month activation workaround.
+
+Typed fields retain YYYY-MM-DD hints and validate after blur or an explicit form
+attempt. Set error/described-by attributes on the actual native input inside the
+uni-app wrapper, not only its outer element. Today/Yesterday shortcuts use
+Asia/Singapore and obey field bounds. Exercise the range's start/end switch, end-only
+keyboard edit, same-day and cross-year periods, leap days, invalid/min/max dates,
+missing versus submitted-zero attendance, and draft-only Apply before explicit Save.
 
 Backup only: **Vuepic Vue Datepicker** (`@vuepic/vue-datepicker`). Version 10.0.0 was
 evaluated with this pinned Vue version, including inline single/multiple selection.
@@ -70,7 +222,16 @@ Dependency rules:
 
 ### Browser-local monthly milestone
 
-October 16 refinement: household schema 3 adds `invoices: [{id, billIds}]`. Upgrade
+Retained migration stage (October 19, before imported statements): household schema 4 adds versioned `entryPresets` and optional
+invoice preset/ordered-row associations. Upgrade version 3 by adding the empty preset
+collection; do not reconstruct presets or alter existing bills, snapshots, payments,
+allocations or command receipts. Presets contain reusable input and explicit fixed/variable
+choices, with stable source and row identities. Invoice creation validates its source
+fingerprint and derives preset values from the validated new charges in the same atomic
+commit. A failed write saves neither invoice nor preset. Owner read models expose presets;
+resident financial transparency does not expose these private entry settings.
+
+Retained migration stage (October 16): household schema 3 adds `invoices: [{id, billIds}]`. Upgrade
 legacy state to version 2 first, then add invoice metadata. Version-2 state must not
 repeat the legacy attendance/payment conversion. Preserve manual counts, immutable
 snapshots, payment IDs, reimbursement allocations and command receipts. Existing
@@ -81,7 +242,7 @@ Purpose-specific commands use the existing single revision-checked transaction:
 
 | Command | Reviewed input |
 | --- | --- |
-| `createInvoice` | Stable invoice/child IDs, one month, explicit per-charge details, paid/date/reference |
+| `createInvoice` | Stable invoice/child IDs, one month, explicit per-charge details, paid/date/reference; optional preset/row IDs, fixed choices and reviewed repeat source |
 | `changeInvoiceMonth` | Invoice ID and new month; all children must still be drafts |
 | `submitAttendanceForBills` | Frozen bill IDs, own resident ID and canonical present dates |
 | `finalizeBills` | Frozen ready-charge IDs and expected revision |
@@ -95,12 +256,12 @@ Refresh affected child drafts together after successful commits. Failed storage 
 must not advance visible state or announce success.
 
 The client separates invoice composition/detail, grouped attendance and reusable provider
-payment forms. Historical read models remain outside operational command inputs. Local
+payment forms. Imported statement commands use the separate normalized model described above. Local
 date defaults use `Asia/Singapore`, and operational month selection is independent of
 history navigation. Keep the existing engines pure and sum their per-charge cents.
 
 Verification must cover mixed readiness/funding/GST, cross-month matching attendance,
-conflicting retained selections, atomic rollback/retries, version-2 hydration, storage
+conflicting retained selections, atomic rollback/retries, staged version-2/3 hydration, storage
 failures, stale reviews, route restoration, keyboard controls and desktop/390px/320px
 journeys. Record fresh results in implementation status; a web build alone is insufficient.
 
@@ -155,10 +316,12 @@ browser role check remains a local simulation, not server authentication.
 
 The real operational household uses `coliving-workbook-household` IndexedDB; the existing
 `coliving-monthly-preview` dataset stays intact for explicit synthetic developer mode.
-Only household identities and operational commands are saved. Historical responses remain
-outside either operational envelope. Source load failures block the real household with
-a retry action; they never seed synthetic records. Dataset switches sign out and discard
-session drafts without merging records or altering the other saved dataset.
+Normalized imported statements and explicit commands are saved with household identities.
+Raw historical responses remain outside the operational envelope. A source failure keeps
+saved imports usable with an actionable warning; initialization without any saved import
+requires a verified source and offers retry. Source failures never seed synthetic records.
+Dataset switches sign out and discard session drafts without merging records or altering
+the other saved dataset.
 
 ### Hosted database milestone
 

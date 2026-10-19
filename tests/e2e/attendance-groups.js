@@ -1,6 +1,16 @@
 // Fresh synthetic context; fixture commands prepare edge cases, then the UI
 // performs grouped submissions, review, owner correction and keyboard actions.
 async page => {
+  // Import before polling a synchronous predicate; asynchronous module-loading
+  // predicates did not wait for actual model/transaction completion in this harness.
+  const waitForState = async (tab, predicate, argument) => {
+    await tab.evaluate(async () => {
+      const url = performance.getEntriesByType('resource').filter(row => /\/src\/household-preview-store\.js(?:\?|$)/.test(row.name)).at(-1)?.name;
+      window.__billingQaStore = await import(url || '/src/household-preview-store.js');
+    });
+    return tab.waitForFunction(predicate, argument);
+  };
+
   const context = await page.context().browser().newContext({ viewport: { width: 1440, height: 1000 } });
   const p = await context.newPage(), checks = [], errors = [];
   p.on('pageerror', error => errors.push(error.message));
@@ -14,9 +24,7 @@ async page => {
   const commit = async selector => {
     const revision = await read('s.state.value.revision');
     await p.locator(selector + ':visible').click();
-    await p.waitForFunction(async revision => {
-      const url = performance.getEntriesByType('resource').filter(item => /\/src\/household-preview-store\.js(?:\?|$)/.test(item.name)).at(-1)?.name;
-      const s = await import(url || '/src/household-preview-store.js');
+    await waitForState(p, revision=>{ const s=window.__billingQaStore;
       if (s.error.value) throw Error(s.error.value);
       return s.state.value.revision > revision && !s.saving.value;
     }, revision);

@@ -1,8 +1,10 @@
 <script setup>
 import { computed } from 'vue';
-import { view, owner, selectedMonth, money } from './household-preview-store.js';
+import { view, owner, actor, selectedMonth, money } from './household-preview-store.js';
+import { invoiceNextAction } from './invoice-next-action.js';
 import { shiftMonth } from '../../../packages/application/billing-month.js';
 import MonthField from './MonthField.vue';
+defineProps({ unified: Boolean });
 const invoices = computed(() => (view.value.invoices || []).filter(invoice => invoice.billingMonth === selectedMonth.value));
 const unassigned = computed(() => (view.value.invoices || []).filter(invoice => !invoice.billingMonth));
 const billsFor = invoice => invoice.billIds.map(id => view.value.bills.find(b => b.id === id)).filter(Boolean);
@@ -12,10 +14,7 @@ const period = invoice => {
  return ranges.length === 1 ? ranges[0] : ranges.length + ' service periods';
 };
 const link = (invoice, action = '') => '/pages/invoice-detail/index?invoiceId=' + encodeURIComponent(invoice.id) + (action ? '&action=' + action : '');
-const nextAction = invoice => {
- const blocker = billsFor(invoice).find(b => b.blocker)?.blocker;
- return invoice.readyCount ? 'Review shares' : blocker?.label || (invoice.unpaidCount ? 'Record provider payment' : 'View shares');
-};
+const nextAction = invoice => invoiceNextAction(invoice, billsFor(invoice), { owner: owner.value, residentIds: view.value.residents.filter(person => person.accountId === actor.value).map(person => person.id) });
 const label = computed(() => new Date(Number(selectedMonth.value.slice(0,4)),Number(selectedMonth.value.slice(5))-1,1).toLocaleDateString('en-SG',{month:'long',year:'numeric'}));
 const total = computed(() => invoices.value.reduce((sum, invoice) => sum + invoice.totalCents, 0));
 const chargeCount = computed(() => invoices.value.reduce((sum, invoice) => sum + invoice.billIds.length, 0));
@@ -23,14 +22,14 @@ const chargeCount = computed(() => invoices.value.reduce((sum, invoice) => sum +
 <template>
  <view class="stack">
   <view class="page-header"><view><text class="eyebrow">MONTHLY BILLING</text><h1>Bills</h1><p class="muted">One invoice, all its charges.</p></view><navigator v-if="owner" id="add-bill-link" class="btn btn-primary" url="/pages/bill-add/index">＋ Add bill</navigator></view>
-  <view class="month-bar panel"><view class="month-arrows"><button class="btn month-arrow" id="previous-month" aria-label="Previous month" :disabled="selectedMonth==='1900-01'" @click="selectedMonth=shiftMonth(selectedMonth,-1)">←</button><h2 id="month-label">{{ label }}</h2><button class="btn month-arrow" id="next-month" aria-label="Next month" :disabled="selectedMonth==='2100-12'" @click="selectedMonth=shiftMonth(selectedMonth,1)">→</button></view><MonthField v-model="selectedMonth" label="Viewing month" /></view>
+  <view v-if="!unified" class="month-bar panel"><view class="month-arrows"><button class="btn month-arrow" id="previous-month" aria-label="Previous month" :disabled="selectedMonth==='1900-01'" @click="selectedMonth=shiftMonth(selectedMonth,-1)">←</button><h2 id="month-label">{{ label }}</h2><button class="btn month-arrow" id="next-month" aria-label="Next month" :disabled="selectedMonth==='2100-12'" @click="selectedMonth=shiftMonth(selectedMonth,1)">→</button></view><MonthField v-model="selectedMonth" label="Viewing month" /></view>
   <view class="bills-summary"><text id="monthly-total"><strong>SGD {{ money(total) }}</strong> · {{ invoices.length }} {{ invoices.length===1?'invoice':'invoices' }} · {{ chargeCount }} {{ chargeCount===1?'charge':'charges' }}</text><text class="muted">Draft estimates and finalized charges</text></view>
   <view v-if="!invoices.length" id="empty-month" class="panel empty"><h2>A fresh month</h2><p>No bills are assigned to {{ label }} yet.</p><navigator v-if="owner" class="btn btn-primary" url="/pages/bill-add/index">Add the first bill</navigator><p v-else class="muted">Your household owner can add this month’s bills.</p></view>
   <view v-else class="invoice-list">
    <view v-for="invoice in invoices" :key="invoice.id" class="panel invoice-card" :data-invoice-id="invoice.id">
     <navigator :id="'open-invoice-'+invoice.id" class="invoice-main" :url="link(invoice)"><view><strong class="category">{{ categories(invoice) }}</strong><text class="muted period">{{ period(invoice) }}</text></view><strong class="amount">${{ money(invoice.totalCents) }}</strong></navigator>
     <view class="invoice-status"><span class="badge" :class="invoice.readyCount?'badge-green':''">{{ invoice.readyCount }} ready</span><span class="badge">{{ invoice.incompleteCount }} incomplete</span><span class="badge">{{ invoice.finalizedCount }} finalized</span><span class="badge" :class="invoice.unpaidCount?'unpaid':''">{{ invoice.unpaidCount }} unpaid</span></view>
-    <view class="invoice-actions"><navigator class="text-link" :url="link(invoice)">{{ owner?nextAction(invoice):'View shares' }} →</navigator><navigator v-if="owner&&invoice.unpaidCount&&(invoice.readyCount||invoice.incompleteCount)" class="text-link" :url="link(invoice,'payment')">{{ invoice.unpaidCount<invoice.billIds.length?'Pay remaining charges':'Record payment' }} →</navigator></view>
+    <view class="invoice-actions"><navigator class="text-link next-action" :url="nextAction(invoice).url">{{ nextAction(invoice).label }} →</navigator><navigator v-if="owner&&invoice.unpaidCount&&(invoice.readyCount||invoice.incompleteCount)" class="text-link secondary-action" :url="link(invoice,'payment')">{{ invoice.unpaidCount<invoice.billIds.length?'Pay remaining charges':'Record payment' }} →</navigator></view>
    </view>
   </view>
   <view v-if="unassigned.length" class="panel"><h2>Choose a billing month</h2><p class="muted">These charges stay outside monthly totals until an owner assigns a month.</p><navigator v-for="invoice in unassigned" :key="invoice.id" class="text-link category" :url="link(invoice)">{{ categories(invoice) }} · Assign month →</navigator></view>

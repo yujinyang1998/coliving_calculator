@@ -15,10 +15,95 @@ balances rewritten by later policy/attendance edits. Local preview implementatio
 documented in IMPLEMENTATION_STATUS.md; authenticated shared persistence remains pending.
 Explicit local commands are saved in browser IndexedDB.
 
+Phone draft recovery (October 19, 2026) is a separate tab-local convenience cache,
+not a saved statement, provider payment, transfer or debt. Restoring inputs never
+executes a command. Every subsequent Save retains normal authorization, revision,
+target/allocation checks and retry identity. Recovery excludes finalization and
+receipt-confirmation targets. Pending transfers still do not settle debt, regardless
+of restored input. The operational IndexedDB envelope and charge snapshots are unchanged.
+
 This document owns date, charge and settlement semantics. See the
 [project plan](PROJECT_PLAN.md) for product priorities and the
 [implementation status](IMPLEMENTATION_STATUS.md) for current integration and evidence.
 Creating the business database is required, not deferred with document uploads.
+
+### Imported invoice claims — October 19, 2026
+
+This contract supersedes the read-only workbook settlement boundary recorded below.
+Corrected workbook categories and period counts are persisted editable inputs, separate
+from ordinary date-based bills. Import preserves signed category credits, exact room
+allocation ratios, original/corrected evidence and unallocated control differences.
+Importing or finalizing creates no assumed payer, payment date or reimbursement.
+
+An imported provider invoice groups its evidenced categories. The owner explicitly
+reviews its positive full provider total and named shared-room weights. Use exact net
+room proportions to allocate that control total, then deterministic largest-remainder
+rounding to produce reconciled individual cents. Signed category credits are permitted
+inside a positive invoice; this does not add standalone refunds, split provider funding
+or general negative settlement obligations. A monetary change invalidates review.
+
+Finalization snapshots the reviewed invoice, category inputs, period roster and recorded
+counts, allocation policy and exact payable cents. Any finalized claim locks that period's
+shared counts; only categories belonging to finalized claims are money-locked. Other draft
+categories remain editable with a correction reason and renewed review. Finalized claims
+cannot be reopened or silently recomputed after source or policy changes. Owners may
+acknowledge a changed or missing source and keep the saved period with a reason, allowing
+remaining draft claims to proceed without changing finalized inputs.
+
+A full imported provider payment is separate from the charge snapshot. An owner selects
+the actual historical payer and supplies the actual date; the recording owner is not
+assumed to be that payer. Different claims may have different payers, including a former
+resident's retained identity. Self-debt is excluded and obligations are never netted.
+
+The owner may explicitly reconcile a past transfer against funded imported claims only.
+Require sender, recipient, date, exact positive per-claim allocations and a reason; reject
+overpayment and ordinary operational bill IDs. This **Owner reconciled** entry is distinct
+from a resident-confirmed receipt and settles only its recorded partial amounts. Retain
+reasoned reversal history and restore the applicable outstanding amount on reversal.
+Provider-payment reversal must preserve charge snapshots and respect dependent settlements.
+
+Ordinary new bills retain their existing funding and reimbursement rules: the owner
+recording I paid is the payer; senders record their own transfers and only recipients
+confirm receipt. The imported-history permission must not become a bypass for that flow.
+Public charge transparency does not expose others' recorded counts, private inputs or
+unrelated transfer details. Browser roles remain a local simulation, not secure access.
+
+### Repeated input — October 19, 2026
+
+Operational service-period autofill and Repeat invoice prepare editable inputs only.
+Presets remember explicit fixed/variable choices and coherent amount/GST/participant
+settings; they are neither charges nor payment evidence. Repeating always creates new
+charge identities, unpaid funding status and missing attendance. It never copies a payer,
+payment date, reimbursement, finalized snapshot or historical annotation into a new debt.
+Automatic scheduling and automatic financial actions are outside this milestone.
+
+An agreeing saved attendance answer may prefill the same resident's pristine draft for
+identical service endpoints, including a submitted zero-day answer or their own finalized
+record. Source changes and conflicting answers require review. Reuse neither changes the
+original submission nor marks another bill submitted: explicit Save writes separate
+canonical present dates through the existing revision-checked command. Owner corrections
+remain individual and require a reason; private dates remain restricted to existing roles.
+
+Copying room weights requires identical occupants and explicit category-policy Save;
+it affects draft/future category calculations without rewriting locked charges. Giving
+pending transfers priority in navigation does not settle them or reduce outstanding debt.
+Only the recipient's existing confirmation command changes their settlement effect.
+
+### Date-selection conveniences — October 19, 2026
+
+Service and attendance ranges use inclusive date-only endpoints. Mark days present
+adds only the selected interval to a bill's draft present dates; Mark time away
+removes only that interval by default. The repeated-input refinement above supersedes
+the earlier requirement to leave the panel and choose Every day first: an unchecked
+**I was home on all other days** option explicitly marks the interval's complement as
+present. A missing submission never implies that other dates are present. Applying a range edits the draft;
+Save records each selected bill's canonical dates through the existing atomic command.
+Missing, submitted zero and needs-review remain distinct. Owner corrections to another
+resident still target one bill and require a reason; historical counts are unchanged.
+
+Today/Yesterday payment shortcuts fill a draft date in Asia/Singapore. They never
+record payment, infer a payer or affect debt without the normal explicit command.
+No charge calculation, rounding policy, snapshot or settlement rule changes here.
 
 ### Invoice batches — October 16, 2026
 
@@ -77,12 +162,16 @@ existing permissions and reasoned history.
 Members reimburse the member who paid a utility bill. Different bills may have
 different payers. Preserve direct obligations; do not silently simplify debts.
 Separate member charges, provider payments and reimbursements. In this local milestone,
-the owner recording a provider payment is its payer; recording on behalf of another
-payer is deferred. Document uploads remain deferred.
+the owner recording an ordinary new-bill provider payment is its payer. The imported
+invoice-claim flow above explicitly records the actual historical payer. Document uploads
+remain deferred.
 
 ## Implemented foundation
 
-### Workbook history is separate from operational settlement
+### Historical read-only workbook boundary (superseded)
+
+The imported invoice-claim contract above replaces this earlier read-only restriction.
+This paragraph is retained as a record of the October 15 milestone.
 
 Corrected workbook history is the default local presentation. Its period and room
 allocations remain read-only compatibility results, including signed credits and explicit

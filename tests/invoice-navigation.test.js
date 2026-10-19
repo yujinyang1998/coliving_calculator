@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { todayInSingapore, currentSingaporeMonth } from '../apps/client/src/singapore-date.js';
 import { rememberDestination, takeDestination } from '../apps/client/src/preview-navigation.js';
+import { invoiceNextAction } from '../apps/client/src/invoice-next-action.js';
+
+test('invoice actions target the current resident task and respect owner-only payment and review', () => {
+  const invoice = { id: 'invoice-1', billIds: ['water'], readyCount: 0, unpaidCount: 1 };
+  const bill = { id: 'water', status: 'draft', attendanceMode: 'dates', participantIds: ['A','B'], policy: { method: 'person-days' }, attendanceEntries: { A: { status: 'submitted', presentDates: [] } }, blocker: { code: 'attendance', label: 'Submit attendance' } };
+  assert.equal(invoiceNextAction(invoice,[bill],{residentIds:['B']}).url,'/pages/attendance/index?billId=water&residentId=B');
+  assert.equal(invoiceNextAction(invoice,[bill],{residentIds:['A']}).label,'View shares');
+  assert.equal(invoiceNextAction(invoice,[bill],{owner:true,residentIds:['A']}).label,'View attendance');
+  assert.equal(invoiceNextAction({...invoice,readyCount:1},[bill],{owner:true}).url,'/pages/invoice-detail/index?invoiceId=invoice-1&action=review');
+  const fixed = {...bill,policy:{method:'equal-people'},blocker:null};
+  assert.equal(invoiceNextAction(invoice,[fixed],{residentIds:['B']}).label,'View shares');
+  assert.equal(invoiceNextAction(invoice,[fixed],{owner:true}).url,'/pages/invoice-detail/index?invoiceId=invoice-1&action=payment');
+  const weights = {...fixed,blocker:{code:'room-shares',label:'Set room shares'}};
+  assert.equal(invoiceNextAction(invoice,[weights],{owner:true}).url,'/pages/invoice-detail/index?invoiceId=invoice-1&action=room-shares&billId=water');
+});
 
 test('operational date defaults follow Singapore across UTC day and month boundaries', () => {
   assert.equal(todayInSingapore(new Date('2026-09-30T15:59:59Z')), '2026-09-30');

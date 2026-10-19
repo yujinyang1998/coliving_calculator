@@ -206,7 +206,7 @@ test('versioned upgrade preserves manual counts and existing funding; monthly to
   const legacy = createHouseholdDemo(); delete legacy.schemaVersion; delete legacy.billPayments; delete legacy.appliedCommands; delete legacy.reimbursements;
   delete legacy.bills[0].attendanceMode; delete legacy.bills[0].attendanceEntries;
   const upgraded = upgradeHouseholdState(legacy);
-  assert.equal(upgraded.schemaVersion, 3); assert.equal(upgraded.bills[0].attendanceMode, 'manual');
+  assert.equal(upgraded.schemaVersion, 5); assert.equal(upgraded.bills[0].attendanceMode, 'manual');
   assert.deepEqual(upgraded.bills[0].attendanceEntries, {});
   assert.deepEqual(upgraded.bills[0].attendance, { A: 30, B: 30, C: 30, D: 30 });
   assert.equal(upgraded.billPayments[0].amountCents, 10000);

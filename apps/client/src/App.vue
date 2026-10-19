@@ -13,4 +13,23 @@ uni-navigator:has(>a:focus-visible){outline:3px solid #5d9279;outline-offset:3px
 .p-datepicker .p-datepicker-prev,.p-datepicker .p-datepicker-next,.p-datepicker .p-datepicker-month,.p-datepicker .p-datepicker-year{min-width:44px;min-height:44px}
 @media(max-width:600px){.page-title,h1{font-size:25px}.panel{padding:18px 16px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:16px 12px}.metric-value,.metric>strong{font-size:24px}.row>.field{min-width:100%}.data-table th,.data-table td{padding:10px 12px}.actions>.btn{flex:0 1 auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+/* Phone text stays readable when native keyboards and larger text are used.
+   The font floor deliberately overrides compact component-scoped input rules. */
+@media(max-width:959px){
+  input,textarea,select,.uni-input-input,.uni-textarea-textarea{font-size:16px!important}
+  /* uni-app wraps each editable input. Let both layers grow with enlarged
+     text instead of clipping glyphs inside the default 22px line box. */
+  html uni-input{height:auto!important;min-height:44px;line-height:1.5!important}
+  html .uni-input-wrapper{height:auto!important;min-height:1.5em}
+  html .uni-input-input{height:1.5em!important;line-height:1.5!important}
+  html select{height:auto!important;min-height:calc(1.5em + 22px);line-height:1.5}
+  .btn-primary{min-height:48px}
+  html{scroll-padding-bottom:calc(var(--phone-nav-height,61px) + 96px)}
+  input,textarea,select,[tabindex]{scroll-margin-block:24px}
+  html .invoice-composer .composer-save{bottom:var(--phone-nav-height,calc(61px + env(safe-area-inset-bottom)))}
+  html[data-phone-keyboard="open"] .bottom-nav{display:none}
+  html[data-phone-keyboard="open"] .invoice-composer .composer-save{position:fixed;bottom:var(--phone-keyboard-inset,0px);left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));margin:0;z-index:60}
+  html[data-phone-keyboard="open"] .invoice-composer{padding-bottom:96px}
+  html[data-phone-keyboard="open"]{scroll-padding-bottom:112px}
+}
 </style>

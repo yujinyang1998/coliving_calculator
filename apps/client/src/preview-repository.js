@@ -112,7 +112,9 @@ export function createPreviewRepository({
   }
 
   return {
-    load: () => transaction(state => state),
+    // Source-backed imports and version upgrades join the same transaction as
+    // hydration. A failed import never leaves a partly populated household.
+    load: ({ prepare = state => state } = {}) => transaction(prepare),
     commit: (actor, command) => transaction(state => executeCommand(state, actor, command), { checkGeneration: true }),
     reset: expectedRevision => transaction(state => {
       if (state.revision !== expectedRevision) throw new PreviewStorageError('Conflict: saved data changed in another tab. Reload it before resetting.', 'CONFLICT');

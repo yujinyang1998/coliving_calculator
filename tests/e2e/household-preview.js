@@ -1,5 +1,9 @@
-// Playwright MCP run-code function. Synthetic local data only; no saved accounts.
+// RETIRED — October 19, 2026. Historical pre-login actor-picker prototype only.
+// Its old privacy assertions and unisolated reset flow are superseded by the
+// isolated monthly-workflow.js, invoice-workflow.js and attendance-groups.js.
+// Keep this source as historical evidence; it is not a current acceptance test.
 async (page) => {
+  throw new Error('Retired household preview journey. Run tests/e2e/monthly-workflow.js, tests/e2e/invoice-workflow.js and tests/e2e/attendance-groups.js instead. No browser actions were performed.');
   const failures = [], passed = [];
   const check = (ok, label) => { if (!ok) failures.push(label); else passed.push(label); };
   const input = id => page.locator(`#${id} input`);

@@ -5,7 +5,7 @@ async (page) => {
   await context.addInitScript(() => sessionStorage.setItem('coliving-preview-dataset', 'synthetic'));
   try {
     const browserPage = await context.newPage();
-    await browserPage.goto('http://127.0.0.1:5173/');
+    await browserPage.goto('http://127.0.0.1:5173/?dataset=synthetic');
     return await browserPage.evaluate(async () => {
       const { createPreviewRepository } = await import('/src/preview-repository.js');
       const databaseName = 'qa-repository-' + crypto.randomUUID();
@@ -37,15 +37,18 @@ async (page) => {
         assert((await a.load()).revision === current.revision, 'failed transaction keeps previous saved state');
         const bill = (id, category) => ({ id, category, amount: '10.00', taxBasis: 'inclusive', start: '2026-01-01', end: '2026-01-31', participantIds: ['A', 'B', 'C', 'D'] });
         const invoiceCommand = { householdId: current.id, expectedRevision: current.revision, commandId: 'qa-create-batch', type: 'createInvoice',
-          invoice: { id: 'qa-invoice', billingMonth: '2026-01', bills: [bill('qa-internet', 'internet'), bill('qa-refuse', 'refuse')], paid: true, paidOn: '2026-02-01' } };
+          invoice: { id: 'qa-invoice', billingMonth: '2026-01', bills: [bill('qa-internet', 'internet'), bill('qa-refuse', 'refuse')], paid: true, paidOn: '2026-02-01',
+            entryPreset: { id: 'qa-preset', rows: [{ id: 'qa-net-row', billId: 'qa-internet', fixedAmount: true }, { id: 'qa-refuse-row', billId: 'qa-refuse', fixedAmount: false }] } } };
         IDBObjectStore.prototype.put = function () { throw new DOMException('Simulated batch storage failure', 'QuotaExceededError'); };
         let batchFailure = false;
         try { await a.commit('A', invoiceCommand); } catch { batchFailure = true; }
         finally { IDBObjectStore.prototype.put = originalPut; }
         assert(batchFailure, 'invoice storage failure rejects the whole batch');
-        assert(JSON.stringify(await a.load()) === JSON.stringify(current), 'failed invoice saves no child, payment, audit or command receipt');
+        assert(JSON.stringify(await a.load()) === JSON.stringify(current), 'failed invoice saves no child, payment, entry preset, audit or command receipt');
         const invoiceState = await a.commit('A', invoiceCommand);
         assert(invoiceState.bills.length === current.bills.length + 2 && invoiceState.billPayments.length === current.billPayments.length + 2, 'retried invoice saves all charges and provider records atomically');
+        assert(invoiceState.entryPresets.length === current.entryPresets.length + 1 && invoiceState.invoices.at(-1).entryPresetId === 'qa-preset'
+          && invoiceState.entryPresets.at(-1).rows[0].fixedAmount === true, 'retry saves the invoice and its explicit repeat settings in one transaction');
         assert(JSON.stringify(await b.load()) === JSON.stringify(invoiceState), 'second repository sees complete invoice batch');
         assert(JSON.stringify(await a.commit('A', invoiceCommand)) === JSON.stringify(invoiceState), 'repeated invoice submission creates no duplicate charge or provider payment');
         const invalidFinalize = { householdId: current.id, expectedRevision: invoiceState.revision, commandId: 'qa-invalid-finalization', type: 'finalizeBills', billIds: ['qa-internet', 'water'] };
@@ -81,7 +84,7 @@ async (page) => {
           old = await migration.commit('C', { householdId: old.id, expectedRevision: old.revision, commandId: 'old-transfer', type: 'submitReimbursement', id: 'old-transfer-row', toId: 'A', paidOn: '2026-02-03', allocations: [{ billId: 'water', amountCents: 500 }] });
           old = await migration.commit('A', { householdId: old.id, expectedRevision: old.revision, commandId: 'old-receipt', type: 'confirmReimbursement', reimbursementId: 'old-transfer-row' });
           await migration.close();
-          const schemaTwo = structuredClone(old); schemaTwo.schemaVersion = 2; delete schemaTwo.invoices;
+          const schemaTwo = structuredClone(old); schemaTwo.schemaVersion = 2; delete schemaTwo.invoices; delete schemaTwo.entryPresets; for (const field of ['importedPeriods','importedClaims','importedProviderPayments','historicalReconciliations','importedSourceFingerprint']) delete schemaTwo[field];
           const rawDb = await openRaw(); let generation;
           await new Promise((resolve, reject) => {
             const tx = rawDb.transaction('households', 'readwrite'), store = tx.objectStore('households'), request = store.get('current');
@@ -91,14 +94,14 @@ async (page) => {
           rawDb.close();
           migration = createPreviewRepository({ databaseName: migrationName });
           const upgraded = await migration.load();
-          const expected = { ...schemaTwo, schemaVersion: 3, invoices: [] };
+          const expected = { ...schemaTwo, schemaVersion: 5, invoices: [], entryPresets: [], importedPeriods: [], importedClaims: [], importedProviderPayments: [], historicalReconciliations: [], importedSourceFingerprint: '' };
           assert(JSON.stringify(upgraded) === JSON.stringify(expected), 'IndexedDB schema-v2 upgrade preserves manual counts, snapshot, funding, transfer history and command receipts');
           assert(upgraded.revision === schemaTwo.revision, 'schema upgrade does not impersonate a user action or advance revision');
           assert(upgraded.bills[0].attendanceMode === 'manual' && Object.keys(upgraded.bills[0].attendanceEntries).length === 0, 'migration invents no attendance dates or invoice groups');
           const persistedDb = await openRaw();
           const envelope = await new Promise((resolve, reject) => { const request = persistedDb.transaction('households').objectStore('households').get('current'); request.onsuccess = () => resolve(request.result); request.onerror = reject; });
           persistedDb.close();
-          assert(envelope.state.schemaVersion === 3 && envelope.generation === generation, 'upgraded schema persists with the existing dataset generation');
+          assert(envelope.state.schemaVersion === 5 && envelope.generation === generation, 'upgraded schema persists with the existing dataset generation');
           const retry = await migration.commit('A', { householdId: old.id, expectedRevision: 0, commandId: 'old-finalize', type: 'finalize', billId: 'water' });
           assert(JSON.stringify(retry) === JSON.stringify(upgraded), 'pre-upgrade command receipt remains retry-safe after migration');
           await migration.close(); migration = createPreviewRepository({ databaseName: migrationName });

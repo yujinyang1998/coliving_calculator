@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test tests/calculation.test.js tests/server.test.js tests/client-model.test.js tests/api.test.js tests/settlement.test.js tests/billing.test.js tests/verification-ui.test.js tests/corrections.test.js tests/household.test.js tests/monthly-workflow.test.js tests/preview-repository.test.js tests/preview-drafts.test.js tests/option-copy.test.js tests/date-picker.test.js tests/calendar-selection.test.js tests/page-routes.test.js tests/workbook-history.test.js tests/workbook-dataset-loader.test.js tests/invoice-workflow.test.js tests/invoice-navigation.test.js tests/attendance-tasks.test.js",
+    "test": "node --test tests/calculation.test.js tests/server.test.js tests/client-model.test.js tests/api.test.js tests/settlement.test.js tests/billing.test.js tests/verification-ui.test.js tests/corrections.test.js tests/household.test.js tests/monthly-workflow.test.js tests/preview-repository.test.js tests/preview-drafts.test.js tests/option-copy.test.js tests/date-picker.test.js tests/calendar-selection.test.js tests/page-routes.test.js tests/workbook-history.test.js tests/workbook-dataset-loader.test.js tests/invoice-workflow.test.js tests/invoice-navigation.test.js tests/attendance-tasks.test.js tests/web-mobile.test.js tests/draft-recovery.test.js tests/mobile-dialog.test.js tests/date-range.test.js tests/attendance-range.test.js tests/entry-presets.test.js tests/invoice-entry.test.js tests/billing-shortcuts.test.js tests/imported-history.test.js tests/workbook-bootstrap.test.js",
     "dev:cloud": "wrangler dev",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "deploy:check": "npm run build:web && wrangler deploy --dry-run",
@@ -21,4 +21,3 @@
     "wrangler": "4.149.0"
   }
 }
-

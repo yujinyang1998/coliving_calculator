@@ -1,6 +1,16 @@
 // Playwright MCP journey. All business changes use the UI in an isolated browser
 // context. Store access below is read-only, for deterministic waits/invariants.
 async (page) => {
+  // Import before polling a synchronous predicate; asynchronous module-loading
+  // predicates did not wait for actual model/transaction completion in this harness.
+  const waitForState = async (tab, predicate, argument) => {
+    await tab.evaluate(async () => {
+      const url = performance.getEntriesByType('resource').filter(row => /\/src\/household-preview-store\.js(?:\?|$)/.test(row.name)).at(-1)?.name;
+      window.__billingQaStore = await import(url || '/src/household-preview-store.js');
+    });
+    return tab.waitForFunction(predicate, argument);
+  };
+
   const context = await page.context().browser().newContext({ viewport: { width: 1440, height: 1000 } });
   await context.addInitScript(() => sessionStorage.setItem('coliving-preview-dataset', 'synthetic'));
   const p = await context.newPage(), checks = [], errors = [];
@@ -23,15 +33,13 @@ async (page) => {
   const commit = async selector => {
     const revision = await read('s.state.value.revision');
     await p.locator(selector + ':visible').click();
-    await p.waitForFunction(async revision => {
-      const url = performance.getEntriesByType('resource').filter(r => /\/src\/household-preview-store\.js(?:\?|$)/.test(r.name)).at(-1)?.name;
-      const s = await import(url || '/src/household-preview-store.js');
+    await waitForState(p, revision=>{ const s=window.__billingQaStore;
       if (s.error.value) throw Error(s.error.value);
       return s.state.value.revision > revision && !s.saving.value;
     }, revision);
   };
   try {
-    await p.goto('http://127.0.0.1:5173/');
+    await p.goto('http://127.0.0.1:5173/?dataset=synthetic');
     await login('A');
     await go('/pages/bill-detail/index?billId=water');
     await p.locator('#edit-bill-water > summary:visible').click();

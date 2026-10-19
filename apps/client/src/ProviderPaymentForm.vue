@@ -1,8 +1,9 @@
 <script setup>
+import { currentFormInputValue } from './form-input.js';
 import { computed, watch } from 'vue';
 import { actor, state, view, owner, money, saving, act, getDraft, clearDraft, newId, displayName } from './household-preview-store.js';
 import { amountCents } from '../../../packages/calculation/manual-billing.js';
-import { validDate } from './date-options.js';
+import { dateFieldError } from './date-field-state.js';
 import { todayInSingapore } from './singapore-date.js';
 import { retryFields } from './invoice-ui.js';
 import DateField from './DateField.vue';
@@ -18,10 +19,10 @@ const mixed = computed(() => invoice.value && invoice.value.unpaidCount < invoic
 const selected = computed(() => (draft.value.billIds || []).map(id => view.value.bills.find(b => b.id === id)).filter(Boolean));
 const stale = computed(() => draft.value.reviewedRevision !== state.value.revision);
 const outsideScope = computed(() => draft.value.billIds?.some(id => !available.value.includes(id)));
+const dateValidation = computed(() => dateFieldError(draft.value.paidOn, { label: 'Payment date' }));
 const validation = computed(() => !draft.value.billIds?.length ? 'No unpaid charges are selected.'
   : outsideScope.value ? 'This retained payment includes charges outside the current action. Review the current unpaid charges before recording payment.'
-  : stale.value ? 'Saved bills changed. Review the current unpaid charges before recording payment.'
-  : !validDate(draft.value.paidOn) ? 'Enter a valid payment date.' : '');
+  : stale.value ? 'Saved bills changed. Review the current unpaid charges before recording payment.' : '');
 function review() {
   draft.value.billIds = [...available.value];
   draft.value.expectedTotalCents = draft.value.billIds.reduce((sum, id) => {
@@ -33,7 +34,7 @@ function review() {
 function open() { if (!draft.value.billIds) review(); draft.value.open = true; }
 watch(() => props.autoOpen, value => { if (value && owner.value) open(); }, { immediate: true });
 async function save() {
-  if (validation.value) return;
+  if (validation.value || dateValidation.value) return;
   if (await act('recordInvoicePayment', retryFields(draft.value, 'recordInvoicePayment', { invoiceId: props.invoiceId, billIds: [...draft.value.billIds], expectedTotalCents: draft.value.expectedTotalCents,
     paidOn: draft.value.paidOn, reference: draft.value.reference }), draft.value.reviewedRevision)) {
     clearDraft(`provider-payment:${props.invoiceId}`); emit('saved');
@@ -48,10 +49,10 @@ async function save() {
    <p class="small muted">{{ displayName(actor) }} paid the provider. Existing payments keep their recorded payer.</p>
    <view v-for="bill in selected" :key="bill.id" class="payment-charge"><span class="category">{{ bill.category }}</span><strong>${{ money(amountCents(bill.amount,bill.taxBasis)) }}</strong></view>
    <view class="payment-total"><strong>Full payment · {{ draft.billIds?.length||0 }} {{ draft.billIds?.length===1?'charge':'charges' }}</strong><strong>${{ money(draft.expectedTotalCents) }}</strong></view>
-   <view class="payment-fields"><DateField :id="'provider-payment-date-'+invoiceId" v-model="draft.paidOn" label="Payment date" /><label class="field">Reference (optional)<input :id="'provider-payment-reference-'+invoiceId" v-model="draft.reference" type="text" maxlength="200" placeholder="Bank transfer reference" /></label></view>
+   <view class="payment-fields"><DateField recent-shortcuts :id="'provider-payment-date-'+invoiceId" v-model="draft.paidOn" label="Payment date" /><label class="field">Reference (optional)<input :id="'provider-payment-reference-'+invoiceId" v-model="draft.reference" @blur="draft.reference=currentFormInputValue($event,'provider-payment-reference-'+invoiceId)" type="text" maxlength="200" placeholder="Bank transfer reference" /></label></view>
    <view v-if="stale||outsideScope" class="notice"><p>{{ validation }}</p><button class="btn" @click="review">Review current unpaid charges</button></view>
    <p v-else-if="validation" class="error" role="alert">{{ validation }}</p>
-   <button :id="'provider-payment-save-'+invoiceId" class="btn btn-primary" :disabled="saving||!!validation" @click="save">{{ saving?'Saving…':`Record payment · $${money(draft.expectedTotalCents)}` }}</button>
+   <button :id="'provider-payment-save-'+invoiceId" class="btn btn-primary" :disabled="saving||!!validation||!!dateValidation" @click="save">{{ saving?'Saving…':`Record payment · $${money(draft.expectedTotalCents)}` }}</button>
    <ActionFeedback :types="['recordInvoicePayment']" :scope="{invoiceId}" />
   </view>
  </view>

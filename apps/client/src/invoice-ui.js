@@ -10,7 +10,7 @@ export function retryFields(draft, type, fields) {
 }
 export function focusField(id) {
   const container = globalThis.document?.getElementById(id);
-  const element = container?.matches('input,select,button') ? container : container?.querySelector('input,select') || container?.querySelector('button,[tabindex]');
+  const element = container?.matches('input,select,button,[tabindex]') ? container : container?.querySelector('input[aria-invalid="true"],select[aria-invalid="true"]') || container?.querySelector('input,select') || container?.querySelector('button,[tabindex]');
   container?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
   element?.focus?.();
 }

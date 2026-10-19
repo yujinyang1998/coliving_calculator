@@ -1,5 +1,6 @@
 import { calculateExcelCompatible, reconcileInvoices } from '../calculation/index.js';
 import { categories, upgradeHouseholdState } from './household.js';
+import { importedFingerprint, workbookImportPayload } from './imported-history.js';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const fail = message => { throw new Error(`Invalid workbook history: ${message}`); };
@@ -104,7 +105,18 @@ export function createWorkbookDataset({ rows, sourceHash, primaryOwnerName }) {
     if (row.corrected.periodDays !== undefined && Number(row.corrected.periodDays) !== days) fail('statement period differs from correction audit');
     const { result: _, ...correctedView } = corrected;
     const { result: __, ...originalView } = original;
+    const importSource = { id, sheet: row.sheet, label: row.label, periodLabel: row.periodLabel, sourceHash,
+      periodStart: row.periodStart, periodEnd: row.periodEnd,
+      roster: roster.map(({ id, name, roomId, roomName }) => ({ id, name, roomId, roomName })),
+      bills: Object.fromEntries(correctedView.bills.map(({ category, amount, multiplier, providerPeriod }) => [category,
+        { amount, multiplier, ...(providerPeriod ? { providerPeriod } : {}) }])),
+      counts: Object.fromEntries(correctedView.roster.map(person => [person.id, person.days])),
+      invoiceControls: row.corrected.invoices.map(({ categories, amountCents, start, end }) => ({ categories: clone(categories), amountCents,
+        ...(validDate(start) && validDate(end) ? { start, end } : {}) })),
+      original: originalView, warnings: clone(row.corrected.warnings || []), changes: clone(row.corrected.changes || []) };
+    importSource.fingerprint = importedFingerprint(importSource);
     return { id, sheet: row.sheet, label: row.label, periodStart: row.periodStart, periodEnd: row.periodEnd, periodLabel: row.periodLabel,
+      importSource,
       periodDays: days, ...correctedView, totalValue: reconciled.total.value, totalExact: reconciled.total.exact, totalDisplay: reconciled.total.display,
       allocatedTotalValue: corrected.totalValue, allocatedTotalExact: corrected.totalExact, allocatedTotalDisplay: corrected.totalDisplay,
       reconciliation: { totalValue: reconciled.total.value, totalExact: reconciled.total.exact, totalDisplay: reconciled.total.display, adjustments: reconciled.adjustments },
@@ -123,7 +135,9 @@ export function createWorkbookDataset({ rows, sourceHash, primaryOwnerName }) {
   const profile = { id: 'workbook-household', name: 'Household', primaryOwnerId, accounts,
     residents: current.map(({ id, name, roomId }) => ({ id, name, roomId, accountId: id })),
     roomNames: Object.fromEntries(current.map(person => [person.roomId, person.roomName])) };
-  return assertWorkbookDataset({ version: 1, sourceHash, profile, periods });
+  const dataset = { version: 1, sourceHash, profile, periods };
+  dataset.importFingerprint = workbookImportPayload(dataset).fingerprint;
+  return assertWorkbookDataset(dataset);
 }
 
 /** Empty operational state. Historical room allocations never become individual debts. */
@@ -164,7 +178,7 @@ export function projectWorkbookDataset(dataset, actor, state) {
   if (caller.role === 'owner') return result;
   const ownIds = new Set(state.residents.filter(person => person.accountId === actor).map(person => person.id));
   result.periods = result.periods.map(period => {
-    const { original, warnings, changes, ...publicPeriod } = period;
+    const { original, warnings, changes, importSource, ...publicPeriod } = period;
     publicPeriod.roster = publicPeriod.roster.map(person => {
       if (ownIds.has(person.id)) return person;
       const { days, ...publicPerson } = person; return publicPerson;

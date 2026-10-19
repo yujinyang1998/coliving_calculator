@@ -6,6 +6,376 @@ UI integration, local storage and hosted persistence; none implies the others.
 
 ## Implemented
 
+### Editable imported household — October 19, 2026
+
+This is the current local workbook experience. It supersedes the read-only
+History/New bills switch, transient-only workbook records, and schema-version
+statements in the older milestones below. Prior evidence remains historical.
+
+The default local app shows the configured real household and imports all **19
+corrected statement periods / 95 category records** into a separate saved dataset.
+A single period picker contains imported statements and newly entered billing
+months; new entry retains its independent Singapore month. Current residents have
+simulated sign-in choices, while former residents retain historical identities
+without gaining accounts. Existing ordinary bills, payments, snapshots, presets,
+command receipts and the separate synthetic dataset survive the schema-5 upgrade.
+
+Owners can correct recorded amounts, multipliers, evidenced provider dates and
+attendance counts with reasons. The normal interface retains exact source periods,
+credits, original/corrected inputs, room breakdowns and reconciliation differences.
+Historical counts never become invented attendance dates. Shared rooms remain
+combined until an owner explicitly chooses named occupant weights for invoice review.
+
+Provider invoice groups use evidenced control totals or an explicitly reviewed
+proposal. Exact net room proportions, including credits within a positive invoice,
+are normalized to the reviewed provider total and reconciled into member cents with
+largest-remainder rounding. Changing an established provider total or category
+coverage requires a reason. Review and publication stay explicit. Finalization locks
+its immutable claim and the period's shared counts; unrelated draft charges remain
+editable. Editing a form does not silently publish its saved predecessor.
+
+A full historical provider payment requires the actual payer and actual date;
+neither defaults to the recording owner or today's date. An owner may reconcile a
+past partial transfer against funded imported claims, explicitly identifying sender,
+recipient, date, allocations and evidence. **Owner reconciled** records differ from
+recipient-confirmed receipts. Reasoned reversals retain history and leave charge
+snapshots untouched. Ordinary new-bill sender/recipient permissions are unchanged.
+Imported claims, payments and reconciliations remain separate from ordinary ledgers.
+
+Saved imports work when the private source is unavailable. First initialization still
+requires verified local extracts and never substitutes fictional data. Refreshing a
+changed source offers an explicit comparison; identical normalized content does not
+create review noise from a file-hash-only change. Owners can accept an unlocked source
+with or without local edits, or keep the saved version with a reason. A finalized
+period can only keep its saved version; this acknowledgement allows its remaining
+drafts to proceed without rewriting the earlier snapshot. Missing source periods also
+remain saved and reviewable. Reset restores corrected imports only in the chosen real
+dataset and signs out.
+
+Residents can inspect all charge/room breakdowns, but see only their own recorded
+counts. Private source inputs, correction history and unrelated transfer details stay
+out of resident projections. These are browser-local simulated roles, not secure
+multi-user authentication; shared cloud storage, refunds and native release remain
+outside this milestone.
+
+Final verification on October 19, 2026:
+
+- `npm test`: **203 passed**. Coverage includes schema migration, immutable imported
+  claims, signed credits, exact room/member reconciliation, actual-payer permissions,
+  owner reconciliation/reversal, missing-source acknowledgement, storage/recovery and
+  input synchronization, alongside the existing billing and settlement tests.
+- `npm run verify:workbook`: **23 passed**. The corrected-source verifier also passed
+  against **20 worksheets / 7 guarded corrections**, with original file hashes unchanged.
+- A private in-memory domain check matched all **19 periods / 95 categories** and
+  finalized **32 evidenced provider invoices** with explicit test weights, exact cents
+  and no fabricated payments.
+- `npm run build:web`: passed after the final input synchronization and unknown-provider-
+  date wording changes. The production scan found no private resident-name literals
+  in **24 text bundles**; private extracts and screenshots remain ignored.
+- **949 browser checks passed across 17 disposable Chromium journeys** after the final
+  application changes. Existing read-only workbook journeys were updated to exercise
+  the populated editable interface; they were not skipped.
+
+| Browser journey | Passed checks |
+| --- | ---: |
+| Populated workbook workflow and all 19 source periods | 263 |
+| Imported storage, v4 upgrade, failures, offline use and reset isolation | 40 |
+| Imported desktop, 390px, 320px, keyboard and enlarged text | 44 |
+| Changed-source review after partial finalization | 9 |
+| Rapid date entry followed immediately by Save | 3 |
+| Rapid amount entry followed immediately by Save | 1 |
+| Ordinary monthly workflow | 53 |
+| Grouped invoice workflow | 55 |
+| Grouped attendance | 29 |
+| Provider payment and reimbursement actions | 24 |
+| Invoice allocation review | 21 |
+| Ordinary browser storage and migration | 26 |
+| Reusable billing inputs | 83 |
+| Mobile usability | 112 |
+| Routed pages | 61 |
+| Date selection | 99 |
+| Preview resilience, recovery and conflicts | 26 |
+
+The imported journey verifies rapid count/amount corrections with reasons, explicit
+shared-room weights, reconciled finalization, a selected former resident as actual
+provider payer, partial historical reconciliation, overpayment rejection, resident
+privacy, refresh/login persistence and reasoned transfer/provider reversal. An ordinary
+new invoice still saves and finalizes beside the imports. The source-review journey
+retains a finalized snapshot while acknowledging changed source data and finalizing
+another draft in that period.
+
+Verification exposed delayed uni-app input delivery: typing a last digit or an invalid
+date and immediately pressing Save could previously submit the prior model value.
+Date and financial fields now synchronize the visible current-route input on blur,
+including blank values, before Save. Independent immediate-Save regressions pass for
+dates and amounts; the imported journey also checks the latest count and partial
+allocation. Browser state polling was corrected to import the store before polling a
+synchronous predicate, so transaction and model waits test completion rather than a
+pending module-loading promise.
+
+Private screenshots under `.private/verification/ui/` include populated Home at
+1440px/390px/320px, a 390px viewport, invoice review at 320px, a payment form at 390px,
+a partial-transfer form at 320px and enlarged correction text. Visual inspection found
+no horizontal clipping in these views; controls and sticky actions remained reachable.
+These are Chromium viewport and keyboard checks. Physical iPhone/Android testing,
+uncoached user testing, secure shared authentication/storage and native packaging are
+still separate acceptance work. Standalone refunds and split provider funding remain
+outside the implemented settlement model.
+
+### Repeated input, reusable invoices and direct actions — October 19, 2026
+
+This section supersedes manual re-entry behavior and schema-version statements in
+older milestone records below. It describes the current local implementation;
+prior test counts remain historical evidence for their stated phases.
+
+Fresh invoice drafts reuse the one distinct operational service period in the
+selected month, with visible source attribution. Different periods produce labelled
+choices. Manual input and retained drafts win; only untouched autofill follows a
+month change. Custom charge rows keep independent provenance. Workbook statement
+periods never become inferred service dates.
+
+Operational invoice details offer **Repeat invoice**. New invoice/charge IDs and the
+next billing month are prepared with ordered categories, GST and participant choices.
+Amounts remain variable unless explicitly saved as fixed; variable rows offer the
+previous amount as a shortcut. The latest saved amount travels with its saved GST
+basis and settings. Corrections to the latest draft update that reusable input;
+edits to an older invoice do not roll newer preferences back. Roster changes require
+review. Proposed next-month periods preserve month-end and fill only empty endpoints
+when explicitly chosen. Existing unfinished work offers Continue draft or Start
+repeated invoice. Repeated drafts start unpaid with missing attendance and no copied
+payments, references, snapshots or reimbursements.
+
+Own submitted attendance with identical endpoints can prefill a pristine draft,
+including a zero-day answer and a resident's finalized source records. Provenance is
+visible; conflicting answers require a choice. New bills remain unsubmitted until
+Save. A completed batch refreshes pending targets only when another task opens;
+an active edited batch stays frozen. Mark time away now has an unchecked **I was
+home on all other days** option, with the resulting count previewed inside the same
+sheet. Another resident's owner correction remains individual and reasoned.
+
+Home's room-share/payment-mismatch actions focus the applicable control. Named room
+weights may be copied from another category only for matching occupants, with preview
+and explicit Save. Pending transfers covering each outstanding bill make View pending
+transfer primary; Record another transfer remains available. Debt changes only after
+the recipient confirms, under the existing correction and permission rules.
+
+At this milestone household schema **4** added (superseded by schema 5 above) versioned entry presets and ordered invoice/preset row
+associations. The v3 upgrade adds an empty preset collection without changing prior
+financial records or command receipts. Invoice creation and repeat preferences commit
+atomically with revision, source-fingerprint and retry checks. Presets are owner-only
+and household/dataset scoped. Recoverable drafts retain IDs, source attribution and
+manual/autofill intent; legacy v1 recovery clears unrelated optional metadata. Saving
+an unrelated invoice no longer marks an unfinished composer as completed.
+
+Current automated evidence:
+
+- `npm test`: **183 passed**, covering period conflicts and manual overrides, leap and
+  month-end suggestions, fixed/variable amounts, coherent latest settings, migration,
+  duplicate retries, attendance conflict/zero/privacy cases, direct-action policies
+  and new recovery metadata, alongside the existing billing/settlement invariants.
+- `npm run verify:workbook`: **23 passed** against the local private extracts.
+- `npm run build:web`: passed after the final keyboard-focus correction.
+- Privacy scan: **246 source/test/document/configuration files and 24 production text
+  bundles** contained no private resident-name or source-hash literals. Five edited
+  documentation files have no missing relative links. Whitespace checks passed while
+  respecting the repository's existing CRLF files.
+- **589 browser checks passed** across eleven current Chromium journeys:
+
+  | Journey | Checks |
+  | --- | ---: |
+  | `tests/e2e/reuse-billing.js` | 83 |
+  | `tests/e2e/date-selection.js` | 99 |
+  | `tests/e2e/payment-actions.js` | 24 |
+  | `tests/e2e/mobile-usability.js` | 112 |
+  | `tests/e2e/monthly-workflow.js` | 53 |
+  | `tests/e2e/invoice-workflow.js` | 55 |
+  | `tests/e2e/attendance-groups.js` | 29 |
+  | `tests/e2e/invoice-review.js` | 21 |
+  | `tests/e2e/preview-storage.js` | 26 |
+  | `tests/e2e/preview-resilience.js` | 26 |
+  | `tests/e2e/routed-pages.js` | 61 |
+
+  The new journey exercises conflicting/unique periods, retained/manual dates,
+  unfinished-draft choices, fixed/variable amounts, custom GST/participants, leap
+  month-end suggestions, roster/source review, stable preset IDs, unpaid/missing
+  attendance defaults, immutable source snapshots, agreeing/zero/conflicting attendance,
+  frozen targets, the time-away option, room-share copying, pending transfer coverage,
+  native keyboard controls and mounted legacy-cache recovery through explicit Save.
+  Actual IndexedDB quota failure rolls back both invoice and preset; retry saves both
+  once. Schema migration, stale revisions, logout/login, recovery and reset isolation
+  remain covered. Synthetic test records are isolated from the user's saved datasets.
+
+  Screenshots of the repeated composer were inspected at 1440px, 390px, 320px and
+  320px with doubled text. No horizontal page overflow; phone Save stays above
+  navigation and controls remain reachable. Evidence images stay under ignored
+  `.playwright-mcp/`. They depict disposable synthetic accounts, not real workbook data.
+
+  Two intermediate date-journey runs reported unexpected navigation at the invalid-date
+  Save assertion; the cause was not established. Diagnostic runs and the final fresh
+  frozen-code rerun rejected the invalid date. The journey now explicitly verifies
+  that the revision and saved bill records stay unchanged, as well as checking focus.
+  No speculative date-input patch was made. Verification also found and fixed an
+  unrelated-invoice save marking an unfinished composer clean, and missing focus on
+  custom review buttons. The routed-page journey now explicitly closes shared settings
+  before keyboard navigation. An obsolete pre-login `household-preview.js` journey is
+  retired with an execution guard; its old private-charge expectation conflicts with
+  approved charge transparency. Current monthly/invoice/attendance journeys replace it.
+
+Completed-task interaction checks (a field entry counts as one action; passive review,
+scrolling and verification-only explorations are excluded):
+
+| Task | Previous path | Current exercised path |
+| --- | --- | --- |
+| Bill with one known service period | Re-enter/select the service endpoints | **3 actions:** Add bill, amount, Save; **0 calendar actions** |
+| Repeat with one variable amount | Rebuild charge rows and shared/custom settings | **4 actions** with a proposed period: Repeat, variable amount, choose proposed dates, Save; fixed amount/GST/participants need no re-entry |
+| Later bill with matching attendance | Select the resident's dates again | **2 actions:** open matching task, Save |
+| Time away from missing attendance | Leave the sheet to choose Every day, then reopen | **6 actions:** open, opt in to home on other days, first date, last date, Apply, Save; **1 sheet, 0 reopen actions** |
+| Home blocker | Navigate to an invoice and locate its settings | **1 action** opens/focuses the applicable field |
+
+The previous paths are based on the preceding UI/code, not an instrumented historical
+timing study. No numeric before-count or measured percentage improvement is claimed.
+Draft replacement, conflicting sources and changed rosters intentionally add review.
+Physical iPhone/Android and uncoached owner/resident usability testing remain separate
+acceptance checks; desktop browser emulation does not establish those results.
+
+### Date selection and interval attendance — October 19, 2026
+
+Service periods now use one range calendar with visible Start/End controls, a
+highlighted interval and an inclusive day count. Selecting Start advances to End;
+selecting End returns to the draft without an extra confirmation. End-only editing
+and typed YYYY-MM-DD entry remain available. Billing-month selection uses the shared
+phone sheet, with keyboard activation, bounded year navigation and focus return.
+Payment and transfer dates have Today/Yesterday shortcuts in Singapore time.
+
+Attendance now offers Mark time away and Mark days present by first/last date, with
+a preview of changed and remaining present days. Apply edits only the current draft;
+the existing Save submits separate canonical records for the selected matching bills
+atomically. An empty missing submission does not imply presence or activate No days.
+Explicit zero, needs-review, present/absent equivalence and individual reasoned owner
+corrections remain distinct. History and fixed-charge attendance rules are unchanged.
+
+Date format hints persist. Ordinary typing errors wait for blur; explicit Save errors
+remain visible and announced when focus returns to the invalid native input. Save
+focuses the invalid endpoint rather than always Start. Form validation uses the same
+date bounds as the picker, including provider payments and reimbursement dates.
+
+Browser verification exposed a cross-month navigation reset caused by fresh Date
+objects passed to PrimeVue bounds; stable computed bounds fixed it. Review also found
+and corrected Save-focus error suppression and parent validation that accepted dates
+outside the displayed bounds. These findings are covered by the date/browser checks.
+
+Fresh evidence for this refinement:
+
+- `npm test`: **151 passed**, including inclusive range edits, missing/zero states,
+  deferred versus explicit-Save date feedback, Singapore shortcuts and month bounds.
+- `npm run verify:workbook`: **23 passed** against local private extracts.
+- `npm run build:web`: passed after the final date-validation corrections.
+- A scan of **225 source/test/document/configuration files and 24 production text
+  bundles** found no private resident-name or source-hash literals. Screenshot
+  evidence remains in ignored local directories; no user records were changed.
+- **392 browser checks passed** in isolated Chromium contexts:
+
+  | Journey | Checks |
+  | --- | ---: |
+  | `tests/e2e/date-selection.js` | 98 |
+  | `tests/e2e/payment-actions.js` | 24 |
+  | `tests/e2e/mobile-usability.js` | 112 |
+  | `tests/e2e/invoice-workflow.js` | 55 |
+  | `tests/e2e/attendance-groups.js` | 29 |
+  | `tests/e2e/monthly-workflow.js` | 53 |
+  | `tests/e2e/invoice-review.js` | 21 |
+
+  The date journey covers desktop/390px/320px, same-day/leap/year-rollover ranges,
+  cross-month navigation, end-only keyboard editing, native input error associations,
+  failed-Save focus, year bounds, and month sheet Back/focus. At 320px and doubled
+  text, the final calendar row and inclusive summary remain reachable by scrolling.
+  Inspected screenshots include the 390px service range, 320px attendance preview
+  and enlarged-text range before/after scrolling. A ten-day absence requires two
+  date activations, one month navigation, Apply and the existing explicit Save.
+  Grouped saves, zero attendance, owner corrections, retained drafts and the full
+  billing/payment/receipt workflow passed. Provider/transfer date checks also verify
+  deferred typing feedback, blur errors and blocked out-of-range submissions.
+
+  An intermediate run overlapped development hot reload and was discarded; the
+  frozen-code rerun passed. Test contexts create only disposable synthetic records.
+
+The following phone-web section records the preceding phase's evidence; its counts
+predate this date-selection refinement. Physical iPhone/Android and screen-reader
+verification remain outstanding under the same acceptance procedure.
+
+### Phone-web usability and draft recovery — October 19, 2026
+
+Phone forms now use at least 16px editable text, 48px primary actions, safe-area
+spacing and a keyboard-aware Save bar. The VisualViewport adapter hides phone
+navigation when an editing keyboard occupies the screen and keeps focused fields
+above the visible action area. Small toolbar movements and pinch zoom do not count
+as keyboards. Navigation height is measured, and input wrappers grow with enlarged
+text instead of clipping it inside a fixed line box. User zoom remains enabled.
+
+Shared charge settings, per-charge exceptions and service/payment calendars use one
+dialog surface: a bottom sheet on phones and a centered dialog on desktop. Focus stays
+inside the active surface and returns to its trigger; background content is inert and
+scroll position is restored. Back dismisses the top sheet first, Forward does not reopen
+a stale calendar, and navigation releases the old surface. Retained uni-app pages no
+longer create duplicate teleported dialogs. Invoice cards link to the applicable
+attendance, room-share, funding-mismatch, allocation-review or payment action.
+
+Unsubmitted invoice, attendance, bill-edit and payment/transfer inputs have a separate
+versioned sessionStorage recovery cache, scoped by dataset, household and account.
+After refresh and sign-in, Restore or Discard is explicit. Restoration never commits a
+command. Retry IDs and reviewed payment targets remain intact; changed saved data needs
+review, including the payment form's own target/amount review. Completed scopes are
+removed without clearing unrelated work. Logout/reset clear relevant copies, and copies
+expire after seven days. Malformed shapes and dates fail visibly. Roles, authentication,
+workbook responses, full household state and finalization/receipt-confirmation targets
+are excluded. Closed-tab recovery depends on the browser restoring its session storage.
+
+Fresh evidence on October 19:
+
+- `npm test`: **138 passed**, including 11 dialog/history tests, 11 recovery tests,
+  keyboard geometry, direct-action routing and the existing calculation/permission/
+  settlement invariants.
+- `npm run verify:workbook`: **23 passed** against local private sources.
+- **372 browser checks passed** in disposable Chromium 155 contexts:
+
+  | Journey | Checks |
+  | --- | ---: |
+  | `tests/e2e/mobile-usability.js` | 112 |
+  | `tests/e2e/invoice-workflow.js` | 55 |
+  | `tests/e2e/payment-actions.js` | 14 |
+  | `tests/e2e/attendance-groups.js` | 29 |
+  | `tests/e2e/preview-storage.js` | 25 |
+  | `tests/e2e/preview-resilience.js` | 26 |
+  | `tests/e2e/workbook-storage.js` | 40 |
+  | `tests/e2e/invoice-review.js` | 18 |
+  | `tests/e2e/monthly-workflow.js` | 53 |
+
+- Desktop, 390px and 320px layouts, 44px calendar targets, focus trapping/return,
+  nested Back/Forward, route/content consistency, a simulated reduced VisualViewport,
+  and 200% text were checked. A visual audit found vertically clipped enlarged inputs;
+  the repaired amount field has 32px text and a 48px line/inner height. Fresh normal
+  390px/320px and enlarged-text screenshots were inspected. Keyboard simulation verifies
+  our layout logic, not a physical browser's keyboard.
+- Recovery journeys cover account isolation, stable IDs, explicit-save-only persistence,
+  malformed cache rejection, storage quota failure retaining inputs, and stale provider
+  payments remaining blocked until their specific review. The existing owner/resident
+  journeys still cover exact totals, finalization, later funding, partial transfer,
+  recipient confirmation and correction. An initial resilience run was interrupted by
+  development hot reload; its unchanged rerun passed all 26 checks.
+- `npm run build:web`: passed. A scan of **218 source/test/document/configuration files
+  and 24 production text bundles** found no private resident-name or source-hash literals.
+  Local screenshots and private extracts remain ignored.
+
+Physical iPhone Safari, Android Chrome, VoiceOver and TalkBack have **not** been verified.
+The [engineering acceptance procedure](ENGINEERING_PLAN.md#phone-web-interaction-and-acceptance)
+records the remaining device and uncoached owner/resident task checks. No usability-study,
+offline installation, shared-storage or real-authentication claim is made. The live width
+preview remains a local browser simulation. No household test records were added to the
+user's dataset.
+
+This section supersedes the earlier refresh-loses-all-unsaved-input behaviour below;
+the IndexedDB operational envelope and explicit-save billing rules are unchanged.
+
 ### Compact invoice entry and direct billing actions — October 16, 2026
 
 One composer now handles individual bills and grouped invoices. Owners enter shared
@@ -38,7 +408,8 @@ from a recipient's balance with full bill allocations prefilled; changing alloca
 supports partial transfers without entering a duplicate total. Pending transfers remain
 visible and outstanding. Only recipients confirm; correction reasons and history remain.
 
-The household schema is now version 3. Its additive v2-to-v3 step adds invoice metadata
+At this milestone the household schema became version 3 (superseded by version 4 above).
+Its additive v2-to-v3 step adds invoice metadata
 containing a stable ID and ordered child bill IDs. Existing standalone bills stay
 standalone; v1 manual-count migration remains a separate preceding step. Bills retain
 their amounts, dates, participants, attendance, snapshots and settlement identities.
@@ -105,7 +476,8 @@ app in a fixed-width frame. Its native selector offers 320/390/430px widths and 
 the selection in the URL, independent of temporary browser viewport controls. Opening
 a separate preview tab leaves an existing tab's in-memory form and sign-in untouched.
 The iframe uses normal local sign-in and the same browser's saved household records;
-refresh still clears the iframe session and unsaved form, as in the normal application.
+Refresh still clears the iframe sign-in session. The October 19 recovery feature above
+supersedes the original loss of all unsaved form inputs.
 The wrapper suppresses the desktop scrollbar gutter inside its frame so a 320px phone
 still has 320 CSS pixels available, matching mobile overlay-scrollbar behavior.
 
@@ -115,6 +487,9 @@ the frame measures exactly 320px and 390px, navigation to Bills retains the fram
 for this verification. This is responsive browser viewing, not a native mobile package.
 
 ### Real household and corrected history as the default — October 15, 2026
+
+Historical record: editable imports, unified navigation and persisted source baselines
+now supersede the read-only/transient restrictions described in this section.
 
 The local webpage now opens the verified private workbook household, with the explicitly
 configured primary owner and current named residents. Home and Bills default to the

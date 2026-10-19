@@ -1,6 +1,16 @@
 // Run with Playwright MCP against the local dev server. All UI mutations and
 // fault injection occur in this fresh, disposable browser context.
 async (page) => {
+  // Import before polling a synchronous predicate; asynchronous module-loading
+  // predicates did not wait for actual model/transaction completion in this harness.
+  const waitForState = async (tab, predicate, argument) => {
+    await tab.evaluate(async () => {
+      const url = performance.getEntriesByType('resource').filter(row => /\/src\/household-preview-store\.js(?:\?|$)/.test(row.name)).at(-1)?.name;
+      window.__billingQaStore = await import(url || '/src/household-preview-store.js');
+    });
+    return tab.waitForFunction(predicate, argument);
+  };
+
   const context = await page.context().browser().newContext({ viewport: { width: 1440, height: 1000 } });
   await context.addInitScript(() => sessionStorage.setItem('coliving-preview-dataset', 'synthetic'));
   const p = await context.newPage(), q = await context.newPage(), checks = [], errors = [];
@@ -11,9 +21,7 @@ async (page) => {
     const store = await import(url || '/src/household-preview-store.js');
     return Function('s', 'return (' + expression + ')')(store);
   }, expression);
-  const settled = (tab, revision) => tab.waitForFunction(async revision => {
-    const url = performance.getEntriesByType('resource').filter(r => /\/src\/household-preview-store\.js(?:\?|$)/.test(r.name)).at(-1)?.name;
-    const s = await import(url || '/src/household-preview-store.js');
+  const settled = (tab, revision) => waitForState(tab, revision=>{ const s=window.__billingQaStore;
     return !s.saving.value && (revision === undefined || s.state.value.revision > revision);
   }, revision);
   const login = async (tab, id) => {
@@ -38,8 +46,8 @@ async (page) => {
     };
   }));
   try {
-    await p.goto('http://127.0.0.1:5173/'); await login(p, 'A');
-    await q.goto('http://127.0.0.1:5173/'); await login(q, 'B');
+    await p.goto('http://127.0.0.1:5173/?dataset=synthetic'); await login(p, 'A');
+    await q.goto('http://127.0.0.1:5173/?dataset=synthetic'); await login(q, 'B');
     for (const tab of [p, q]) { await go(tab, '/pages/bill-detail/index?billId=water'); await tab.locator('#edit-bill-water > summary:visible').click(); }
     await amount(p).fill('120.00'); await amount(q).fill('110.00');
     let revision = await read(q, 's.state.value.revision');
@@ -118,7 +126,7 @@ async (page) => {
     revision = await read(p, 's.state.value.revision');
     await go(p, '/pages/account/index');
     await p.locator('#reset-household:visible').click();
-    await p.getByText('Reset demo', { exact: true }).click();
+    await p.getByText('Reset records', { exact: true }).click();
     await p.locator('#login-submit:visible').waitFor();
     const reset = await saved(p);
     check(reset.revision > revision && reset.bills[0].amount === '100.00', 'confirmed reset restores sample data with advanced revision');
@@ -130,5 +138,5 @@ async (page) => {
     check((await saved(q)).bills[0].amount === '100.00', 'stale tab cannot overwrite reset data');
     check(errors.length === 0, 'no browser page errors during resilience scenarios');
     return checks;
-  } finally { await context.close(); }
+  } catch(error){throw Error(error.message+'\nLast checks: '+checks.slice(-4).join('; ')+'\nURLs: '+p.url()+' | '+q.url()+'\nLogin errors: '+await p.locator('#login-error').allTextContents()+' | '+await q.locator('#login-error').allTextContents());} finally { await context.close(); }
 }

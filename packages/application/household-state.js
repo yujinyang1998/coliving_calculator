@@ -2,6 +2,7 @@ import { amountCents, billDays } from '../calculation/manual-billing.js';
 import { summarizeSettlement } from '../calculation/settlement.js';
 import { normalizePresentDates } from './household-billing.js';
 import { requireMonth } from './billing-month.js';
+import { validateImportedState } from './imported-history.js';
 
 const fail = () => { throw new Error('Invalid saved household data; existing browser data was not replaced'); };
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -54,12 +55,16 @@ function calculation(value, bill, residents) {
 /** Validate saved shape and immutable ledger relationships before Vue sees it.
  * Draft calculation errors remain reviewable, rather than being discarded. */
 export function validateSavedHousehold(state, categories, methods) {
-  if (!object(state) || !id(state.id) || !id(state.createdBy) || !id(state.primaryOwnerId) || state.schemaVersion !== 3
+  if (!object(state) || !id(state.id) || !id(state.createdBy) || !id(state.primaryOwnerId) || state.schemaVersion !== 5
     || !Number.isSafeInteger(state.revision) || state.revision < 0 || !object(state.policies)) fail();
   const members = ids(state.members), residents = ids(state.residents), bills = ids(state.bills);
-  const invoices = ids(state.invoices), groupedBills = new Set();
+  const invoices = ids(state.invoices), presets = ids(state.entryPresets), groupedBills = new Set();
   for (const invoice of state.invoices) {
     if (bills.has(invoice.id) || !Array.isArray(invoice.billIds) || !invoice.billIds.length || invoice.billIds.length > 100) fail();
+    if (invoice.entryPresetId !== undefined) {
+      if (!presets.has(invoice.entryPresetId) || !Array.isArray(invoice.entryPresetRowIds) || invoice.entryPresetRowIds.length !== invoice.billIds.length
+        || invoice.entryPresetRowIds.some(key => !id(key)) || new Set(invoice.entryPresetRowIds).size !== invoice.entryPresetRowIds.length) fail();
+    } else if (invoice.entryPresetRowIds !== undefined) fail();
     let month;
     for (const billId of invoice.billIds) {
       if (!bills.has(billId) || invoices.has(billId) || groupedBills.has(billId)) fail();
@@ -68,6 +73,21 @@ export function validateSavedHousehold(state, categories, methods) {
       requireMonth(bill.billingMonth);
       if (month !== undefined && month !== bill.billingMonth) fail();
       month = bill.billingMonth;
+    }
+  }
+  const presetRows = new Set();
+  for (const preset of state.entryPresets) {
+    const latest = state.invoices.find(invoice => invoice.id === preset.lastInvoiceId);
+    if (preset.version !== 1 || !(invoices.has(preset.sourceInvoiceId) || bills.has(preset.sourceInvoiceId) && !groupedBills.has(preset.sourceInvoiceId))
+      || !latest || latest.entryPresetId !== preset.id || !Array.isArray(preset.rows) || preset.rows.length !== latest.billIds.length
+      || !Array.isArray(preset.roster) || !preset.roster.length || preset.roster.some(row => !object(row) || !residents.has(row.id) || !id(row.roomId))
+      || new Set(preset.roster.map(row => row.id)).size !== preset.roster.length) fail();
+    ids(preset.rows);
+    for (const [index, row] of preset.rows.entries()) {
+      if (presetRows.has(row.id) || !bills.has(row.originBillId) || row.sourceBillId !== latest.billIds[index] || row.id !== latest.entryPresetRowIds[index]
+        || typeof row.fixedAmount !== 'boolean' || !categories.includes(row.category) || !Array.isArray(row.participantIds) || !row.participantIds.length
+        || row.participantIds.some(key => !residents.has(key)) || new Set(row.participantIds).size !== row.participantIds.length) fail();
+      presetRows.add(row.id); amountCents(row.amount, row.taxBasis); billDays(row);
     }
   }
   if (state.members.some(m => !['owner', 'resident'].includes(m.role) || typeof m.active !== 'boolean')
@@ -134,5 +154,6 @@ export function validateSavedHousehold(state, categories, methods) {
   summarizeSettlement({ members: [...residents], bills: finalized.map(b => ({ id: b.id, amountCents: b.snapshot.calculation.amountCents, shares: b.snapshot.calculation.shares })),
     billPayments: state.billPayments.filter(p => p.status === 'confirmed' && finalIds.has(p.billId)),
     reimbursements: state.reimbursements.map(t => ({ ...t, status: ['cancelled', 'rejected'].includes(t.status) ? 'reversed' : t.status })) });
+  validateImportedState(state);
   return state;
 }

@@ -3,6 +3,10 @@ import { summarizeSettlement } from '../calculation/settlement.js';
 import { requireMonth } from './billing-month.js';
 import { billingMethods, attendanceRequired, normalizePresentDates, calculateHouseholdBill, roomSplitsFor } from './household-billing.js';
 import { validateSavedHousehold } from './household-state.js';
+import { saveInvoiceEntryPreset, refreshBillEntryPreset } from './entry-presets.js';
+import { importedCommandTypes, applyImportedCommand, importedPeriodView, importedSettlement, workbookImportPayload, validateImportedState } from './imported-history.js';
+export { importedPeriodView, importedSettlement, importedParties, importedFingerprint, workbookImportPayload } from './imported-history.js';
+export { invoiceEntryFingerprint, invoiceEntryPreset } from './entry-presets.js';
 export const categories = ['electricity', 'water', 'gas', 'refuse', 'internet'];
 const clone = value => JSON.parse(JSON.stringify(value));
 function identifier(value) { if (typeof value !== 'string' || !/^[\w-]{1,64}$/.test(value)) throw new Error('Invalid identifier'); }
@@ -25,12 +29,19 @@ function stable(value) {
   if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])]));
   return value;
 }
-function fingerprint(command) { const { expectedRevision, commandId, ...payload } = command; return JSON.stringify(stable(payload)); }
+function fingerprint(command) {
+  const { expectedRevision, commandId, ...payload } = command;
+  if (command.type === 'importWorkbook') {
+    const source = workbookImportPayload(command.source || command.dataset);
+    delete payload.source; delete payload.dataset; payload.sourceFingerprint = source.fingerprint;
+  }
+  return JSON.stringify(stable(payload));
+}
 
 /** Versioned, non-destructive upgrade. Historical manual counts never become invented dates. */
 export function upgradeHouseholdState(input) {
   if (!input || typeof input !== 'object' || !Array.isArray(input.bills) || !Array.isArray(input.members) || !Array.isArray(input.residents)
-    || !input.policies || !Number.isSafeInteger(input.revision) || input.revision < 0 || (input.schemaVersion !== undefined && ![1, 2, 3].includes(input.schemaVersion))) throw new Error('Unsupported or invalid saved household');
+    || !input.policies || !Number.isSafeInteger(input.revision) || input.revision < 0 || (input.schemaVersion !== undefined && ![1, 2, 3, 4, 5].includes(input.schemaVersion))) throw new Error('Unsupported or invalid saved household');
   const state = clone(input); identifier(state.id);
   const legacy = state.schemaVersion === undefined || state.schemaVersion === 1;
   if (legacy) state.schemaVersion = 2;
@@ -45,6 +56,13 @@ export function upgradeHouseholdState(input) {
   // v2 -> v3 adds grouping only. Existing standalone charges, snapshots and ledger
   // identities remain untouched; no historical rows are fabricated or regrouped.
   if (state.schemaVersion === 2) { state.invoices ??= []; state.schemaVersion = 3; }
+  // v3 -> v4 adds opt-in entry preferences, leaving all saved financial records
+  // and command identities unchanged. Older amounts are not assumed fixed.
+  if (state.schemaVersion === 3) { state.entryPresets ??= []; state.schemaVersion = 4; }
+  if (state.schemaVersion === 4) {
+    state.importedPeriods ??= []; state.importedClaims ??= []; state.importedProviderPayments ??= [];
+    state.historicalReconciliations ??= []; state.importedSourceFingerprint ??= ''; state.schemaVersion = 5;
+  }
   validateSavedHousehold(state, categories, billingMethods);
   for (const bill of state.bills) syncFunding(state, bill);
   return state;
@@ -98,7 +116,7 @@ function invoiceFor(state, invoiceId) {
 }
 function addBill(state, actor, b, { invoice = false } = {}) {
   requireMonth(b?.billingMonth); identifier(b?.id);
-  if (state.bills.length >= 100 || state.bills.some(x => x.id === b.id) || state.invoices.some(x => x.id === b.id) || !categories.includes(b.category)) throw new Error('Invalid or duplicate bill');
+  if (state.bills.length >= 100 || state.bills.some(x => x.id === b.id) || state.invoices.some(x => x.id === b.id) || importedIdentity(state, b.id) || !categories.includes(b.category)) throw new Error('Invalid or duplicate bill');
   const participants = b.participantIds ?? state.residents.map(r => r.id);
   if (!Array.isArray(participants) || !participants.length || new Set(participants).size !== participants.length || participants.some(id => !state.residents.some(r => r.id === id))) throw new Error('Invalid participants');
   if (b.paid !== undefined && typeof b.paid !== 'boolean') throw new Error('Choose paid or unpaid');
@@ -109,6 +127,9 @@ function addBill(state, actor, b, { invoice = false } = {}) {
   amountCents(bill.amount, bill.taxBasis); billDays(bill); state.bills.push(bill);
   if (b.paid === true || legacy) appendPayment(state, bill, actor, b.paidOn, b.reference); else syncFunding(state, bill);
   return bill;
+}
+function importedIdentity(state, id) {
+  return state.importedPeriods.some(period => period.invoices.some(invoice => invoice.id === id) || categories.some(category => `${period.id}-${category}` === id));
 }
 function finalizeBill(state, bill, actor) {
   if (bill.status !== 'draft') throw new Error('Statement finalized: charge edits are locked');
@@ -126,7 +147,9 @@ function batchHistory(state, command) {
   const invoiceId = command.invoiceId || command.invoice?.id;
   const invoice = state.invoices.find(row => row.id === invoiceId);
   const billIds = command.billIds || invoice?.billIds || command.invoice?.bills?.map(b => b?.id) || (command.invoiceId ? [command.invoiceId] : []);
-  return { invoice: clone(invoice || null), bills: clone(state.bills.filter(b => billIds.includes(b.id))), billPayments: clone(state.billPayments.filter(p => billIds.includes(p.billId))) };
+  const presetId = command.invoice?.entryPreset?.id || invoice?.entryPresetId;
+  return { invoice: clone(invoice || null), bills: clone(state.bills.filter(b => billIds.includes(b.id))), billPayments: clone(state.billPayments.filter(p => billIds.includes(p.billId))),
+    entryPreset: clone(state.entryPresets.find(preset => preset.id === presetId) || null) };
 }
 function validateAllocations(state, fromId, toId, allocations) {
   if (!Array.isArray(allocations) || !allocations.length || allocations.length > 100) throw new Error('Choose reimbursement allocations');
@@ -162,13 +185,16 @@ export function execute(input, actor, command) {
   }
   if (command.expectedRevision !== state.revision) throw new Error('Conflict: reload current revision');
   const owner = caller.role === 'owner';
-  if (['editBill', 'setPolicy', 'addBill', 'recordPayment', 'correctPayment', 'finalize', 'memberRole', 'transferPrimary', 'addResident', 'createInvoice', 'changeInvoiceMonth', 'finalizeBills', 'recordInvoicePayment'].includes(command.type) && !owner) throw new Error('Forbidden: owners only');
+  if ([...importedCommandTypes, 'editBill', 'setPolicy', 'addBill', 'recordPayment', 'correctPayment', 'finalize', 'memberRole', 'transferPrimary', 'addResident', 'createInvoice', 'changeInvoiceMonth', 'finalizeBills', 'recordInvoicePayment'].includes(command.type) && !owner) throw new Error('Forbidden: owners only');
   if (['memberRole', 'transferPrimary'].includes(command.type) && actor !== state.primaryOwnerId) throw new Error('Forbidden: primary owner only');
   const next = clone(state), target = command.billId ? next.bills.find(b => b.id === command.billId) : null;
   if (command.billId && !target) throw new Error('Unknown bill');
   if (target?.status === 'finalized' && ['editBill', 'attendance', 'correctPayment', 'finalize'].includes(command.type)) throw new Error('Statement finalized: charge edits are locked');
-  const before = clone(batchTypes.includes(command.type) ? batchHistory(state, command) : target || { primaryOwnerId: state.primaryOwnerId, members: state.members, residents: state.residents, policies: state.policies, reimbursements: state.reimbursements });
-  switch (command.type) {
+  const imported = importedCommandTypes.includes(command.type);
+  const importHistory = value => ({ sourceFingerprint: value.importedSourceFingerprint, periods: value.importedPeriods.length, claims: value.importedClaims.length, providerPayments: value.importedProviderPayments.length, reconciliations: value.historicalReconciliations.length });
+  const before = clone(imported ? importHistory(state) : batchTypes.includes(command.type) ? batchHistory(state, command) : target || { primaryOwnerId: state.primaryOwnerId, members: state.members, residents: state.residents, policies: state.policies, reimbursements: state.reimbursements });
+  if (imported) { if (!applyImportedCommand(next, actor, command)) return state; }
+  else switch (command.type) {
     case 'editBill': {
       if (!target || !command.patch || !Object.keys(command.patch).length) throw new Error('Invalid bill patch');
       for (const key of Object.keys(command.patch)) if (!['amount', 'taxBasis', 'start', 'end', 'billingMonth', 'participantIds'].includes(key)) throw new Error('Invalid bill field');
@@ -188,7 +214,7 @@ export function execute(input, actor, command) {
         const entry = target.attendanceEntries[id]; entry.presentDates = entry.presentDates.filter(d => d >= target.start && d <= target.end);
         if (entry.status !== 'missing') entry.status = 'review'; target.attendance[id] = entry.presentDates.length;
       }
-      target.lastEditedBy = actor; break;
+      target.lastEditedBy = actor; refreshBillEntryPreset(next, target); break;
     }
     case 'attendance': {
       if (!target) throw new Error('Unknown bill');
@@ -244,7 +270,7 @@ export function execute(input, actor, command) {
     case 'createInvoice': {
       const invoice = command.invoice;
       identifier(invoice?.id); requireMonth(invoice.billingMonth);
-      if (next.invoices.some(i => i.id === invoice.id) || next.bills.some(b => b.id === invoice.id) || !Array.isArray(invoice.bills) || !invoice.bills.length || invoice.bills.length + next.bills.length > 100) throw new Error('Invalid or duplicate invoice');
+      if (next.invoices.some(i => i.id === invoice.id) || next.bills.some(b => b.id === invoice.id) || importedIdentity(next, invoice.id) || !Array.isArray(invoice.bills) || !invoice.bills.length || invoice.bills.length + next.bills.length > 100) throw new Error('Invalid or duplicate invoice');
       if (invoice.paid !== undefined && typeof invoice.paid !== 'boolean') throw new Error('Choose paid or unpaid');
       const billIds = [];
       for (const b of invoice.bills) {
@@ -253,7 +279,9 @@ export function execute(input, actor, command) {
         const bill = addBill(next, actor, { ...b, billingMonth: invoice.billingMonth, paid: invoice.paid === true, paidOn: invoice.paidOn, reference: invoice.reference }, { invoice: true });
         billIds.push(bill.id);
       }
-      next.invoices.push({ id: invoice.id, billIds }); break;
+      const savedInvoice = { id: invoice.id, billIds };
+      saveInvoiceEntryPreset(next, savedInvoice, invoice.entryPreset);
+      next.invoices.push(savedInvoice); break;
     }
     case 'changeInvoiceMonth': {
       const invoice = invoiceFor(next, command.invoiceId), bills = selectedBills(next, invoice.billIds);
@@ -335,18 +363,29 @@ export function execute(input, actor, command) {
     default: throw new Error('Unknown command');
   }
   next.revision++;
-  next.history.push({ revision: next.revision, actor, type: command.type, target: command.invoiceId || command.invoice?.id || command.billId || command.billIds?.[0] || command.reimbursementId || command.memberId || command.category || command.id || command.bill?.id,
-    reason: command.reason || '', before, after: clone(batchTypes.includes(command.type) ? batchHistory(next, command) : target || { primaryOwnerId: next.primaryOwnerId, members: next.members, residents: next.residents, policies: next.policies,
+  next.history.push({ revision: next.revision, actor, type: command.type, target: command.invoiceId || command.invoice?.id || command.billId || command.billIds?.[0] || command.reimbursementId || command.memberId || command.category || command.id || command.bill?.id || command.periodId || command.claimId || command.targets?.[0]?.invoiceId || (imported ? state.id : undefined),
+    reason: command.reason || '', before, after: clone(imported ? importHistory(next) : batchTypes.includes(command.type) ? batchHistory(next, command) : target || { primaryOwnerId: next.primaryOwnerId, members: next.members, residents: next.residents, policies: next.policies,
       reimbursements: next.reimbursements, createdBill: command.type === 'addBill' ? next.bills.at(-1) : null }) });
   if (command.commandId) next.appliedCommands.push({ id: command.commandId, actor, payload: fingerprint(command), revision: next.revision });
+  if (imported) validateImportedState(next);
   return next;
 }
 
 export function householdView(input, actor) {
   const state = upgradeHouseholdState(input), caller = member(state, actor), owner = caller.role === 'owner';
-  const ownIds = state.residents.filter(r => r.accountId === actor).map(r => r.id), balances = settlement(state);
+  const ownIds = state.residents.filter(r => r.accountId === actor).map(r => r.id), balances = settlement(state), importedBalances = importedSettlement(state);
   const view = { id: state.id, revision: state.revision, role: caller.role, createdBy: state.createdBy, ownResidentIds: ownIds,
     primaryOwnerId: state.primaryOwnerId, isPrimaryOwner: owner && actor === state.primaryOwnerId,
+    entryPresets: owner ? clone(state.entryPresets) : [],
+    importedPeriods: state.importedPeriods.map(period => importedPeriodView(state, period, actor)),
+    importedClaims: state.importedClaims.map(claim => owner ? clone(claim) : { id: claim.id, periodId: claim.periodId, invoiceId: claim.invoiceId, categories: clone(claim.categories), amountCents: claim.amountCents, shares: clone(claim.shares) }),
+    importedProviderPayments: state.importedProviderPayments.filter(payment => owner || ownIds.includes(payment.payerId)).map(payment => {
+      const { history, ...visible } = payment; return clone(owner ? payment : visible);
+    }),
+    historicalReconciliations: state.historicalReconciliations.filter(transfer => owner || ownIds.includes(transfer.fromId) || ownIds.includes(transfer.toId)).map(transfer => {
+      const { history, ...visible } = transfer; return clone(owner ? transfer : visible);
+    }),
+    importedSettlement: { parties: importedBalances.parties, obligations: importedBalances.obligations.filter(row => owner || ownIds.includes(row.fromId) || ownIds.includes(row.toId)), members: importedBalances.members.filter(row => owner || ownIds.includes(row.id)) },
     members: owner ? clone(state.members) : [{ ...caller }], residents: clone(state.residents), policies: clone(state.policies), history: owner ? clone(state.history) : [],
     settlement: { obligations: balances.obligations.filter(o => owner || ownIds.includes(o.fromId) || ownIds.includes(o.toId)), members: balances.members.filter(m => owner || ownIds.includes(m.id)) },
     reimbursements: clone(state.reimbursements.filter(t => owner || ownIds.includes(t.fromId) || ownIds.includes(t.toId))),
@@ -383,6 +422,7 @@ export function householdView(input, actor) {
     const bills = billIds.map(id => view.bills.find(b => b.id === id));
     const ready = bills.filter(b => b.status === 'draft' && b.calculation && !b.blocker), unpaid = bills.filter(b => b.paymentStatus === 'unpaid');
     return [{ id: bill.invoiceId, standalone: !saved, billIds: clone(billIds), billingMonth: bill.billingMonth,
+      ...(owner && saved?.entryPresetId ? { entryPresetId: saved.entryPresetId, entryPresetRowIds: clone(saved.entryPresetRowIds) } : {}),
       totalCents: bills.reduce((n, b) => n + amountCents(b.amount, b.taxBasis), 0),
       readyCount: ready.length, incompleteCount: bills.filter(b => b.status === 'draft').length - ready.length,
       finalizedCount: bills.filter(b => b.status === 'finalized').length, unpaidCount: unpaid.length,

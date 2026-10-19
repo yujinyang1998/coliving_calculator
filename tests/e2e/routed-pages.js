@@ -7,7 +7,7 @@ async (page) => {
   p.on('pageerror', error => errors.push(error.message));
   const check = (ok, label) => { if (!ok) throw Error(label); checks.push(label); };
   const visible = selector => p.locator(selector + ':visible');
-  const routeURL = route => 'http://127.0.0.1:5173/#/pages/' + route;
+  const routeURL = route => 'http://127.0.0.1:5173/?dataset=synthetic#/pages/' + route;
   const openDirect = async route => { await p.goto(routeURL(route)); await p.reload(); };
   const waitRoute = route => p.waitForURL(url => url.hash.startsWith('#/pages/' + route) || route === 'index/index' && ['#/', ''].includes(url.hash), { timeout: 8000 }).catch(error => { throw Error('Expected route ' + route + '; received ' + p.url() + '; ' + error.message); });
   const login = async (id = 'A') => {
@@ -141,6 +141,8 @@ async (page) => {
     await participant.press('Enter');
     await p.waitForFunction(() => document.querySelector('[role="checkbox"][aria-label="Drew participates"]')?.getAttribute('aria-checked') === 'true');
     check(await participant.getAttribute('aria-checked') === 'true', 'participant checkbox toggles on with Enter');
+    await p.locator('#invoice-defaults-dialog').getByRole('button', { name: 'Done', exact: true }).click();
+    await p.locator('#invoice-defaults-dialog').waitFor({ state: 'hidden' });
     await p.locator('#nav-attendance:visible a').press('Enter');
     const attendanceResident = p.getByRole('combobox', { name: 'Attendance resident', exact: true });
     await attendanceResident.waitFor();

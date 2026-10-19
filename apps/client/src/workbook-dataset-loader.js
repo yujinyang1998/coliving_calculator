@@ -8,12 +8,13 @@ export function resolveDatasetMode({ development, search = '', hash = '', storag
   const requested = new URLSearchParams(search).get('dataset')
     || new URLSearchParams(hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : '').get('dataset');
   if (MODES.has(requested)) return requested;
-  try { const saved = storage?.getItem(DATASET_PREFERENCE_KEY); if (MODES.has(saved)) return saved; } catch { /* A blocked preference store must not prevent loading the source. */ }
+  // A remembered developer session must never turn the ordinary app into the
+  // fictional household. Developer switches keep an explicit URL selection.
   return 'workbook';
 }
 
 export function rememberDatasetMode(mode, storage) {
-  if (!MODES.has(mode)) throw new Error('Choose workbook history or the synthetic developer household.');
+  if (!MODES.has(mode)) throw new Error('Choose workbook household or the synthetic developer household.');
   try { storage?.setItem(DATASET_PREFERENCE_KEY, mode); } catch { /* Optional tab preference; household saving still uses IndexedDB. */ }
 }
 

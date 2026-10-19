@@ -1,6 +1,6 @@
 # Co-living calculator — current project plan
 
-Updated October 16, 2026. This revised plan replaces the earlier WeChat-first
+Updated October 19, 2026. This revised plan replaces the earlier WeChat-first
 roadmap and fixed sixteen-table estimate. It is a requirements document, not a
 claim that all described functionality exists.
 
@@ -32,7 +32,132 @@ See [implementation status](IMPLEMENTATION_STATUS.md) for the authoritative capa
 list, integration gaps and recorded evidence. This plan describes requirements, not
 completion. A metadata-only database does not satisfy the business database requirement.
 
-### Approved simpler billing actions — October 16, 2026
+### Approved editable workbook household — October 19, 2026
+
+This milestone supersedes the read-only History/New bills experience and transient-only
+source storage described in the October 15 history record below. The corrected 19
+statement periods and 95 category records become the normal populated household
+workspace. Keep new operational bills alongside them, with an independent current
+Singapore billing month for new entry; remove the global History/New bills switch.
+
+- Initialize the configured primary owner and the four current residents. Preserve
+  each statement's roster, including a former resident's stable identity without
+  creating an active login. Private names and values come from the verified local
+  loader, never committed fixtures or production bundles.
+- Save a normalized corrected import in the separate real-household browser dataset.
+  Import atomically and deduplicate by source identity. Preserve existing operational
+  bills, snapshots, payments, presets, receipts and synthetic data. Saved records remain
+  usable when the private source is unavailable. Changed source data requires explicit
+  owner review and never silently replaces edits or locked records. Owners may keep
+  the saved version with a reason, including a partially finalized period; remaining
+  drafts can then proceed without rewriting snapshots.
+- Owners may correct draft category amount, multiplier, evidenced provider dates and
+  recorded attendance counts with a reason. Preserve the original/corrected source
+  baseline, explanations and subsequent history. Counts remain counts; statement
+  dates never become fabricated provider service dates or presence dates.
+- Group categories using provider invoice evidence. Preserve signed credits inside a
+  positive invoice, and review its full provider control total explicitly. Normalize
+  exact net room proportions to that total, then apply explicitly chosen named shared
+  room weights and deterministic largest-remainder cents. Show the adjustment before
+  finalization; do not require the owner to redistribute individual rounding pennies.
+- Finalize reviewed invoice claims as immutable snapshots. Finalizing any claim locks
+  that period's shared attendance counts; unrelated draft category amounts remain
+  editable. A later money correction requires renewed invoice review. No inferred
+  payment or reimbursement is created by importing or finalizing.
+- Record one full provider payment per finalized claim with an explicitly selected
+  actual payer and a required date. Owner reconciliation of an existing historical
+  transfer requires sender, recipient, date, positive claim allocations and a reason;
+  support partial amounts and retained reversal history. Label these entries **Owner
+  reconciled** and restrict them to imported claims. Ordinary new-bill transfers keep
+  sender-only recording and recipient-only confirmation.
+- Everyone sees charge and room totals. Other residents' attendance counts, private
+  calculation inputs, unrelated transfers and raw audit records remain restricted.
+  Local role checks remain a simulation; secure shared authentication is later work.
+
+Verify all periods against the corrected runtime source, source refresh/review, offline
+saved use, migration, atomic failure/retry, immutable snapshots, permission boundaries,
+partial settlement/reversal, ordinary new-bill regression and responsive keyboard use.
+Actual results belong in implementation status, not this requirements section.
+
+### Approved repeated-input reduction — October 19, 2026
+
+This refinement supersedes manual re-entry defaults in the date-selection and billing
+UI notes below. Saving, payment recording and receipt confirmation remain explicit.
+
+- A fresh invoice automatically uses the selected operational month's service period
+  only when saved bills have one distinct valid period. Show its source and Change.
+  Offer labelled choices when periods differ. Retained/manual dates take precedence;
+  month changes may replace only untouched autofill. Workbook history is never a source.
+- **Repeat invoice** creates new invoice/charge IDs in the next billing month and reuses
+  ordered categories, GST and participants. Amounts start variable unless the owner
+  explicitly saves **Fixed amount—reuse next time**. Fixed amounts reuse their saved
+  basis/settings together; variable rows offer Use previous amount. Review roster changes.
+  A repeated draft starts unpaid and has no copied attendance, payment or finalization.
+- Prefer an unambiguous saved period in the target month. Otherwise offer an explicit
+  next-period suggestion: day after the old end through one calendar month after that
+  end, preserving month-end. Preserve existing composer work with Continue draft or
+  Start repeated invoice; suggestions must not overwrite entered endpoints.
+- Prefill pristine own attendance from agreeing submitted date records with identical
+  service endpoints, including submitted zero and the resident's finalized records.
+  Show the source; conflicting answers require a choice. Historical counts, fixed-charge
+  methods and other residents' corrections are excluded. Save still writes separate
+  records. Refresh a completed batch's pending targets only when a new task opens.
+- In Mark time away, offer an unchecked **I was home on all other days** option and
+  preview the resulting present count. This explicit choice avoids closing the panel
+  to select Every day; it does not turn missing attendance into an assumed submission.
+- Home blockers open and focus room-share or payment-mismatch controls. Offer copying
+  room weights from another category only for identical named occupants; preview and
+  Save remain explicit and other category policies are unchanged. When pending transfers
+  cover a recipient's outstanding balance, prioritize View pending transfer and keep
+  Record another transfer available. Pending entries still do not reduce debt.
+- Preserve source identities, edited/untouched state, stable retry IDs and inputs through
+  navigation, recovery and failures. Source changes require review. Measure action counts
+  for known-period bills, repeated invoices, matching attendance and direct blockers,
+  alongside desktop/390px/320px, keyboard and enlarged-text journeys.
+
+Saved presets remain separate from financial records and isolated by household/dataset.
+No automatic scheduling, financial actions, imports, authentication or cloud work is added.
+
+### Approved date-selection refinement — October 19, 2026
+
+- Choose service dates in one calendar with visible Start/End controls, a highlighted
+  interval and an inclusive day count. Advance from start to end automatically; allow
+  end-only changes and keep typed ISO dates with a persistent format hint.
+- Offer attendance **Mark time away** and **Mark days present** by first/last date.
+  Preview the change before applying it to the draft; retain one explicit attendance
+  Save. Keep Every day/No days and individual day selection for other cases. Missing
+  attendance must never look like a submitted zero-day answer.
+- Use the shared phone panel for billing-month selection. Offer Today/Yesterday on
+  payment and transfer dates using Singapore's calendar date. Keep these shortcuts
+  separate from service periods and historical workbook dates.
+- Show date errors beside the affected field after blur or Save, announce the same
+  errors to assistive technology, and preserve entered values during correction.
+- Verify inclusive leap/year boundaries, cross-month selection, typed entry, keyboard
+  operation, grouped attendance and explicit-save semantics at desktop/390px/320px.
+
+### Approved phone-web usability refinement — October 19, 2026
+
+- Keep one responsive workflow for Safari on iPhone and Chrome on Android. Phone
+  editable fields use at least 16px text; primary actions use 48px targets, with
+  44px calendar cells retained so all seven columns fit a 320px viewport.
+- Keep the active field and Save clear of the on-screen keyboard. Hide phone
+  navigation while the keyboard occupies the viewport; restore it after dismissal.
+  Respect safe areas in portrait/landscape and preserve pinch zoom.
+- Use consistent accessible panels for short settings and service/payment calendars.
+  Back closes the top panel first. Focus, scroll and input survive dismissal;
+  retained inactive pages must not create duplicate panels.
+- Invoice actions target the applicable attendance task, charge blocker, allocation
+  review or provider payment. Status remains readable without relying on colour.
+- Recover unfinished operational form inputs after reload through an explicitly
+  labelled, account/household/dataset-scoped tab cache, separate from saved records.
+  Offer Restore/Discard after sign-in and require explicit Save; stale reviewed
+  payment and attendance targets remain subject to existing review/command checks.
+  Logout and dataset reset clear the relevant recovery copies. This supersedes the
+  earlier navigation-only draft guarantee for the covered operational forms.
+- Physical-phone keyboard, rotation and assistive-technology verification remains
+  a release check; desktop width emulation alone does not establish compatibility.
+
+### Approved simpler billing actions — October 16, 2026 (retained)
 
 This refinement supersedes the separate-entry and one-at-a-time UI described in the
 October 15 milestone below. It retains that milestone's charge and payment semantics.
@@ -107,7 +232,10 @@ funding later creates obligations without rewriting its immutable charge snapsho
 Only successful explicit commands are saved. Unsaved forms survive navigation,
 storage failures remain failures and revision conflicts require reload/review.
 
-### Approved real-household history — October 15, 2026
+### Historical real-household history milestone — October 15, 2026
+
+Superseded by the editable workbook household milestone above for editing, settlement,
+normal navigation and persisted imports. The following records the earlier requirement.
 
 The default local webpage uses corrected workbook history, real resident and room names,
 and the explicitly configured primary owner. The owner is selected by identity, not

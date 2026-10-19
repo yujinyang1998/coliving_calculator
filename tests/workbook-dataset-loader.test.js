@@ -8,7 +8,7 @@ test('workbook is the default and synthetic mode requires an explicit developmen
   assert.equal(resolveDatasetMode({ development: false, search: '?dataset=synthetic', storage }), 'workbook');
   assert.equal(resolveDatasetMode({ development: true, search: '?dataset=synthetic' }), 'synthetic');
   assert.equal(resolveDatasetMode({ development: true, hash: '#/pages/login/index?dataset=synthetic' }), 'synthetic');
-  assert.equal(resolveDatasetMode({ development: true, storage }), 'synthetic');
+  assert.equal(resolveDatasetMode({ development: true, storage }), 'workbook');
   assert.equal(resolveDatasetMode({ development: true, search: '?dataset=workbook', storage }), 'workbook');
   assert.equal(resolveDatasetMode({ development: true, search: '?dataset=unknown' }), 'workbook');
   assert.equal(resolveDatasetMode({ development: true, storage: { getItem() { throw Error('blocked'); } } }), 'workbook');

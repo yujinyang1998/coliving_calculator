@@ -220,10 +220,10 @@ test('schema v2 migration adds only invoice metadata and preserves snapshots, ma
   let original = createHouseholdDemo();
   original = run(original, 'A', 'finalize', { billId: 'water', commandId: 'legacy-finalize' });
   original = run(original, 'C', 'submitReimbursement', { id: 'legacy-transfer', commandId: 'legacy-submit', toId: 'A', paidOn: '2026-02-02', allocations: [{ billId: 'water', amountCents: 500 }] });
-  const old = structuredClone(original); old.schemaVersion = 2; delete old.invoices;
+  const old = structuredClone(original); old.schemaVersion = 2; delete old.invoices; delete old.entryPresets;
   const before = structuredClone(old), upgraded = upgradeHouseholdState(old);
-  assert.deepEqual(old, before); assert.equal(upgraded.schemaVersion, 3); assert.deepEqual(upgraded.invoices, []);
-  const { schemaVersion, invoices, ...upgradedData } = upgraded;
+  assert.deepEqual(old, before); assert.equal(upgraded.schemaVersion, 5); assert.deepEqual(upgraded.invoices, []); assert.deepEqual(upgraded.entryPresets, []);
+  const { schemaVersion, invoices, entryPresets, ...upgradedData } = upgraded;
   const { schemaVersion: oldVersion, ...oldData } = old;
   assert.deepEqual(upgradedData, oldData);
   assert.deepEqual(upgradeHouseholdState(upgraded), upgraded);
@@ -234,10 +234,10 @@ test('schema v2 migration adds only invoice metadata and preserves snapshots, ma
 
 test('schema v1 migration remains staged and never fabricates invoice groups or attendance dates', () => {
   const old = createHouseholdDemo(); old.schemaVersion = 1;
-  for (const key of ['invoices', 'billPayments', 'appliedCommands', 'reimbursements']) delete old[key];
+  for (const key of ['invoices', 'entryPresets', 'billPayments', 'appliedCommands', 'reimbursements']) delete old[key];
   delete old.bills[0].attendanceMode; delete old.bills[0].attendanceEntries;
   const upgraded = upgradeHouseholdState(old);
-  assert.equal(upgraded.schemaVersion, 3); assert.deepEqual(upgraded.invoices, []);
+  assert.equal(upgraded.schemaVersion, 5); assert.deepEqual(upgraded.invoices, []); assert.deepEqual(upgraded.entryPresets, []);
   assert.equal(upgraded.billPayments[0].id, 'legacy-water');
   assert.deepEqual(upgraded.bills[0].attendance, old.bills[0].attendance); assert.deepEqual(upgraded.bills[0].attendanceEntries, {});
 });

@@ -2,10 +2,15 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "coliving-calculator",
   "account_id": "c9d3f72f5fb5c3a9a49c36259bfb50ae",
-  "main": "apps/api/index.js",
+  "main": "apps/api/worker.js",
   "compatibility_date": "2026-10-12",
   "workers_dev": true,
   "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 }
+  },
   "vars": {
     "ACCESS_ISSUER": "https://spring-scene-5ece.cloudflareaccess.com",
     "ACCESS_AUD": "53b085bc797c1bb67d5d71e5b0b59da13a3dd642ef433b2afec98311bfc314d7",
@@ -20,6 +25,14 @@
       "/api/*"
     ]
   },
+  "durable_objects": {
+    "bindings": [
+      { "name": "HOUSEHOLD_API", "class_name": "HouseholdApi" }
+    ]
+  },
+  "migrations": [
+    { "tag": "household-api-v1", "new_sqlite_classes": ["HouseholdApi"] }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

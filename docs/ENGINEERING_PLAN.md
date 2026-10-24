@@ -6,7 +6,117 @@ This document owns technical boundaries and verification procedures.
 
 ## Engineering constraints
 
-### Shared service and non-destructive migration — October 23, 2026
+### Free-plan API execution and safe hosted verification — October 24, 2026
+
+`apps/api/worker.js` is the deployed HTTP entry point. It forwards `/api` and
+`/api/*` to one internally named `household-api` instance per environment through
+the local `HOUSEHOLD_API` binding. Callers cannot select an object or household via
+that routing name. Forward request and response streams without decoding financial
+payloads in the gateway. The billing API is initialized lazily inside the SQLite
+Durable Object, keeping validation/calculation startup outside the HTTP CPU budget.
+An object failure returns a retryable 503; never execute the heavy API as a gateway
+fallback or automatically replay an uncertain command.
+
+The object runs the existing signature/audience/issuer checks, identity lookup,
+permissions, calculations, projections and D1 repository. D1 remains the only
+financial database. `household-api-v1` creates the SQLite object namespace without
+changing D1 migrations or household data; object storage holds no financial records.
+Object eviction/restart reloads D1 normally. Do not add polling, keep-alive timers or
+alarms to retain an idle object. HTTP Worker and Durable Object CPU limits are
+separate: 10ms at the gateway and a default 30 seconds in the object on the selected
+Free services. See [object limits](https://developers.cloudflare.com/durable-objects/platform/limits/)
+and [Free allowances](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+
+Object serialization is not a substitute for database concurrency control: requests
+may interleave around asynchronous reads. Keep the reviewed revision and active
+identity in the D1 conditional update. Commit the financial changes, audit history
+and command receipt together. Exact duplicate retries return the saved result;
+reusing an ID for different input or submitting an obsolete revision must fail.
+Source changes, permission changes and confirmations remain command-specific checks.
+
+Process-local caches may reuse pure calculations and projections only when the full
+serialized inputs and actor match. They are bounded, return detached data, and never
+cache authorization, D1 reads or database writes. Every request verifies Access and
+reads the current identity/state. HTTP responses remain `no-store`. Cache warmth and
+object lifetime must not affect cents, visibility, snapshots or mutation permissions.
+
+Hosted recovery uses `coliving-hosted-backup`, distinct from the original browser
+format. The operator exporter captures the full D1 SQL export and one consistent
+read of household, identity mappings and migration receipt, including original
+timestamps and subjects. Inspect SQL only in transient memory with an authorizer
+that rejects attachments, extensions and unexpected schema objects. Validate schema
+2 and one-household scope; compare the SQL contents with the independent read. A
+change between captures is a stop-and-review condition. Preserve both captures and
+make a fresh export, never relabel an old browser backup as current shared data.
+
+Staging owns a separate Worker, object namespace, D1 database and Access application.
+Protect it before private import. Keep production providers/policies unchanged;
+restrict staging email-code access to the approved owner and test alias. Map the
+alias to one existing current resident only in staging. Store addresses privately.
+The server supplies the staging marker; URL parameters cannot grant test identity or
+change the backend. Genuine independent Access sessions are required for hosted
+journeys; local test injection is not hosted authentication evidence.
+
+The staging restore checks exact non-production resource IDs and Access protection
+before one atomic empty-target import. Export/restore subprocesses use a private
+frozen copy of their validated resource binding, closing the race between validation
+and asynchronous execution if repository configuration changes concurrently.
+Deployments likewise freeze the complete validated config before tests/build, retain
+original path meanings, and reject implicit `CLOUDFLARE_ENV` target selection.
+Pass the validated Worker entry point explicitly with the repository as cwd so the
+private config's location cannot alter module identifiers in the bundled artifact.
+Compare actual local Wrangler output against the original root config byte for byte;
+CPU samples and rollout must use the same Worker code.
+Preserve all financial values, source records,
+snapshots, IDs and receipts exactly. Retain original identity/migration provenance in
+the private source backup while recording a new `hosted-…` staging receipt and the
+explicit test mapping. An identical retry never overwrites newer staging work.
+Failed writes roll back, and state inequality requires investigation. There is no
+production reset/restore command in this workflow. See [cloud setup](CLOUD_SETUP.md)
+for executable backup, restore and staging deployment commands.
+
+Verification separates four kinds of evidence:
+
+| Layer | Required evidence |
+| --- | --- |
+| Native local runtime | Actual workerd gateway → SQLite object → signed JWT API → D1. Check object restart, request limits, fail-closed errors, privacy, simultaneous commands, duplicate retries and immutable snapshots. Local test identities/keys never ship as an authentication bypass. |
+| Protected hosted staging | Two independently authenticated browser contexts with separate cookies/drafts. Exercise saves, reload/login, concurrent conflicts, attendance/fixed charges, later provider payments, grouped payments, partial transfers, recipient confirmation, rejection/reversal, imported reconciliation and lost-response retry. |
+| Production rollout | Only after staging journeys and CPU pass: fresh backup, the verified artifact, real login and two-session reads, separately measured CPU and exact financial-state comparison. Artificial ledger entries stay in staging. |
+| Physical devices | A later actual iPhone/Safari and Android/Chrome checklist covering keyboard, safe areas, dates, Back, enlarged text, connectivity and cross-phone settlement. Browser widths do not satisfy this layer. |
+
+Native Cloudflare telemetry must distinguish gateway CPU from object CPU, plus wall
+time, errors and Free quota use. Generated correlation IDs and allowlisted route/
+command labels are permitted; identities, tokens, references, financial payloads and
+authentication query strings are not. Sample at least five cold activations and
+thirty warm reads/representative writes, including changed revisions and payment
+actions. Require gateway samples below 10ms, target p95 below 5ms, and target object
+CPU below one second. HTTP success or elapsed browser time alone cannot pass this
+gate. Keep code rollback independent of data recovery: never restore an older backup
+over newer legitimate saves.
+
+This architecture has passed protected staging payment and native CPU acceptance.
+The initial import matched production revision 1 with 19 periods/95 categories.
+The accepted set retains all 176 paced performance invocations plus 17 documented
+successful cold reads from the earlier capture. It meets independent gateway/object
+sample counts and CPU targets; a broader GraphQL check and observed Free usage
+counters support the result. Preserve the original incomplete fast capture, the
+source-selection hashes, expected rejections and the canceled read with uncertain
+cause rather than presenting them as clean performance samples. Bounded operator
+pacing is a capture procedure, not application polling or a runtime requirement.
+The verified script is now deployed to production, with its native script etag
+matching staging. Genuine owner reads in two independent browsers and the canonical
+API checksum match the original saved state. Fresh before/after full SQL exports
+are byte-for-byte equal, including household, identity and migration records. No
+production financial test command or restore was used. Complete native production
+read telemetry passes the separate execution limits, with gateway CPU below 2ms
+and object CPU at most 49ms. Preserve precision differences between integer tail
+metrics and GraphQL microseconds; an empty/lagging object aggregate is unavailable,
+not zero use. See [implementation status](IMPLEMENTATION_STATUS.md) for exact
+measurements, counter lag and remaining physical-device/third-actor limitations.
+This section supersedes execution of the full API in the HTTP Worker described
+in the original cutover below.
+
+### Shared service and original non-destructive cutover — October 23, 2026
 
 The production client uses a same-origin Workers API. Cloudflare Access owns sign-in;
 the Worker verifies RS256 signature, issuer, application audience, expiry and subject
@@ -26,7 +136,7 @@ authoritative. Retry receipts distinguish duplicate submissions from stale edits
 Normal responses contain safe metadata and actor-specific views, not the raw saved
 aggregate. Residents cannot receive other residents' attendance inputs, private
 source baselines, calculation weights, unrelated transfers or raw audit history.
-Only owners may explicitly download a full shared backup. API responses are not
+Only owners may explicitly download a full shared backup. API HTTP responses are not
 cached; mutations enforce same-origin JSON requests and size limits. There is no
 public seed, raw-state replacement, browser reset or private-source upload endpoint.
 
@@ -49,8 +159,10 @@ adequate deployed CPU headroom. Physical-device acceptance remains separate.
 
 This amendment supersedes older metadata-only/no-authentication implementation
 statements below. Hosting, verified remote migration and real owner sign-in are
-complete. Measured live reads still exceed the Free CPU allowance; live financial
-writes and cross-device acceptance remain outstanding.
+complete as of October 23. The former all-in-one Worker exceeded the Free CPU
+allowance in those measurements. The October 24 architecture and its separate
+acceptance gates above supersede that execution model, without rewriting the prior
+measurement evidence.
 
 ### Persisted imported statements
 

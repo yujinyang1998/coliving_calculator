@@ -6,6 +6,162 @@ UI integration, local storage and hosted persistence; none implies the others.
 
 ## Implemented
 
+### Free-plan Durable Object gateway — October 24, 2026 (deployed and verified)
+
+Production and the protected staging site run the existing authenticated API inside the
+SQLite-backed `HouseholdApi` object, reached through a thin streaming HTTP gateway.
+D1 remains the only financial database; no D1 schema or production household change
+was needed. Hosted staging payment journeys, native CPU acceptance and the observed
+Free quota review now pass. Production deployment, genuine owner reads in two
+independent browsers and exact post-deployment preservation checks also pass.
+Production native read CPU verification also passes; financial-write acceptance
+remains the separately documented staging evidence.
+
+Actual evidence so far:
+
+- A fresh production SQL export was validated against one consistent D1 capture,
+  including identity mappings and migration provenance. Household revision **1**,
+  **19 periods / 95 categories**, no ordinary bills, payments or transfers, and one
+  command receipt were retained. The saved state checksum is
+  `448aaa5936f18c095ae40b70fdcceaf90dfad0a5fc1982f10fe365a4014970f8`.
+  Private exports, SQL, addresses and source files remain outside Git.
+- Staging has separate Worker, SQLite object namespace, D1 and Access resources.
+  Its email-code allowlist contains only the approved owner and approved alias,
+  mapped to an owner and resident in staging. The original production policy and
+  membership mapping remain unchanged. Anonymous requests to the site and three
+  protected API endpoints redirect to the expected Access issuer.
+- The atomic staging import preserves the original saved JSON exactly. Its revision
+  and all financial-state checksums matched the production backup before testing.
+  Restore commands reject production IDs, nonempty unrelated targets and mutable
+  target configuration changes; identical retries preserve later saved work.
+- `npm run deploy:staging` passed **321 application tests**, the web build, Wrangler
+  dry run, deployment and anonymous protection checks. Staging version:
+  `3bae8dcf-ff52-46f2-bfad-1681e71279f0`. This is the recorded count for the
+  initial staging deployment, separate from the later artifact check below.
+- A subsequent artifact-stable `npm run deploy:check` passed **354 application
+  tests**, the web build and Wrangler dry run. This check made no deployment or
+  live-site request. After adding bounded operator-only telemetry pacing, the
+  focused hosted-harness suite passed **9 tests**; this later focused run is not
+  represented as another full application-suite run.
+- `tests/e2e/hosted-staging.js` completed every phase against the protected staging
+  site with **90 distinct checks / 165 successful assertions**. The owner and
+  resident used genuine Access sign-ins in independent browser contexts with
+  separate cookies and draft storage. No authentication bypass was used.
+- Hosted evidence covers owner UI creation/editing and resident reload of the same
+  saved revision; unpaid finalization followed by provider payment; partial
+  reimbursement remaining outstanding until recipient confirmation; reversal and
+  retained history; grouped attendance including submitted zero and a leap day;
+  grouped provider payments; immutable ordinary/imported snapshots; and imported
+  review, finalization, actual-payer recording, owner reconciliation and reversal.
+  Sender confirmation, overpayment, resident provider recording and historical
+  authority applied to ordinary reimbursements were rejected.
+- A real committed provider save whose response was deliberately lost was retried
+  from the visible form without another payment or revision. Concurrent stale
+  edits retained the draft through reload, refresh, genuine Access logout and
+  re-login; the other browser retained its own authenticated session. Resident
+  projections restricted attendance inputs and audit history. Five additional
+  payment cycles produced **30 representative staging writes** plus authenticated
+  reads; these are test ledger entries only, never production household activity.
+- Hosted layout checks passed at desktop, **390px and 320px**, including period
+  keyboard focus and enlarged text. Private screenshots of the narrow composer,
+  resident balances and desktop invoice showed no field clipping or Save/navigation
+  collision. Nonblocking visual follow-ups are to consolidate recovery notices,
+  bring entered-bill balances higher, and replace opaque room IDs in invoice share
+  rows with room names. Screenshots alone do not verify keyboard behavior.
+- Native workerd tests exercise the real gateway → object → JWT verification → D1
+  path, actual object eviction/runtime restart, CAS conflicts, retry receipts,
+  request limits, permissions, storage failure and the $20/$4 payment journey.
+  These are local runtime tests, not hosted financial-write evidence.
+- Private workbook verification passed **23 tests**. The corrected-source verifier
+  passed **20 worksheets including the template / 7 guarded corrections**, with
+  original hashes unchanged.
+
+**Staging native CPU acceptance passed.** The accepted report contains **193 native
+invocations** from the same deployed artifact: every one of the **176 invocations**
+in the paced performance capture, without filtering, plus all **17 successful cold
+read invocations** from the earlier correctness capture. The private selection
+manifest retains source checksums and event identities. The report has no missing,
+conflicting or duplicate samples and no unexpected errors in this acceptance set.
+
+| Execution | Distinct cold activations | Warm reads | Warm writes | Maximum CPU | Overall p95 CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| HTTP gateway | 8 | 50 | 35 | 4ms | 3ms |
+| Durable Object | 14 | 45 | 35 | 142ms | 113ms |
+
+All measured gateway invocations are below 10ms and its overall p95 is below the
+5ms target. Object CPU remains below the 1-second target and its separate allowance.
+Both execution kinds exceed the required five cold activations and thirty warm
+reads/writes. Native wall time is recorded separately; browser elapsed time is not
+used as CPU evidence. The paced sample covers each ordinary and imported payment
+action required by the acceptance tool.
+
+A broader native GraphQL cross-check reports successful gateway maximum **6.920ms**
+and p95 **3.038ms**; object p95 **81.487ms** and p99 **113.780ms**. The object aggregate
+does not provide a maximum, so it is not presented as a maximum or substituted for
+the per-invocation acceptance capture. The observed October 24 UTC window through
+05:02:56 reports **443 Worker requests**, **453 object requests**, **24.0285 GB-s**
+object duration, and **1,465 D1 rows read / 172 written**, all below the applicable
+Free allowances. No object CPU/memory limit errors or Worker errors were reported.
+These are observed usage counters, not a forecast or a guarantee for future load.
+
+The original fast capture remains retained as incomplete evidence; it was not
+silently repaired or discarded. Its one canceled read has an unconfirmed cause.
+Deliberate 403/422 permission/validation rejections and the 409 stale-write rejection
+remain separate correctness evidence; they are not hidden as successful performance
+samples. No production test financial writes have been made.
+
+**Production rollout and preservation passed.** `npm run deploy` passed
+**356 application tests**, the web build, Wrangler dry run, actual deployment and
+all four anonymous Access redirect checks. Deployed version:
+`e6adb9a6-b930-40ef-956f-90532854dbd6`. Cloudflare's native script etag matches the
+verified staging script exactly; environment-specific bindings remain separate.
+
+The owner opened the production Overview in two independent authenticated browsers
+(the in-app browser and Playwright); both displayed all nineteen periods. The
+Playwright session, household and correctly headed owner-backup requests returned
+HTTP 200; refresh preserved the same revision-1 projection. An initial backup
+request without the required `X-Coliving-Request` header received the expected
+403 CSRF rejection, followed by success with the required same-origin headers.
+Production checks were reads only; staging retains all artificial ledger entries.
+
+The canonical API state checksum matches the pre-rollout checksum recorded above.
+A fresh export at **05:13:52.775 UTC** was compared with the pre-rollout export at
+**04:53:28.519 UTC** on October 24. Household state, identity mappings and migration
+receipts match, and the full SQL exports are byte-for-byte equal (SHA-256
+`5321e06b541614744f65b19ca64ffd2fa3ad8c3ab8244b2e58490fee77cf7f29`). The preserved
+state remains **revision 1, 19 periods / 95 categories, zero ordinary bills,
+payments or transfers, and one command receipt**. The private preservation manifest
+and post-refresh screenshot remain outside Git. No database restore or reset was
+used.
+
+**Production native read CPU verification passed.** The complete capture contains
+**18 invocations**, nine gateway and nine object, all for the new deployed version.
+Each execution kind covers five session reads, two household reads and two backup
+requests: eight HTTP 200 responses plus the expected missing-header backup 403.
+All runtime outcomes are `ok`, with no dropped records, missing CPU/wall/status/
+version fields or runtime errors. The integer-millisecond native tail reports
+gateway maximum/p95 **1ms** and object maximum/p95 **49ms**, with five gateway and
+six object cold activations. No command invocation occurred. This verifies
+production reads; it does not represent production financial-write testing.
+
+The newer-version GraphQL cross-check at **05:14:49 UTC** reports eight successful
+gateway requests, zero errors and maximum/p95 **1.791ms**, preserving the greater
+precision than the tail's integer milliseconds. Its object aggregate is empty/
+lagging and unavailable, not zero CPU or zero use; the nine complete native object
+invocations provide the object read evidence. The final observed usage snapshot at
+**05:15:10 UTC** reports **452 Worker requests**, **453 object requests**,
+**24.668805248 GB-s** object duration, **1,480 D1 rows read / 172 written**, zero
+reported Worker errors and object CPU/memory-limit errors, and zero object SQLite
+rows read/written. Reported usage remains below Free allowances. Native GraphQL
+counters show sample interval 1 but can lag recent requests; the object count has
+not yet reflected every production read. No missing group is interpreted as zero.
+
+This is independent-browser verification, not physical-device acceptance. Only one
+owner login and one resident login were provisioned: mixed ordinary owner payers
+and an unrelated third authenticated actor remain covered by local/native tests,
+not by these hosted journeys. Physical iPhone/Android and uncoached usability checks
+remain separate. The private hosted report and captures are retained outside Git.
+
 ### Run instructions and deployment tooling — October 24, 2026
 
 The README now documents both dependency installs, explicit synthetic local startup,

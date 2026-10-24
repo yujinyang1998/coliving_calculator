@@ -24,6 +24,7 @@ already-running app server or stop that server before starting another.
 | Local synthetic development | `http://127.0.0.1:5173/?dataset=synthetic#/` | Included fictional accounts; saves stay in a separate browser IndexedDB dataset. No private files or Cloudflare login required. |
 | Local workbook household | `http://127.0.0.1:5173/?dataset=workbook#/` | First import requires verified private extracts; local sign-in simulates roles. Saved imports remain usable if source refresh fails. |
 | Hosted household | [Live webpage](https://coliving-calculator.yujinyang1998.workers.dev) | Verified Cloudflare sign-in and shared D1 saves. Only approved real email mappings can sign in. |
+| Hosted staging | [Test copy](https://coliving-calculator-staging.yujinyang1998.workers.dev) | Separate Access application, database and object namespace. Approved test identities only; test ledger entries never reach production. |
 
 The default local URL opens the workbook household. A fresh clone does not contain
 its private extracts and will show an actionable loading error; use the explicit
@@ -39,6 +40,12 @@ After the one-time account, Access and database setup in
 npm run deploy:check
 npm run deploy
 ```
+
+For the isolated test site, use `npm run deploy:staging:check` and
+`npm run deploy:staging`. These select `wrangler.staging.jsonc` and reject production
+resource IDs. Complete the staged payment and CPU acceptance gates in
+[cloud setup](docs/CLOUD_SETUP.md#deployment-and-acceptance) before releasing the
+Durable Object change to production.
 
 `deploy:check` validates prerequisites and the pinned Cloudflare configuration,
 runs application tests, builds the webpage, then runs Wrangler's deployment dry run.
@@ -64,11 +71,26 @@ The Cloudflare shared-service implementation now includes Workers static hosting
 verified Cloudflare Access sign-in, a D1 household repository and the connected client.
 The [hosted webpage](https://coliving-calculator.yujinyang1998.workers.dev) and shared
 database are provisioned, and the saved household has been migrated and verified.
-Owner sign-in and refresh were verified on October 23, 2026. **Free-plan CPU
-headroom remains unresolved:** that day's measured cold and warm reads exceeded the
-documented 10ms allowance, although all returned HTTP 200. Live financial writes
-and cross-device acceptance remain unverified; isolated tests do not establish
-production readiness.
+Owner sign-in and refresh were verified on October 23, 2026. That day's original
+single-Worker reads exceeded the 10ms CPU allowance despite returning HTTP 200.
+The gateway/object change below now passes staging CPU acceptance. Production
+financial writes were deliberately not exercised against the migrated household.
+
+The Free-plan fix is deployed to production and protected staging: a thin HTTP gateway
+delegates the authenticated API to a SQLite-backed Durable Object while D1 remains
+the only household database. A fresh production export and staging financial-state
+equality were verified before testing. Genuine owner/resident Access sessions have
+now passed staging saves, payments, corrections, retries and retained-draft journeys
+in independent browsers. **Staging CPU and observed Free quota checks pass:** the
+193-invocation native acceptance set measured gateway maximum 4ms/p95 3ms and object
+maximum 142ms/p95 113ms. Production deployment passed 356 tests, build, dry run and
+anonymous protection checks. Owner reads in two independent browsers and byte-for-byte
+equal before/after SQL exports verify that the existing household was preserved.
+Complete production read telemetry also passes: gateway CPU below 2ms and object
+CPU at most 49ms. Financial writes were tested only in staging. Physical
+iPhone/Android checks remain separate. See the
+[current evidence record](docs/IMPLEMENTATION_STATUS.md) for sample selection,
+native precision, counter lag and limitations.
 See [cloud setup](docs/CLOUD_SETUP.md) for the deployment and migration checklist.
 
 Business logic comes first; uni-app supports the web/mobile direction and keeps

@@ -1,15 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, readFile, mkdir, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { parseArguments, runDeployment, runProcess, validateConfig, verifyProtection } from '../tools/deploy.js';
+import { parseArguments, runDeployment, runProcess, validateConfig, validateStagingConfig, verifyProtection,
+  frozenDeploymentConfig, writeFrozenDeploymentConfig } from '../tools/deploy.js';
+import { PROJECT_ROOT } from '../tools/deploy.js';
 
 const expectedPaths = ['/', '/api/session', '/api/household', '/api/backup'];
 
 function configFixture() {
   return {
-    account_id: 'a'.repeat(32), name: 'household-test', main: 'apps/api/index.js',
+    account_id: 'a'.repeat(32), name: 'household-test', main: 'apps/api/worker.js',
     workers_dev: true, preview_urls: false,
     vars: {
       APP_ORIGIN: 'https://household-test.example.workers.dev',
@@ -19,8 +23,18 @@ function configFixture() {
       directory: 'apps/client/dist/build/h5', binding: 'ASSETS',
       not_found_handling: 'single-page-application', run_worker_first: ['/api', '/api/*']
     },
-    d1_databases: [{ binding: 'DB', database_name: 'household-test', database_id: '11111111-2222-3333-4444-555555555555' }]
+    d1_databases: [{ binding: 'DB', database_name: 'household-test', database_id: '11111111-2222-3333-4444-555555555555' }],
+    durable_objects: { bindings: [{ name: 'HOUSEHOLD_API', class_name: 'HouseholdApi' }] },
+    migrations: [{ tag: 'household-api-v1', new_sqlite_classes: ['HouseholdApi'] }]
   };
+}
+
+function stagingFixture() {
+  const config = configFixture();
+  config.name = 'coliving-calculator-staging';
+  config.vars = { ...config.vars, APP_ENV: 'staging', APP_ORIGIN: 'https://coliving-calculator-staging.yujinyang1998.workers.dev', ACCESS_AUD: 'c'.repeat(64) };
+  config.d1_databases = [{ binding: 'DB', database_name: 'household-staging', database_id: '22222222-3333-4444-5555-666666666666' }];
+  return config;
 }
 
 function redirectResponse(issuer, options = {}) {
@@ -37,25 +51,30 @@ function redirectResponse(issuer, options = {}) {
 function harness(overrides = {}) {
   const config = configFixture(), root = resolve(tmpdir(), 'deployment tests with spaces & brackets [safe]');
   const npm = join(root, 'tooling with spaces', 'npm-cli.js');
-  const runs = [], probes = [], logs = [], reads = [];
+  const runs = [], probes = [], logs = [], reads = [], frozen = [];
+  const frozenPath = resolve(root, '.private/deploy-configs/reviewed.jsonc');
   const options = {
     root, nodeVersion: '24.0.0', env: { npm_execpath: npm },
     readText: path => { reads.push(path); return JSON.stringify(config); },
     fileExists: () => true,
+    freezeConfig: async input => { frozen.push(input); return frozenPath; },
     run: async input => { runs.push(input); },
     fetchImpl: async (url, init) => {
       probes.push({ url, init }); return redirectResponse(config.vars.ACCESS_ISSUER);
     },
     log: line => logs.push(line), ...overrides
   };
-  return { config, root, npm, options, runs, probes, logs, reads };
+  return { config, root, npm, options, runs, probes, logs, reads, frozen, frozenPath };
 }
 
-test('deployment arguments allow only normal deployment, check and help', () => {
+test('deployment arguments allow only fixed production/staging targets, check and help', () => {
   assert.deepEqual(parseArguments([]), { check: false });
   assert.deepEqual(parseArguments(['--check']), { check: true });
   assert.deepEqual(parseArguments(['--help']), { help: true });
-  for (const args of [['--env', 'staging'], ['--name', 'different-worker'], ['--check', '--check'], ['--dry-run'], ['--check', '--env', 'production']]) {
+  assert.deepEqual(parseArguments(['--staging']), { check: false, staging: true });
+  assert.deepEqual(parseArguments(['--staging', '--check']), { check: true, staging: true });
+  assert.deepEqual(parseArguments(['--check', '--staging']), { check: true, staging: true });
+  for (const args of [['--env', 'staging'], ['--name', 'different-worker'], ['--check', '--check'], ['--staging', '--staging'], ['--help', '--staging'], ['--dry-run'], ['--check', '--env', 'production']]) {
     assert.throws(() => parseArguments(args), /Unknown deployment arguments/);
   }
 });
@@ -69,6 +88,7 @@ test('configuration identifies the existing account, Worker, D1 and Access origi
   });
   assert.doesNotThrow(() => validateConfig(config, { CLOUDFLARE_ACCOUNT_ID: config.account_id }));
   assert.throws(() => validateConfig(config, { CLOUDFLARE_ACCOUNT_ID: 'c'.repeat(32) }), /differs from wrangler/);
+  assert.throws(() => validateConfig(config, { CLOUDFLARE_ENV: 'production' }), /Unset CLOUDFLARE_ENV/);
 });
 
 test('invalid account, Worker entry, assets, D1 and protection configuration are rejected', () => {
@@ -77,6 +97,12 @@ test('invalid account, Worker entry, assets, D1 and protection configuration are
     config => { config.account_id = 'not-an-account'; },
     config => { config.name = '../different-worker'; },
     config => { config.main = 'other/index.js'; },
+    config => { config.main = 'apps/api/index.js'; },
+    config => { delete config.durable_objects; },
+    config => { config.durable_objects.bindings[0].script_name = 'production-worker'; },
+    config => { config.durable_objects.bindings[0].class_name = 'Other'; },
+    config => { config.migrations[0].new_sqlite_classes = []; },
+    config => { config.migrations[0].tag = 'other'; },
     config => { config.assets.directory = 'apps/client/src'; },
     config => { config.assets.binding = 'PUBLIC'; },
     config => { config.assets.not_found_handling = 'none'; },
@@ -93,6 +119,64 @@ test('invalid account, Worker entry, assets, D1 and protection configuration are
   for (const change of invalid) {
     const config = configFixture(); change(config); assert.throws(() => validateConfig(config));
   }
+});
+
+test('staging validation rejects production resources and unmarked or redirected targets', () => {
+  const production = configFixture();
+  assert.equal(validateStagingConfig(stagingFixture(), production).worker, 'coliving-calculator-staging');
+  for (const change of [
+    config => { delete config.vars.APP_ENV; },
+    config => { config.account_id = 'd'.repeat(32); },
+    config => { config.name = production.name; },
+    config => { config.name = 'other-staging'; },
+    config => { config.vars.APP_ORIGIN = production.vars.APP_ORIGIN; },
+    config => { config.vars.APP_ORIGIN = 'https://other-staging.example.workers.dev'; },
+    config => { config.vars.ACCESS_AUD = production.vars.ACCESS_AUD; },
+    config => { config.d1_databases[0].database_name = production.d1_databases[0].database_name; },
+    config => { config.d1_databases[0].database_id = production.d1_databases[0].database_id; },
+    config => { config.d1_databases[0].database_id = '6E2C8BAF-8468-4BFA-83E2-08313D52F41D'; },
+    config => { config.durable_objects.bindings[0].script_name = production.name; }
+  ]) {
+    const config = stagingFixture(); change(config);
+    assert.throws(() => validateStagingConfig(config, production));
+  }
+});
+
+test('staging check mode freezes both validated target selection and path meanings without live requests', async () => {
+  const h = harness({ check: true, staging: true }), staging = stagingFixture();
+  h.options.readText = path => { h.reads.push(path); return JSON.stringify(path === resolve(h.root, 'wrangler.staging.jsonc') ? staging : h.config); };
+  assert.deepEqual(await runDeployment(h.options), { deployed: false, origin: staging.vars.APP_ORIGIN });
+  assert.deepEqual(h.reads, [resolve(h.root, 'wrangler.staging.jsonc'), resolve(h.root, 'wrangler.jsonc')]);
+  assert.deepEqual(h.runs.map(run => run.stage), ['Application tests', 'Web build', 'Wrangler dry run']);
+  assert.ok(h.runs[2].args.includes(h.frozenPath));
+  assert.ok(!h.runs[2].args.includes(resolve(h.root, 'wrangler.staging.jsonc')));
+  assert.equal(h.frozen[0].config.name, staging.name);
+  assert.equal(h.frozen[0].config.d1_databases[0].database_id, staging.d1_databases[0].database_id);
+  assert.equal(h.probes.length, 0);
+});
+
+test('staging deployment probes only the staging origin and does not mutate databases or Access', async () => {
+  const h = harness({ staging: true }), staging = stagingFixture();
+  h.options.readText = path => JSON.stringify(path === resolve(h.root, 'wrangler.staging.jsonc') ? staging : h.config);
+  assert.deepEqual(await runDeployment(h.options), { deployed: true, origin: staging.vars.APP_ORIGIN });
+  assert.deepEqual(h.probes.map(probe => probe.url.origin), expectedPaths.map(() => staging.vars.APP_ORIGIN));
+  assert.ok(h.logs.some(line => line.includes('isolated staging test copy')));
+  assert.ok(h.runs.every(run => !run.args.some(arg => ['migrations', 'execute', 'import', 'access', 'git'].includes(arg))));
+});
+
+test('staging resource overlap or missing staging configuration stops before any commands', async () => {
+  const h = harness({ staging: true });
+  await assert.rejects(runDeployment(h.options), /Production resources cannot be used/);
+  assert.equal(h.runs.length, 0); assert.equal(h.probes.length, 0);
+  h.options.readText = path => { if (path.endsWith('wrangler.staging.jsonc')) throw new Error('not configured'); return JSON.stringify(h.config); };
+  await assert.rejects(runDeployment(h.options), /Cannot read wrangler.staging.jsonc/);
+  assert.equal(h.runs.length, 0);
+});
+
+test('production deployment rejects an accidentally staging-marked production configuration', async () => {
+  const h = harness(); h.config.vars.APP_ENV = 'staging';
+  await assert.rejects(runDeployment(h.options), /production configuration is marked staging/);
+  assert.equal(h.runs.length, 0);
 });
 
 test('configured origins require HTTPS and reject paths, credentials and query parameters', () => {
@@ -117,7 +201,7 @@ test('deployment uses literal argument paths containing spaces, then checks all 
   const h = harness();
   assert.deepEqual(await runDeployment(h.options), { deployed: true, origin: h.config.vars.APP_ORIGIN });
   const wrangler = resolve(h.root, 'node_modules/wrangler/bin/wrangler.js');
-  const deployArgs = [wrangler, 'deploy', '--config', resolve(h.root, 'wrangler.jsonc'), '--no-autoconfig'];
+  const deployArgs = [wrangler, 'deploy', resolve(h.root, 'apps/api/worker.js'), '--config', h.frozenPath, '--no-autoconfig'];
   assert.deepEqual(h.runs.map(run => run.args), [[h.npm, 'test'], [h.npm, 'run', 'build:web'], [...deployArgs, '--dry-run'], deployArgs]);
   for (const run of h.runs) {
     assert.equal(run.command, process.execPath); assert.equal(run.cwd, h.root); assert.equal(run.env, h.options.env);
@@ -128,6 +212,97 @@ test('deployment uses literal argument paths containing spaces, then checks all 
   assert.ok(h.logs.some(line => line.includes('Anonymous Access protection checks passed')));
   assert.ok(h.logs.some(line => line.includes('do not certify Free-plan CPU headroom')));
   assert.equal(h.logs.join('\n').includes('do-not-log-this'), false);
+});
+
+test('a staging config changed to production during build cannot redirect dry-run, deployment or protection checks', async () => {
+  const h = harness({ staging: true }), staging = stagingFixture(), original = structuredClone(staging);
+  h.options.readText = path => JSON.stringify(path.endsWith('wrangler.staging.jsonc') ? staging : h.config);
+  h.options.run = async input => {
+    h.runs.push(input);
+    if (input.stage === 'Application tests') {
+      staging.name = h.config.name;
+      staging.d1_databases = structuredClone(h.config.d1_databases);
+      staging.vars = structuredClone(h.config.vars);
+    }
+  };
+  assert.deepEqual(await runDeployment(h.options), { deployed: true, origin: original.vars.APP_ORIGIN });
+  const frozen = h.frozen[0].config;
+  assert.equal(frozen.name, original.name); assert.deepEqual(frozen.vars, original.vars);
+  assert.equal(frozen.d1_databases[0].database_id, original.d1_databases[0].database_id);
+  assert.deepEqual(h.probes.map(probe => probe.url.origin), expectedPaths.map(() => original.vars.APP_ORIGIN));
+  assert.ok(h.runs.slice(2).every(input => input.args.includes(h.frozenPath)));
+  assert.ok(h.runs.slice(2).every(input => input.args[2] === h.frozen[0].config.main && input.cwd === h.root));
+});
+
+test('frozen deployment preserves runtime settings while resolving entry, assets, migrations and other relative paths', () => {
+  const root = resolve(tmpdir(), 'repository with spaces'), config = configFixture();
+  Object.assign(config, { $schema: 'node_modules/wrangler/config-schema.json', compatibility_date: '2026-10-12',
+    observability: { enabled: true, redact_query_string: true }, base_dir: 'apps/api', tsconfig: 'tsconfig.json',
+    build: { command: 'node tools/build.js', cwd: '.', watch_dir: ['apps/api', 'packages'] },
+    text_blobs: { EXAMPLE: 'data/example.txt' } });
+  config.d1_databases[0].migrations_dir = 'database/migrations';
+  const before = structuredClone(config), frozen = frozenDeploymentConfig(config, root);
+  assert.deepEqual(config, before);
+  assert.equal(frozen.main, resolve(root, config.main));
+  assert.equal(frozen.assets.directory, resolve(root, config.assets.directory));
+  assert.equal(frozen.d1_databases[0].migrations_dir, resolve(root, 'database/migrations'));
+  assert.equal(frozen.$schema, resolve(root, config.$schema));
+  assert.equal(frozen.base_dir, resolve(root, config.base_dir)); assert.equal(frozen.tsconfig, resolve(root, config.tsconfig));
+  assert.equal(frozen.build.cwd, root); assert.deepEqual(frozen.build.watch_dir, [resolve(root, 'apps/api'), resolve(root, 'packages')]);
+  assert.equal(frozen.text_blobs.EXAMPLE, resolve(root, 'data/example.txt'));
+  for (const key of ['account_id', 'name', 'vars', 'durable_objects', 'migrations', 'compatibility_date', 'observability']) assert.deepEqual(frozen[key], config[key]);
+  config.vars.ACCESS_AUD = 'changed'; assert.notEqual(frozen.vars.ACCESS_AUD, config.vars.ACCESS_AUD);
+});
+
+test('failure to save frozen config stops before tests, deployment or network access', async () => {
+  const h = harness({ freezeConfig: async () => { throw new Error('local storage unavailable'); } });
+  await assert.rejects(runDeployment(h.options), /local storage unavailable/);
+  assert.equal(h.runs.length, 0); assert.equal(h.probes.length, 0);
+});
+
+test('frozen config writer creates distinct private files without replacing prior snapshots', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'deploy frozen paths with spaces '));
+  try {
+    const first = frozenDeploymentConfig(configFixture(), root);
+    const firstPath = await writeFrozenDeploymentConfig({ config: first, root });
+    const second = structuredClone(first); second.vars.ACCESS_AUD = 'c'.repeat(64);
+    const secondPath = await writeFrozenDeploymentConfig({ config: second, root });
+    assert.notEqual(firstPath, secondPath);
+    assert.ok(firstPath.startsWith(resolve(root, '.private/deploy-configs')));
+    assert.deepEqual(JSON.parse(await readFile(firstPath, 'utf8')), first);
+    assert.deepEqual(JSON.parse(await readFile(secondPath, 'utf8')), second);
+  } finally {
+    assert.ok(resolve(root).startsWith(resolve(tmpdir()) + (process.platform === 'win32' ? '\\' : '/')));
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('real Wrangler dry runs produce byte-identical Worker artifacts with the frozen config and explicit entry', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'deploy artifact identity '));
+  try {
+    const config = { ...configFixture(), compatibility_date: '2026-10-12' };
+    await mkdir(resolve(root, 'apps/api'), { recursive: true });
+    await mkdir(resolve(root, config.assets.directory), { recursive: true });
+    await writeFile(resolve(root, 'apps/api/helper.js'), 'export const message = "synthetic build identity";\n');
+    await writeFile(resolve(root, config.main), 'import { message } from "./helper.js";\nexport class HouseholdApi {}\nexport default { fetch() { return new Response(message); } };\n');
+    await writeFile(resolve(root, config.assets.directory, 'index.html'), '<p>synthetic asset</p>');
+    const originalPath = resolve(root, 'wrangler.jsonc');
+    await writeFile(originalPath, JSON.stringify(config));
+    const frozen = frozenDeploymentConfig(config, root), frozenPath = await writeFrozenDeploymentConfig({ config: frozen, root });
+    const output = resolve(root, '.private/bundle-comparison'), wrangler = resolve(PROJECT_ROOT, 'node_modules/wrangler/bin/wrangler.js');
+    const run = args => promisify(execFile)(process.execPath, [wrangler, ...args, '--no-autoconfig', '--dry-run', '--outdir', output], {
+      cwd: root, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CLOUDFLARE_ENV: '' }, windowsHide: true, maxBuffer: 1024 * 1024,
+    });
+    await run(['deploy', '--config', originalPath]);
+    const before = await Promise.all(['worker.js', 'worker.js.map'].map(file => readFile(resolve(output, file))));
+    await run(['deploy', frozen.main, '--config', frozenPath]);
+    const after = await Promise.all(['worker.js', 'worker.js.map'].map(file => readFile(resolve(output, file))));
+    assert.deepEqual(after[0], before[0], 'Worker code must remain identical');
+    assert.deepEqual(after[1], before[1], 'Source map must remain identical with the same output directory');
+  } finally {
+    assert.ok(resolve(root).startsWith(resolve(tmpdir()) + (process.platform === 'win32' ? '\\' : '/')));
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 for (const failedStage of ['Application tests', 'Web build', 'Wrangler dry run', 'Cloudflare deployment']) {
@@ -181,6 +356,9 @@ test('unreadable or invalid configuration and account mismatch fail before subpr
   }
   const h = harness(); h.options.env.CLOUDFLARE_ACCOUNT_ID = 'c'.repeat(32);
   await assert.rejects(runDeployment(h.options), /differs from wrangler/); assert.equal(h.runs.length, 0);
+  const implicit = harness(); implicit.options.env.CLOUDFLARE_ENV = 'production';
+  await assert.rejects(runDeployment(implicit.options), /Unset CLOUDFLARE_ENV/);
+  assert.equal(implicit.runs.length, 0); assert.equal(implicit.frozen.length, 0);
 });
 
 test('protection probes are anonymous, bounded, manual redirects and cancel bodies without reading them', async () => {

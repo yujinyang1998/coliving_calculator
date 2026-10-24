@@ -1,16 +1,41 @@
 # Cloudflare hosting, sign-in and household migration
 
-Updated October 24, 2026. Hosting and remote migration were verified on October 23 at
+Updated October 24, 2026. The Free-plan CPU change has passed protected staging
+payment and native CPU acceptance and is deployed to production. Genuine owner
+reads in two independent browsers, exact data preservation and native production
+read CPU checks pass. The production address is
 [coliving-calculator.yujinyang1998.workers.dev](https://coliving-calculator.yujinyang1998.workers.dev).
-Owner sign-in and refresh were verified on October 23. **Free-plan CPU headroom
-remains unresolved; live financial writes and cross-device acceptance have not been
-verified.** These are prior results, not evidence from a new deployment. See
-[implementation status](IMPLEMENTATION_STATUS.md) for actual results. A deployment
-or successful Access redirect alone does not prove that authenticated saves work.
+The protected [staging copy](https://coliving-calculator-staging.yujinyang1998.workers.dev)
+was populated from a fresh production export: revision 1, 19 periods and 95 category
+records, with exact financial-state equality verified before testing. Staging has two
+explicit test identity mappings. No staging records flow back into production.
+
+**Staging payment/CPU checks and production deployment/read/preservation checks pass.**
+Genuine independent owner/resident staging sessions completed the financial journeys.
+The accepted 193 native invocations meet gateway and object sample counts and CPU
+targets, and observed usage is within Free allowances. Production deployment passed
+356 application tests, build, dry run and all four anonymous protection probes. The
+production script matches the verified staging code; read-only owner sessions and a
+fresh full SQL export confirm unchanged household and identity data. Complete
+production read telemetry measures gateway CPU below 2ms and object CPU at most
+49ms; no financial commands ran in production. See
+[implementation status](IMPLEMENTATION_STATUS.md) for exact native precision,
+GraphQL lag, capture selection and limitations. A deployment or Access redirect
+alone does not prove authenticated saving.
 
 ## Architecture and boundaries
 
-- Workers serves the compiled webpage and same-origin API; D1 stores shared records.
+- Workers serves the compiled webpage. Its thin API gateway forwards `/api` and
+  `/api/*`, including request/response streams, to the stable internal
+  `household-api` object in that environment's `HOUSEHOLD_API` namespace.
+- The SQLite-backed `HouseholdApi` Durable Object runs JWT verification, permissions,
+  calculations, projections and the existing D1 repository. D1 remains the sole
+  financial database. The object writes no financial records to its own storage and
+  reads D1 again after eviction/restart. D1 schema and household records are unchanged.
+- The gateway does not parse household commands or run the billing engine. It returns
+  a retryable error if the object fails, with no expensive fallback or automatic
+  command retry. The same submission ID resolves an uncertain committed response.
+  No alarms, background polling or keep-alive timers are introduced.
 - Worker-level Cloudflare Access protects the whole site with a 24-hour session,
   using the existing Cloudflare account identity provider. The API independently
   verifies the Access JWT and resolves its email/issuer/subject to an existing member.
@@ -19,8 +44,10 @@ or successful Access redirect alone does not prove that authenticated saves work
   cannot sign in until their actual addresses are approved and mapped.
 - `a@example.test`, `b@example.test`, `c@example.test`, `d@example.test` and password
   `demo-only` are local synthetic examples only. They cannot receive emailed codes
-  and are not hosted authentication credentials. Email One-time PIN is an optional
-  future provider choice, not the currently configured login flow.
+  and are not hosted authentication credentials. Production retains its existing
+  identity provider and login policy. Staging alone uses email One-time PIN, with an
+  exact two-address policy for the approved owner and approved test alias. The alias
+  maps to one current resident only in staging. Keep both addresses out of source.
 - Production builds always use shared storage. A synthetic URL parameter cannot
   enable demo login or bypass the API. Missing authentication/storage is an error,
   never a fallback to an empty or fictional household.
@@ -38,9 +65,16 @@ address. No paid plan, purchased domain or billing upgrade is authorized.
 Check current [Workers limits](https://developers.cloudflare.com/workers/platform/limits/),
 [static asset billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
 and [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) before deployment.
-On October 23, final measured reads used 64ms CPU cold and 11ms on both warm attempts,
-all above the documented Free 10ms allowance despite successful HTTP 200 responses.
-Do not assume sufficient headroom from HTTP success alone. Future account onboarding
+The HTTP Worker retains its 10ms CPU allowance. SQLite-backed Durable Objects are
+available on Free with a separate default 30-second CPU limit per request. Current
+Free allowances include 100,000 object requests and 13,000 GB-s of duration per day;
+exceeding an allowance fails operations rather than authorizing a paid upgrade.
+See [object limits](https://developers.cloudflare.com/durable-objects/platform/limits/)
+and [pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+
+The old single-Worker implementation measured 64ms CPU cold and 11ms on both warm
+attempts on October 23, despite HTTP 200 responses. That evidence explains this
+architecture change; it does not measure the new object/gateway split. Future account onboarding
 may require Cloudflare's payment-details step for a Free plan; do not
 substitute a paid subscription or an unapproved account.
 
@@ -63,21 +97,35 @@ Complete Cloudflare authorization in the browser. Verify the intended account;
 `wrangler.jsonc` pins the existing account, Worker, D1 binding, Access issuer/audience
 and application origin. Keep Wrangler-managed credentials outside the repository.
 The script rejects a conflicting `CLOUDFLARE_ACCOUNT_ID` environment variable.
+It also rejects `CLOUDFLARE_ENV`; use the explicit production/staging command instead
+of a hidden Wrangler environment override.
 Review the printed Worker, account, database and website before deployment.
 
 ```text
 npm run deploy:check
 npm run deploy
+npm run deploy:staging:check
+npm run deploy:staging
 ```
 
 | Command | Stages |
 | --- | --- |
 | `npm run deploy:check` | Validate Node, installed tools and configuration → application tests → web build → Wrangler dry run. No remote deployment or HTTP probes. |
 | `npm run deploy` | The same checks → actual Worker/assets deployment → anonymous Access checks → print hosted URL. |
+| `npm run deploy:staging:check` | The same dry-run checks using `wrangler.staging.jsonc`; rejects production target IDs. |
+| `npm run deploy:staging` | Check and deploy the isolated test site, then verify its own Access redirects. |
 
 The dependency-free Node script in `tools/deploy.js` launches subprocesses with
 argument arrays, including on Windows and paths containing spaces. It stops at the
-first failing stage with a specific next step. It does not apply local or remote
+first failing stage with a specific next step. Before checks begin, it saves the
+full validated config under ignored `.private/deploy-configs/`, resolving entry,
+asset and migration paths against the repository root. Dry run and deployment use
+that same frozen config, so edits during a long build cannot redirect staging to a
+production resource. These files are local review artifacts, not household backups.
+The validated entry point is also passed explicitly from the repository working
+directory, preserving Wrangler's original build root and byte-identical Worker
+output. A real local Wrangler regression test compares both code and source maps.
+The script does not apply local or remote
 migrations, import or reset households, change Access policies, enable billing,
 modify Git, or make financial commands. A schema change needs its own reviewed
 migration procedure before deployment.
@@ -121,12 +169,126 @@ loopback-only test host with in-memory data. This host is never deployed and is 
 an authentication bypass in the Worker. `VITE_SHARED_BACKEND=true` selects the shared
 adapter during Vite development; production selects it automatically.
 
-## One-time setup and recovery
+## Fresh hosted backup and isolated recovery
 
-The following provisioning and initial-import steps were completed for the live
-household on October 23. Do not repeat them as part of deployment. Use a separately
-reviewed, isolated target for a recovery drill; never overwrite the current shared
-household or reset the original browser.
+The original browser export is the October 23 cutover source. It is not a current
+shared-database backup. Before a hosted recovery drill or this CPU rollout, run the
+read-only operator export from the repository root using current Node.js 24:
+
+```text
+node tools/migration/export-hosted.js .private/hosted-backups/new-capture
+node tools/migration/hosted-backup-cli.js verify .private/hosted-backups/new-capture/production-backup.json
+```
+
+Choose a new directory each time; existing directories/files are never overwritten.
+The exporter pins the production account, Worker and D1 ID from the reviewed config.
+It writes a new private minimal target config and passes that frozen binding to
+Wrangler, so concurrent repository-config edits cannot redirect the export.
+It captures Wrangler authorization inside the process, never prints tokens, obtains
+a full SQL export, and reads the household, identity mappings and migration receipt
+in one D1 statement. No household commands or database writes run during export.
+Raw SQL, full mappings and normalized hosted backups stay under ignored `.private/`.
+Keep a separate secure copy outside the repository and Cloudflare as well.
+
+The exporter validates SQL in transient SQLite memory, with attachments, extensions,
+unexpected objects and filesystem escape operations denied. It checks schema 2 and
+one-household scope, then compares the SQL content with the consistent hosted read.
+If production changed between captures, both private artifacts remain available and
+the tool refuses to certify them as the same snapshot. Investigate, then capture
+again into a new directory; do not overwrite newer production work.
+
+`production-summary.json` records export SHA-256, canonical state/collection/snapshot
+checksums, revision, source/category counts and ledger/receipt counts without names,
+emails, tokens or financial amounts. `production-backup.json` retains original row
+timestamps, state, identity subjects and migration provenance. This hosted format is
+distinct from a browser backup and does not relabel D1 data as IndexedDB data.
+
+### Provision a staging copy once
+
+Staging has its own Worker, SQLite Durable Object namespace, D1 database and Access
+application. `wrangler.staging.jsonc` contains only public resource/configuration
+identifiers. The `household-api-v1` namespace migration creates `HouseholdApi` as a
+SQLite class; it does not migrate D1 or copy financial data into object storage.
+
+Inspect existing resources before provisioning anything. Use the existing Free
+account, protect all staging traffic with Access, and use a distinct Access audience.
+Restrict its email-code policy to the approved owner address and approved test alias.
+Keep production's existing login provider and policies unchanged. Authentication
+still requires email-code entry by the account holder; tests must not inject a
+fabricated session or bypass Access. If these resources already exist, do not create
+duplicates or reapply account setup during routine deployment.
+
+For a newly created empty staging D1 database only, apply the existing reviewed SQL
+migrations with the explicit staging config:
+
+```text
+npx --no-install wrangler d1 migrations apply DB --remote --config wrangler.staging.jsonc
+npm run deploy:staging:check
+npm run deploy:staging
+```
+
+Before importing private data, verify all four anonymous Access redirects and the
+exact allowlist/provider in the staging Access application. Set `APP_ENV=staging`
+server-side; the shared client displays a persistent test-copy notice. A query
+parameter cannot turn production into staging or grant a different identity.
+
+Create two private operator files. `staging-identities.json` uses the existing mapping
+shape shown in the original-cutover section below, with exactly the primary owner and
+one active resident. Use the approved real owner address and test alias; never use
+placeholder addresses on the hosted site. The restore intentionally starts their
+staging subject bindings at `null`. Original production subjects stay in the backup.
+`staging-target.json` has this shape, using actual reviewed staging values:
+
+```json
+{
+  "environment": "staging",
+  "accountId": "<existing-account-id>",
+  "databaseId": "<staging-database-id>",
+  "databaseName": "coliving-calculator-staging",
+  "worker": "coliving-calculator-staging",
+  "origin": "https://coliving-calculator-staging.yujinyang1998.workers.dev"
+}
+```
+
+Prepare and execute an empty-target restore:
+
+```text
+node tools/migration/hosted-backup-cli.js prepare-staging .private/hosted-backups/new-capture/production-backup.json .private/staging-identities.json .private/staging-target.json .private/staging-copy
+node tools/migration/restore-staging.js .private/staging-copy.prepared.json
+```
+
+The wrapper validates the reviewed plan, staging config and exact database IDs, then
+checks anonymous Access protection before a single atomic Wrangler file import. It
+executes against a newly written private config containing the frozen reviewed target.
+Concurrent edits to the repository config cannot switch that import to production. It
+rejects the production database, the source database, mismatched mappings and any
+nonempty target without the exact prior import receipt. Ordered 30KB SQL chunks
+preserve the source JSON exactly. Failed writes roll back the entire import. An
+identical retry leaves subsequent staging saves untouched. Never execute selected
+SQL lines, manually change resource IDs to evade a guard, or run the generated SQL
+against production. There is no production restore command in this workflow.
+
+Read staging through the approved operator D1 interface into a private capture with
+the same `source` and `household` row shape; include `environment: "staging"` in its
+source. Compare it before any test entries:
+
+```text
+node tools/migration/hosted-backup-cli.js verify-staging .private/hosted-backups/new-capture/production-backup.json .private/staging-capture.json .private/staging-target.json
+```
+
+This checks the exact source/target IDs and canonical financial-state equality,
+including snapshots, payment/transfer history and command receipts. Staging identity
+mappings intentionally differ. The original migration receipt is retained in the
+private source backup; staging's new `hosted-…` receipt links the exact source checksum
+and reviewed test mapping. A failed equality check requires investigation, never an
+automatic reset or restoration over saved work.
+
+## Original browser cutover (completed October 23)
+
+The following historical procedures document the initial local-to-shared cutover.
+Do not repeat them as part of deployment or substitute their older backup for a
+fresh hosted capture. Use the hosted recovery workflow above for staging; never
+overwrite the current shared household or reset the original browser.
 
 ### Preserve the original browser before cutover
 
@@ -246,10 +408,10 @@ results off the console. Test a duplicate retry and verify that no records multi
 
 ## Deployment and acceptance
 
-Use `npm run deploy:check` to validate the code and build without publishing. Inspect
-the assets for private files/names/financial fixtures, then use `npm run deploy` for
-a reviewed release. The script's anonymous probes are only the first check. After
-actual deployment, independently verify:
+Use `npm run deploy:staging:check` and `npm run deploy:staging` for this change first.
+Inspect assets for private files/names/financial fixtures. The script's anonymous
+probes are only the first check. Complete the following gates on the protected copy
+before deploying the verified artifact to production:
 
 - Unauthenticated or unapproved callers cannot read household records or save.
 - The actual owner completes Access sign-in and sees the migrated household.
@@ -261,6 +423,114 @@ actual deployment, independently verify:
 - Requests fit the chosen Free limits with the actual imported household, including
   allocation and finalization. Inspect desktop, 390px and 320px, then test real iPhone
   Safari and Android Chrome separately.
+
+Use independent browser contexts with separate genuine Access logins, cookies and
+draft storage. Verify owner saving/editing and resident refresh, logout/relogin,
+stale simultaneous edits and retained drafts. Complete ordinary attendance and
+fixed-charge flows, grouped payments and an imported-invoice reconciliation/reversal.
+For a labelled $20 two-person test bill, the resident owes $10; a $4 pending transfer
+leaves $10 outstanding, recipient confirmation changes it to $6, and reversal
+restores $10 with history. Reject sender confirmation, unrelated actions,
+overpayments and historical-owner authority on ordinary reimbursements. Retry both
+duplicate requests and a committed command whose response was lost. All artificial
+financial writes stay in staging; no money is sent.
+
+Collect native Cloudflare CPU and wall-time records separately for gateway and object.
+Application markers contain generated correlation/activation IDs, an allowlisted
+route and action type only. Never log tokens, emails, command fields or financial
+payloads. Obtain at least five cold activation samples and thirty warm read/write
+samples across changed revisions and payment actions. Require every gateway sample
+below 10ms, target gateway p95 below 5ms, and target object CPU below one second.
+Record errors, sample counts and actual Free request/duration quota usage. Local
+timings, combined traces or HTTP 200 responses cannot substitute for these results.
+
+After staging passes, take a fresh production backup and deploy with `npm run deploy`.
+Verify real production login, two-session reads, CPU and financial-state equality
+against the pre-rollout backup. Do not create artificial production bills/transfers.
+If the data changed, investigate whether it is a legitimate concurrent save; do not
+restore the old snapshot over it. Roll back compatible code if needed while retaining
+the object namespace, D1 schema and newer household state. Record staging write
+evidence separately from production read evidence.
+
+### Reproduce hosted checks and native CPU evidence
+
+The operator harness in `tests/e2e/hosted-staging.js` is a Playwright function,
+not a command that signs users in. Open two independent browser contexts, complete
+genuine owner and resident Access sign-ins, and retain their separate cookies and
+draft storage. With the browser attached as `page.colivingTestBrowser`, set
+`page.colivingVerificationOptions = { phase: 'preflight' }` and run the function.
+Run the documented phases in order: `owner-ui`, `fixed-payments`,
+`attendance-group`, `imported`, `layouts`, `drafts-and-conflict`,
+`logout-start`, human owner sign-in, then `logout-resume`. The `report` phase
+returns sanitized results. Frozen retry commands and private snapshots remain in
+memory; do not print or commit that harness state. Local guard tests validate the
+runner but are not evidence that these hosted phases passed.
+
+Capture native telemetry during successful journeys and performance samples:
+
+```text
+node tools/verification/capture-cloud-cpu.js --output .private/verification/staging-cpu.json --seconds 600 --artifacts .private/verification/deployment-artifacts.json
+node tools/verification/cloud-cpu.js .private/verification/staging-cpu.json
+```
+
+Use a new output path each time. The bounded collector targets staging only, disables
+Wrangler disk logging, discards raw invocation logs in memory, and records only
+allowlisted native metrics and correlation labels. Type `stop` in its terminal or
+press Ctrl+C to finish early. Missing native CPU, wall time or deployment identity
+keeps acceptance pending; browser elapsed time cannot fill those fields. Deliberate
+permission/validation rejections must be identified from the test ledger with their
+expected status, or kept in a separate correctness capture. Never suppress 429/5xx.
+
+Run `warm-samples` after `owner-ui`, at most two cycles per call until five cycles
+complete. Those cycles create thirty representative staging writes with real
+revision changes. Native tail delivery may omit events under rapid traffic; retain
+an incomplete capture and repeat a complete performance run rather than filling
+missing events with browser timings. The accepted run used explicit operator
+options `{ phase: 'warm-samples', cycles: 1, paceMs: 3000, extraReadSamples: 0 }`.
+The harness bounds pacing to 0–5000ms and extra reads to 0–10 (defaults 0 and 10);
+every command still performs an authenticated read. This only paces finite operator
+requests; it adds no application keep-alive, polling or background timer. Retain all
+events from the performance run, plus a documented selection of cold activations
+from the correctness capture, with source hashes. Do not cherry-pick fast samples.
+Obtain five actual cold activations separately; do not relabel
+a warm request as cold. When combining captures across identical deployments, the
+private artifact manifest must map each actual version ID to its native
+`resources.script.etag` and a SHA-256 of its canonical runtime/bindings metadata.
+Every version must match. Different artifacts require separate acceptance runs.
+Record quota usage from Cloudflare separately; missing usage is unavailable, not zero.
+
+If native tail timing fields are unavailable, the optional offline joiner can use
+a sanitized capture and a native GraphQL export:
+
+```text
+node tools/verification/enrich-cloud-cpu.js .private/verification/staging-cpu.json .private/verification/native-samples.json .private/verification/staging-cpu-enriched.json
+```
+
+It fills missing timing fields only when exactly one captured invocation and one
+unsampled native request match the execution kind, deployed version and native
+second, with matching CPU quantiles. Existing native timings are preserved. Missing
+timestamps, sampled data and ambiguous groups remain unresolved. GraphQL aggregates
+alone cannot prove per-action or cold-activation acceptance; this fallback was not
+needed for the current native capture.
+
+### Physical phone checklist (separate acceptance)
+
+Run this later on an actual iPhone with Safari and an Android phone with Chrome,
+using the staging address and approved test accounts:
+
+- Complete email-code login, refresh, logout/login and opening a new tab; check the
+  staging notice and shared saved revision.
+- Add/edit a test bill with the keyboard open. Reach dates, amount and sticky Save
+  without hidden controls; check portrait, landscape, safe areas and enlarged text.
+- Use calendar shortcuts and date selection, close/reopen dialogs, and use browser
+  Back. Focus returns correctly and unfinished inputs remain available.
+- Record a staging transfer on one phone and confirm it with the recipient on the
+  other. Refresh both, check exact outstanding amounts and retained reversal history.
+- Interrupt a save with poor connectivity. Keep the draft, reconnect and retry the
+  same submission; verify one ledger record rather than a duplicate.
+
+Desktop emulation at 390px/320px is independent-browser evidence, not completion of
+this physical-device checklist or uncoached usability testing.
 
 Use the hosted address for new shared work only after cutover verification. Local
 IndexedDB does not synchronize automatically after migration; preserve it as the

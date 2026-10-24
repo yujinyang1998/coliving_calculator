@@ -61,6 +61,15 @@ test('repeated submission retries preserve command identity and reviewed revisio
   assert.equal(calls[0], calls[1]);
 });
 
+test('staging identity comes from authenticated server responses and survives reloads and saves', async () => {
+  const saved = { ...session(), environment: 'staging' };
+  const repo = createSharedRepository({ fetcher: async () => json(saved) });
+  assert.equal((await repo.load()).environment, 'staging');
+  assert.equal((await repo.commit('member-a', { type: 'attendance', commandId: 'stage-one', expectedRevision: 4 })).environment, 'staging');
+  const production = createSharedRepository({ fetcher: async () => json(session()) });
+  assert.equal((await production.load()).environment, undefined);
+});
+
 test('shared recovery scope preserves local datasets and separates household and actor drafts', () => {
   const entries = new Map(), storage = { getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value), removeItem: key => entries.delete(key) };
   const cache = createDraftRecoveryCache({ storage }), scope = { dataset: 'shared', householdId: 'house', actorId: 'member-a' };

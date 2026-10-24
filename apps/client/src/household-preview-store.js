@@ -14,6 +14,7 @@ import { createSharedRepository, SharedRepositoryError } from './shared-reposito
 const copy = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 const dev = import.meta.env.DEV;
 export const sharedBackend = usesSharedBackend(import.meta.env);
+export const stagingEnvironment = ref(false);
 export const sessionError = ref(''), sessionErrorCode = ref('');
 const sharedView = ref(null);
 let tabPreferences;
@@ -312,6 +313,7 @@ function acceptSharedSession(saved) {
   }
   const firstSession = !actor.value || changedIdentity;
   state.value = saved.state; sharedView.value = saved.view; actor.value = saved.actor;
+  stagingEnvironment.value = saved.environment === 'staging';
   sessionError.value = ''; sessionErrorCode.value = ''; ready.value = true;
   if (firstSession) { clearSessionDrafts(); offerDraftRecovery(); }
   ensureSelectedPeriod();

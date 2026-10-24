@@ -2,6 +2,7 @@ import { ApiError } from './errors.js';
 import { verifyAccess } from './access.js';
 import { sessionProjection } from './projection.js';
 import { createD1Repository } from '../../packages/persistence-d1/repository.js';
+import { TRACE_HEADER, safeTraceId } from './telemetry.js';
 
 const MAX_COMMAND_BYTES = 128000;
 const commandTypes = new Set(['editBill', 'attendance', 'submitAttendanceForBills', 'setPolicy', 'addBill', 'createInvoice', 'changeInvoiceMonth',
@@ -11,6 +12,9 @@ const commandTypes = new Set(['editBill', 'attendance', 'submitAttendanceForBill
   'recordHistoricalReconciliation', 'reverseHistoricalReconciliation', 'reverseImportedPayment']);
 const json = (value, status = 200, extra = {}) => Response.json(value, { status,
   headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', ...extra } });
+// Server configuration identifies the isolated test copy; the same built
+// webpage can be deployed without trusting a query parameter or hostname.
+const projectedSession = (state, actor, env) => ({ ...sessionProjection(state, actor), ...(env.APP_ENV === 'staging' ? { environment: 'staging' } : {}) });
 function sameOriginAction(request, env) {
   const origin = new URL(request.url).origin, supplied = request.headers.get('Origin');
   if (env.APP_ORIGIN && env.APP_ORIGIN !== origin || supplied && supplied !== origin
@@ -62,14 +66,18 @@ export function createWorker({ verifyIdentity = verifyAccess, repository = creat
         if (request.method === 'OPTIONS') throw new ApiError('Cross-origin API access is not supported.', 403, 'CSRF');
         if (request.method !== 'GET' || path === '/api/backup') sameOriginAction(request, env);
         const repo = repository(env.DB), session = await repo.identity(claims);
-        if (['/api/session', '/api/household'].includes(path) && request.method === 'GET') return json(sessionProjection(await repo.readForProjection(session), session.actor));
+        if (['/api/session', '/api/household'].includes(path) && request.method === 'GET') return json(projectedSession(await repo.readForProjection(session), session.actor, env));
         if (path === '/api/commands' && request.method === 'POST') {
           // This header is a consistency check, never an identity credential.
           // The verified Access identity above remains the only authority.
           if (request.headers.get('X-Coliving-Actor') !== session.actor) throw new ApiError('Your signed-in account changed. Reload the household before reviewing and submitting this action. Your unfinished forms are kept for their original account.', 409, 'SESSION_CHANGED');
           const command = await readCommand(request);
           if (command.householdId !== session.householdId) throw new ApiError('Forbidden: household mismatch', 403, 'FORBIDDEN');
-          return json(sessionProjection(await repo.commit(session, command), session.actor));
+          // readCommand already restricted type to the finite command allowlist.
+          // Correlate an action without ever logging its fields or identity.
+          const traceId = safeTraceId(request.headers.get(TRACE_HEADER));
+          if (traceId) console.info(JSON.stringify({ event: 'household-api-action', traceId, action: command.type }));
+          return json(projectedSession(await repo.commit(session, command), session.actor, env));
         }
         if (path === '/api/backup' && request.method === 'GET') {
           const state = await repo.load(session);

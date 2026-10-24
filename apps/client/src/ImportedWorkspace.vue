@@ -8,7 +8,7 @@ import { money, reviewed, saveImported } from './imported-ui.js';
 
 const props = defineProps({ view: Object, periodId: String, section: { type: String, default: 'overview' }, billId: String,
   owner: Boolean, actorId: String, saving: Boolean, error: [String, Object], showPeriodPicker: { type: Boolean, default: true },
-  hasUnsavedChanges: { type: Function, default: () => false },
+  hasUnsavedChanges: { type: Function, default: () => false }, sourceReviewAllowed: { type: Boolean, default: true },
   getDraft: { type: Function, required: true }, clearDraft: { type: Function, required: true }, runCommand: { type: Function, required: true } });
 const emit = defineEmits(['update:periodId']);
 const periods = computed(() => props.view?.periods || props.view?.importedPeriods || []);
@@ -82,7 +82,8 @@ watch([() => props.billId, periods], () => {
       <p id="history-period-label" class="period-context"><strong>{{ period.periodLabel }}</strong><span class="muted">{{ period.periodDays }} recorded period days · worksheet {{ period.sheet }}</span></p>
       <view v-if="period.error" id="imported-calculation-error" class="error" role="alert"><strong>Room allocation is incomplete</strong><p>{{ period.error }}</p><p>Correct the draft inputs before reviewing payable shares. No partial room total is presented as complete.</p></view>
       <view v-if="period.sourceChanged||period.pendingSource" class="notice" role="status">{{ period.sourceMissing?'This statement is missing from the latest workbook source. The saved household record remains available and needs an owner’s source review.':'The local workbook source has changed. Your saved household records are retained; importing refreshed source values requires review.' }}</view>
-      <ImportedSourceReview v-if="owner&&(period.sourceUpdate||period.sourceMissing)" :period="period" :revision="view.revision" v-bind="editorProps" />
+      <p v-if="!sourceReviewAllowed&&owner&&(period.sourceUpdate||period.sourceMissing)" class="muted small">A saved source review is pending. Ask the primary owner to review the migration backup before updating imported source records.</p>
+      <ImportedSourceReview v-if="sourceReviewAllowed&&owner&&(period.sourceUpdate||period.sourceMissing)" :period="period" :revision="view.revision" v-bind="editorProps" />
 
       <template v-if="section === 'attendance'">
         <view class="panel">

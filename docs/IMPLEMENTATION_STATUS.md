@@ -6,6 +6,144 @@ UI integration, local storage and hosted persistence; none implies the others.
 
 ## Implemented
 
+### Run instructions and deployment tooling — October 24, 2026
+
+The README now documents both dependency installs, explicit synthetic local startup,
+private workbook prerequisites and the separate hosted household. Routine deployment
+is one command, `npm run deploy`; `npm run deploy:check` runs its prerequisites,
+application tests, web build and Wrangler dry run without publishing. The account is
+pinned in configuration. Deployment does not install packages, apply migrations,
+import/reset records, change Access/billing or run Git operations.
+
+After an actual deployment, four anonymous requests must redirect to the configured
+Access sign-in endpoint. Failure exits unsuccessfully and distinguishes a completed
+deployment from a failed protection check. These probes cannot prove authenticated
+saving, cross-device behavior or Free-plan CPU headroom.
+
+Recorded verification for this tooling change:
+
+- `npm run deploy:check` passed end to end: **277 application tests**, web build and
+  Wrangler dry run. The 21 new deployment tests include injected actual-deploy paths,
+  stop-on-failure behavior, missing prerequisites, literal paths containing spaces,
+  rejected redirects and bounded requests. No live deployment or probes were run.
+- `npm run verify:workbook`: **23 passed**. The corrected-source verifier passed
+  **20 worksheets including the template / 7 guarded corrections**, with original
+  source hashes unchanged.
+- Documentation links and the candidate Git changes were reviewed for private data,
+  credentials and generated artifacts. Whitespace checks respect existing CRLF files.
+
+The 40 browser checks and hosted sign-in/migration evidence below remain dated
+October 23; they were not rerun for this documentation/tooling change. The live
+household and its backups were unchanged. Previously recorded Free CPU and live
+workflow limitations remain open.
+
+### Shared Cloudflare service and migration preparation — October 23, 2026
+
+**Hosting, verified remote migration and real owner sign-in are complete. Free-plan
+CPU headroom and live financial-write/cross-device acceptance remain unresolved.** This
+milestone supersedes earlier metadata-only/no-authentication
+implementation statements below. It does not declare production readiness. Older
+results remain evidence for their named local milestones.
+
+The production client uses the same-origin API and cannot select a synthetic dataset
+or simulated account. The Worker verifies the Access RS256 signature, issuer,
+application audience, expiry and subject, then resolves a privately allowlisted email
+to an existing member. The initial approved mapping is the real owner only; the other
+three current residents remain in the financial roster without sign-in access until
+their real addresses are mapped. Historical identities do not become login accounts.
+Dummy `.test` emails and `demo-only` remain explicitly local examples in the README.
+
+D1 migration 0002 adds the validated household aggregate, identity mappings and
+migration receipts. The first shared repository stores schema-5 state as JSON with
+a 1,800,000-byte cap; it is not the normalized business-table design from earlier
+plans. Commands run through the existing application engine and conditionally update
+the household at its reviewed revision. A successful command saves its financial
+changes, snapshots, history and retry receipt together. Stale revisions and failed
+storage retain client drafts; interrupted responses reuse the same submission ID.
+
+The API derives actor/household from verified identity, limits accepted commands and
+request size, enforces same-origin mutations, and returns non-cached actor-specific
+views. Residents receive charge transparency and their own private inputs, not the
+raw aggregate, private source baselines, other residents' inputs or unrelated audit
+history. A full backup endpoint is owner-only. No public seed, full-state upload,
+local reset or private workbook loader is enabled in shared mode. Existing ordinary
+and imported payment/confirmation permissions remain separate and unchanged.
+
+The local backup page reads the saved browser envelope without writes or upgrades.
+Its SHA-256 manifest also covers separately exported tab-local recovery copies.
+Offline preparation preserves the original envelope and all IDs, source baselines,
+snapshots, ledgers and command receipts. An initial import is guarded by a stable
+source/mapping receipt and never overwrites different existing data. Ordered 30KB
+SQL chunks keep each statement below D1's 100KB limit; the temporary-purpose staging
+table is created and removed inside the same atomic file import. No local browser
+data is deleted. Draft recovery artifacts remain local and require review before use
+on a new origin; they are never automatically submitted as financial work.
+
+Recorded verification on October 23, 2026, during shared-service implementation:
+
+- `npm test`: **256 passed** in the final run, including **12 migration
+  tests**. Coverage includes signed/forged/expired identity verification, command
+  permissions and projections, atomic revision/retry behavior, migration preservation,
+  owner-only mapping, duplicate receipts, SQL rollback and oversized/Unicode imports.
+  Three final projection-cache tests cover exact state/verified-actor isolation and
+  defensive cloning, alongside the source/calculation cache checks.
+- `tests/e2e/shared-household.js`: **40 checks passed** against the isolated loopback
+  shared-client host and production build. It covers all 19/95 projected records,
+  desktop/390px/320px layout and keyboard selection, no IndexedDB use or demo switch,
+  failed saves, lost-response retry, stale imported edits, retained drafts,
+  restricted resident views, changed-account rejection and late read replies after
+  logout. This is not itself a real Access or remote D1 test.
+- The actual downloaded browser backup passed integrity and domain validation:
+  **schema 5, revision 1, 19 periods / 95 categories**, one command receipt and zero
+  ordinary bills, finalized snapshots, payment/transfer records or recovery copies
+  in that exported tab. The saved aggregate is **115,262 bytes**. The original
+  browser and original backup remain intact; no missing work was invented.
+- The actual backup was imported into an isolated local Wrangler D1 database using
+  a clearly marked non-login test identity. A forced failure after the household
+  insert rolled back every household, mapping, receipt and staging write. Clean
+  import and duplicate retry both passed. Exact state, every collection checksum,
+  snapshots, ledger totals and command receipts matched the original export. The
+  largest generated SQL statement was **30,092 bytes**; no staging table remained.
+- `npm run verify:workbook`: **23 passed**. The corrected-source verifier passed
+  against **20 worksheets including the template / 7 guarded corrections**. The web
+  build passed; the earlier Wrangler deployment dry run passed before provisioning.
+- The Free account's APAC D1 database has migrations 0001/0002 applied. The actual
+  saved household was imported remotely and verified against the exact prepared
+  state checksum: **19 periods / 95 categories, revision 1**. A repeated remote
+  import left exactly one household, one owner identity, one migration receipt and
+  zero staging tables. Private evidence is retained in the migration artifacts.
+- The webpage is deployed at
+  [coliving-calculator.yujinyang1998.workers.dev](https://coliving-calculator.yujinyang1998.workers.dev).
+  Worker-level Access protects all traffic with a 24-hour session and the existing
+  Cloudflare account identity provider. Anonymous page, session, household and backup
+  requests redirect to Access. Real owner sign-in now loads the correct primary-owner
+  household with all 19 periods / 95 categories. Refresh works, and exact D1 state
+  equality was checked again after login; authentication did not alter financial
+  records. A runtime signing-key request redirect issue was fixed before this check.
+- Final deployment version `0b50d108-bc16-4295-baff-1612061d1330` includes bounded
+  source/calculation caches and a defensively cloned view cache keyed by exact saved
+  state plus verified actor. Final real-household reads returned HTTP 200 with
+  outcome `ok`: **cold 64ms CPU / 707ms wall**, then **warm 11ms / 530ms** and
+  **warm 11ms / 523ms**. This supersedes earlier deployment measurements. All three
+  remain above the documented Free 10ms CPU allowance despite succeeding. No claim
+  is made that all commands fit the Free allowance or have sufficient headroom.
+- An isolated local command benchmark reported approximately **14.67ms median /
+  18.7ms p95**. This is local command timing, not measured live Worker CPU. Real
+  financial writes were deliberately not exercised against the migrated household
+  so the source baseline stayed intact. After the final deployment and read checks,
+  exact remote state equality still passed: **revision 1, 19 periods / 95 categories,
+  one identity, one migration receipt and zero staging tables**. Payment records,
+  test bills and invented reimbursements were not added during live verification.
+
+The remaining hosted acceptance gates include real authenticated financial commands,
+logout/relogin, cross-device saving and adequate Free-plan CPU headroom. Account
+onboarding, deployment, private identity mapping, import, post-import checksum
+verification, real owner sign-in and refresh have completed. The measured over-budget
+reads are a known limitation, not a passed performance gate. No paid upgrade was
+enabled. Shared saves are visible on load/reload, with no live push subscription
+or automatic offline-write queue. Physical iPhone/Android and uncoached usability
+checks remain separate. [Cloud setup](CLOUD_SETUP.md) owns the operator procedure.
+
 ### Editable imported household — October 19, 2026
 
 This is the current local workbook experience. It supersedes the read-only
@@ -974,7 +1112,11 @@ amount to its multiplier. No page JavaScript exceptions were captured during the
 desktop scenarios. These are browser assertions, not a full accessibility audit,
 visual screenshot review, or physical-device/WeChat/native-app verification.
 
-## Remaining work
+## Remaining work recorded before the October 23 shared-service milestone
+
+The cloud implementation gaps in this older list are superseded by the October 23
+entry above. Hosted completion and remaining acceptance must be read from that entry;
+these historical notes are retained rather than treated as current test results.
 
 1. Reconcile representative PDF bill amounts, periods and tax treatment privately.
 2. Confirm real-household allocation choices and source-bill endpoint semantics before a shared pilot.

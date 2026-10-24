@@ -6,6 +6,52 @@ This document owns technical boundaries and verification procedures.
 
 ## Engineering constraints
 
+### Shared service and non-destructive migration — October 23, 2026
+
+The production client uses a same-origin Workers API. Cloudflare Access owns sign-in;
+the Worker verifies RS256 signature, issuer, application audience, expiry and subject
+before looking up a preapproved email/member mapping. Subject binding is retained to
+prevent a different identity from claiming the same mapped email. Command actor and
+household are derived from that server session, never a selected browser account.
+
+D1 schema migration 0002 adds `households`, `identity_memberships` and
+`migration_receipts`. The first repository stores the entire validated schema-5
+aggregate in `households.state_json`, with a 1,800,000-byte application cap below
+D1's row limit. A conditional update compares the reviewed revision and active
+identity mapping, so one command commits all of its financial records and retry
+receipt together. This intentionally precedes the normalized business-table model
+proposed below. Existing domain calculations, snapshots and settlement IDs remain
+authoritative. Retry receipts distinguish duplicate submissions from stale edits.
+
+Normal responses contain safe metadata and actor-specific views, not the raw saved
+aggregate. Residents cannot receive other residents' attendance inputs, private
+source baselines, calculation weights, unrelated transfers or raw audit history.
+Only owners may explicitly download a full shared backup. API responses are not
+cached; mutations enforce same-origin JSON requests and size limits. There is no
+public seed, raw-state replacement, browser reset or private-source upload endpoint.
+
+Migration reads the original IndexedDB envelope using a readonly transaction and
+exports allowed tab-local draft recovery strings separately. SHA-256 covers the
+envelope, draft entries and full backup payload. Validate an upgraded clone while
+preserving every original value, source record, snapshot, ledger and command receipt.
+Prepared migration files stay private. A stable source/mapping receipt prevents a
+retry from replacing later shared work or accepting a different identity mapping.
+The SQL file uses ordered 30KB chunks to fit D1's 100KB statement limit, reassembles
+the aggregate inside one atomic import and removes only its newly created staging
+table before commit. No browser data is reset or deleted during this process.
+
+Verify rollback, exact post-import equality, duplicate retry, cross-account privacy,
+unauthorized commands, forged/expired tokens, two-client revision conflicts, lost
+responses, retained drafts and sign-out. Local Worker/browser evidence and real
+hosted Access/D1 evidence must be recorded separately. Free-plan CPU limits require
+measurement with the actual imported household; a passing local test does not prove
+adequate deployed CPU headroom. Physical-device acceptance remains separate.
+
+This amendment supersedes older metadata-only/no-authentication implementation
+statements below. Hosting, verified remote migration and real owner sign-in are
+complete. Measured live reads still exceed the Free CPU allowance; live financial
+writes and cross-device acceptance remain outstanding.
+
 ### Persisted imported statements
 
 The October 19 editable-import milestone supersedes the transient read-only history
@@ -186,9 +232,10 @@ all evaluation libraries. Historical comparison results remain in implementation
 - Implement the business database incrementally with scoped relationships; the old
   sixteen-table estimate is superseded by the payment model, not a fixed target.
 
-uni-app is selected and scaffolded. Authentication selection remains open. Creating
-the hosted development D1 database requires local account authorization; no public
-household endpoints may be enabled before authentication and isolation tests.
+uni-app is selected and scaffolded. The historical open authentication choice is now
+resolved to Cloudflare Access with a D1 member mapping; see the October 23 amendment.
+Hosted resources require account authorization, and household endpoints must pass
+authentication and isolation tests before they serve records.
 
 ## Proposed modules
 

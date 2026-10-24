@@ -8,14 +8,19 @@ import { reconcileDraft, rebaseEditorDrafts } from './preview-drafts.js';
 import { WORKBOOK_DATABASE_NAME, WorkbookSourceError, loadWorkbookDataset, resolveDatasetMode, rememberDatasetMode } from './workbook-dataset-loader.js';
 import { collectRecoveryDrafts, createDraftRecoveryCache, recoveryDraftCount, projectEditorDraft, changedDraft, clearAbsentRecoveryMetadata } from './draft-recovery.js';
 import { prepareWorkbookState, savedWorkbookAccounts, readBillingSelection, saveBillingSelection } from './workbook-bootstrap.js';
+import { usesSharedBackend, controlledCommand } from './runtime-mode.js';
+import { createSharedRepository, SharedRepositoryError } from './shared-repository.js';
 
 const copy = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 const dev = import.meta.env.DEV;
+export const sharedBackend = usesSharedBackend(import.meta.env);
+export const sessionError = ref(''), sessionErrorCode = ref('');
+const sharedView = ref(null);
 let tabPreferences;
 try { tabPreferences = globalThis.sessionStorage; } catch { /* Optional, unlike household persistence. */ }
-export const datasetMode = ref(resolveDatasetMode({ development: dev, search: globalThis.location?.search, hash: globalThis.location?.hash, storage: tabPreferences }));
+export const datasetMode = ref(sharedBackend ? 'workbook' : resolveDatasetMode({ development: dev, search: globalThis.location?.search, hash: globalThis.location?.hash, storage: tabPreferences }));
 rememberDatasetMode(datasetMode.value, tabPreferences);
-const savedSelection = readBillingSelection(tabPreferences, datasetMode.value);
+const savedSelection = readBillingSelection(tabPreferences, sharedBackend ? 'shared' : datasetMode.value);
 export const historyMode = ref(savedSelection?.mode || (datasetMode.value === 'workbook' ? 'history' : 'new'));
 export const selectedHistoryPeriodId = ref(savedSelection?.periodId || '');
 export const selectedMonth = ref(savedSelection?.month || currentSingaporeMonth());
@@ -29,7 +34,9 @@ const emptyState = () => ({ id: 'uninitialized-household', revision: 0, members:
 export const state = ref(datasetMode.value === 'synthetic' ? createHouseholdDemo() : emptyState()), actor = ref(null), error = ref(''), notice = ref('');
 const workbookDataset = ref(null);
 export const member = computed(() => state.value.members.some(m => m.id === actor.value && m.active));
-export const view = computed(() => member.value ? householdView(state.value, actor.value) : { role: null, members: [], bills: [], invoices: [], residents: [], policies: {}, history: [] });
+const noView = () => ({ role: null, members: [], bills: [], invoices: [], residents: [], policies: {}, history: [], importedPeriods: [] });
+export const view = computed(() => member.value ? sharedBackend ? sharedView.value || noView() : householdView(state.value, actor.value) : noView());
+const visibleImportedPeriods = computed(() => sharedBackend ? view.value.importedPeriods || [] : state.value.importedPeriods || []);
 export const owner = computed(() => view.value.role === 'owner');
 export const historicalView = computed(() => datasetMode.value === 'workbook' && workbookDataset.value && member.value
   ? projectWorkbookDataset(workbookDataset.value, actor.value, state.value) : null);
@@ -43,23 +50,23 @@ export const newResident = ref({ id: '', name: '', roomId: '' });
 export const money = value => (value / 100).toFixed(2);
 export const displayName = id => state.value.residents.find(r => r.id === id || r.accountId === id)?.name
   || namedAccounts.value.find(a => a.id === id)?.name
-  || state.value.importedPeriods?.flatMap(period => period.baseline?.roster || []).find(person => person.id === id)?.name || id || 'Not recorded';
+  || visibleImportedPeriods.value.flatMap(period => period.roster || period.baseline?.roster || []).find(person => person.id === id)?.name || id || 'Not recorded';
 export const residentName = id => state.value.residents.find(r => r.id === id)?.name || displayName(id);
 export const roomName = id => state.value.roomNames?.[id] || workbookDataset.value?.profile?.roomNames?.[id]
   || (id === 'shared' ? 'Shared room' : id?.startsWith('room-') ? `Room ${id.slice(5)}` : id || 'No room');
 export const newId = () => globalThis.crypto?.randomUUID?.() || `local-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const initialBill = () => ({ id: `bill-${newId()}`, billingMonth: selectedMonth.value, category: 'water', amount: '', taxBasis: 'inclusive', start: '', end: '', paidOn: '', participantIds: state.value.residents.map(r => r.id), paid: false, paymentStatus: 'unpaid' });
 export const newBill = ref(initialBill());
-let billBaselines = {}, attendanceBaselines = {}, policyBaselines = {}, editorDefaults = {}, editorBaselines = {}, initialization, repository, recoveryRequired = false, sessionVersion = 0, datasetVersion = 0;
+let billBaselines = {}, attendanceBaselines = {}, policyBaselines = {}, editorDefaults = {}, editorBaselines = {}, initialization, repository, recoveryRequired = false, sessionVersion = 0, datasetVersion = 0, loadGeneration = 0;
 const draftCache = createDraftRecoveryCache({ storage: tabPreferences });
 export const pendingDraftRecovery = ref(null), draftRecoveryError = ref(''), draftRecoveryNeedsReview = ref(false), draftRecoveryKept = ref(false);
 let draftRecoveryPaused = false, recoveredDraftRevision = null;
-const draftScope = () => actor.value && member.value ? { dataset: datasetMode.value, householdId: state.value.id, actorId: actor.value } : null;
+const draftScope = () => actor.value && member.value ? { dataset: sharedBackend ? 'shared' : datasetMode.value, householdId: state.value.id, actorId: actor.value } : null;
 export const recoveredDraftCount = computed(() => recoveryDraftCount(pendingDraftRecovery.value?.payload));
 
-function retainUnsubmittedDrafts() {
+function retainUnsubmittedDrafts(options = {}) {
   const scope = draftScope();
-  if (!scope || draftRecoveryPaused || saving.value || loading.value || pendingDraftRecovery.value) return;
+  if (!scope || draftRecoveryPaused || !options.force && (saving.value || loading.value) || pendingDraftRecovery.value) return;
   try {
     const payload = collectRecoveryDrafts({ editorDrafts: editorDrafts.value, editorBaselines, billDrafts: drafts.value, billBaselines,
       attendanceDrafts: attendanceDrafts.value, attendanceBaselines, selectedMonth: selectedMonth.value });
@@ -142,7 +149,7 @@ watch([editorDrafts, drafts, attendanceDrafts, selectedMonth, saving], retainUns
 // Flush input already delivered before a reload; no background timer can later
 // recreate a cache after logout or a successful save.
 globalThis.addEventListener?.('pagehide', retainUnsubmittedDrafts);
-watch([historyMode, selectedHistoryPeriodId, selectedMonth], () => saveBillingSelection(tabPreferences, datasetMode.value,
+watch([historyMode, selectedHistoryPeriodId, selectedMonth], () => saveBillingSelection(tabPreferences, sharedBackend ? 'shared' : datasetMode.value,
   { mode: historyMode.value, periodId: selectedHistoryPeriodId.value, month: selectedMonth.value }), { flush: 'post' });
 
 // Account identity and household identity come from the same selected dataset.
@@ -152,10 +159,11 @@ export function setHistoryMode(mode) {
   historyMode.value = datasetMode.value === 'synthetic' ? 'new' : mode; return true;
 }
 export function selectHistoryPeriod(id) {
-  if (!state.value.importedPeriods?.some(period => period.id === id)) return false;
+  if (!visibleImportedPeriods.value.some(period => period.id === id)) return false;
   selectedHistoryPeriodId.value = id; historyMode.value = 'history'; return true;
 }
 function syncAccountRoles() {
+  if (sharedBackend) { namedAccounts.value = []; sourceWarning.value = ''; return; }
   if (datasetMode.value === 'workbook' && state.value.importedPeriods?.length) namedAccounts.value = savedWorkbookAccounts(state.value);
   namedAccounts.value = namedAccounts.value.map(account => {
     const membership = state.value.members.find(item => item.id === account.id && item.active);
@@ -192,7 +200,7 @@ export function isDraftEdited(key) {
 }
 
 export function hasUnsavedImportedChanges(periodId, invoiceIds) {
-  const period = state.value.importedPeriods?.find(item => item.id === periodId);
+  const period = visibleImportedPeriods.value.find(item => item.id === periodId);
   const categories = period?.invoices.filter(invoice => invoiceIds.includes(invoice.id)).flatMap(invoice => invoice.categories) || [];
   return Object.keys(editorDrafts.value).some(key => {
     const targeted = key.startsWith(`imported-count:${periodId}:`)
@@ -260,7 +268,15 @@ function clearSessionDrafts() {
 function reportFailure(cause) {
   const message = cause?.message || 'Changes could not be saved.';
   error.value = message;
-  if (cause instanceof WorkbookSourceError) { sourceError.value = message; ready.value = !!state.value.importedPeriods?.length; }
+  if (sharedBackend && cause instanceof SharedRepositoryError) {
+    if (cause.code === 'SESSION_CHANGED') {
+      retainUnsubmittedDrafts({ force: true }); sessionError.value = message; sessionErrorCode.value = cause.code; ready.value = false; initialization = undefined;
+    } else if (cause.code === 'CONFLICT' || cause.status === 409) conflict.value = message;
+    else if (cause.code === 'UNAUTHENTICATED' || cause.status === 401 || cause.status === 403) {
+      retainUnsubmittedDrafts({ force: true }); sessionError.value = message; sessionErrorCode.value = cause.code; ready.value = false; initialization = undefined;
+    } else if (!ready.value) { sessionError.value = message; sessionErrorCode.value = cause.code; }
+  }
+  else if (cause instanceof WorkbookSourceError) { sourceError.value = message; ready.value = !!state.value.importedPeriods?.length; }
   else if (cause?.code === 'CONFLICT' || /\bConflict\b/i.test(message)) conflict.value = message;
   else if (cause instanceof PreviewStorageError) { storageError.value = message; recoveryRequired = cause.code === 'FORMAT'; }
 }
@@ -284,15 +300,39 @@ function initialWorkbookState() {
 }
 
 function ensureSelectedPeriod() {
-  const periods = state.value.importedPeriods || [];
+  const periods = visibleImportedPeriods.value;
   if (periods.length && !periods.some(period => period.id === selectedHistoryPeriodId.value)) selectedHistoryPeriodId.value = periods[0].id;
+}
+
+function acceptSharedSession(saved) {
+  const changedIdentity = actor.value && (actor.value !== saved.actor || state.value.id !== saved.state.id);
+  if (changedIdentity) {
+    retainUnsubmittedDrafts({ force: true }); sessionVersion++; draftRecoveryPaused = true;
+    pendingDraftRecovery.value = null; draftRecoveryNeedsReview.value = false; recoveredDraftRevision = null;
+  }
+  const firstSession = !actor.value || changedIdentity;
+  state.value = saved.state; sharedView.value = saved.view; actor.value = saved.actor;
+  sessionError.value = ''; sessionErrorCode.value = ''; ready.value = true;
+  if (firstSession) { clearSessionDrafts(); offerDraftRecovery(); }
+  ensureSelectedPeriod();
+}
+
+export function signInAgain() {
+  retainUnsubmittedDrafts();
+  globalThis.location?.reload();
 }
 
 export function initializePreview() {
   if (initialization) return initialization;
   loading.value = true;
-  const version = datasetVersion;
+  const version = datasetVersion, session = sessionVersion, load = ++loadGeneration;
   initialization = (async () => {
+    if (sharedBackend) {
+      repository ||= createSharedRepository();
+      const saved = await repository.load();
+      if (version !== datasetVersion || session !== sessionVersion || load !== loadGeneration) return false;
+      acceptSharedSession(saved); error.value = ''; refresh(); return true;
+    }
     if (datasetMode.value === 'workbook') {
       try { await refreshWorkbookSource(); } catch { /* A saved import remains available without the private source. */ }
       repository ||= createPreviewRepository({ databaseName: WORKBOOK_DATABASE_NAME, initialState: initialWorkbookState });
@@ -301,10 +341,10 @@ export function initializePreview() {
       repository ||= createPreviewRepository();
     }
     const saved = await repository.load({ prepare: datasetMode.value === 'workbook' ? saved => prepareWorkbookState(saved, workbookDataset.value) : saved => saved });
-    if (version !== datasetVersion) return false;
+    if (version !== datasetVersion || session !== sessionVersion || load !== loadGeneration) return false;
     state.value = saved; ensureSelectedPeriod(); ready.value = true; storageError.value = ''; error.value = ''; recoveryRequired = false; refresh(); return true;
-  })().catch(cause => { if (version === datasetVersion) { reportFailure(cause); initialization = undefined; } return false; })
-    .finally(() => { if (version === datasetVersion) loading.value = false; });
+  })().catch(cause => { if (version === datasetVersion && session === sessionVersion && load === loadGeneration) { reportFailure(cause); initialization = undefined; } return false; })
+    .finally(() => { if (version === datasetVersion && load === loadGeneration) loading.value = false; });
   return initialization;
 }
 
@@ -312,17 +352,26 @@ export async function reloadSaved() {
   if (saving.value || loading.value) return false;
   if (!repository) return initializePreview();
   loading.value = true;
+  const session = sessionVersion, load = ++loadGeneration;
   try {
+    if (sharedBackend) {
+      const saved = await repository.load();
+      if (session !== sessionVersion || load !== loadGeneration) return false;
+      acceptSharedSession(saved); conflict.value = ''; error.value = '';
+      refresh({}, { reviewExternal: true }); notice.value = 'Shared data reloaded. Your unsaved edits are kept; review them before saving.'; return true;
+    }
     if (datasetMode.value === 'workbook') try { await refreshWorkbookSource(); } catch { /* Keep saved imported records usable. */ }
-    state.value = await repository.load({ prepare: datasetMode.value === 'workbook' ? saved => prepareWorkbookState(saved, workbookDataset.value) : saved => saved });
+    const saved = await repository.load({ prepare: datasetMode.value === 'workbook' ? saved => prepareWorkbookState(saved, workbookDataset.value) : saved => saved });
+    if (session !== sessionVersion || load !== loadGeneration) return false;
+    state.value = saved;
     ensureSelectedPeriod(); ready.value = true; storageError.value = ''; recoveryRequired = false; conflict.value = ''; error.value = '';
     refresh({}, { reviewExternal: true }); notice.value = 'Saved data reloaded. Your unsaved edits are kept; review them before saving.'; return true;
-  } catch (cause) { reportFailure(cause); initialization = undefined; return false; }
-  finally { loading.value = false; }
+  } catch (cause) { if (session === sessionVersion && load === loadGeneration) { reportFailure(cause); initialization = undefined; } return false; }
+  finally { if (load === loadGeneration) loading.value = false; }
 }
 
 export async function switchDataset(mode) {
-  if (!dev || !['workbook', 'synthetic'].includes(mode) || saving.value || loading.value) return false;
+  if (sharedBackend || !dev || !['workbook', 'synthetic'].includes(mode) || saving.value || loading.value) return false;
   if (mode === datasetMode.value) return ready.value || initializePreview();
   const previous = repository;
   clearRecoveryCache();
@@ -352,11 +401,12 @@ export async function act(type, fields = {}, revision = state.value.revision, co
   error.value = ''; notice.value = ''; saving.value = true;
   activeCommand.value = { type, billId: fields.billId, billIds: fields.billIds, invoiceId: fields.invoiceId || fields.invoice?.id, residentId: fields.residentId, category: fields.category, reimbursementId: fields.reimbursementId };
   const session = sessionVersion, actingActor = actor.value;
-  const command = { householdId: state.value.id, expectedRevision: revision, type, ...copy(fields), commandId: commandId || fields.commandId || newId() };
+  const command = controlledCommand(type, copy(fields), state.value.id, revision, commandId || fields.commandId || newId());
   try {
     const saved = await repository.commit(actingActor, command);
-    state.value = saved; ensureSelectedPeriod(); storageError.value = ''; recoveryRequired = false;
-    if (session !== sessionVersion) { refresh(); return false; }
+    if (session !== sessionVersion) return false;
+    if (sharedBackend) acceptSharedSession(saved); else state.value = saved;
+    ensureSelectedPeriod(); storageError.value = ''; recoveryRequired = false;
     conflict.value = ''; refresh(command);
     const completedKeys = type === 'createInvoice' ? (editorDrafts.value['invoice-composer']?.id === fields.invoice?.id ? ['invoice-composer'] : [])
       : type === 'recordInvoicePayment' ? [`provider-payment:${fields.invoiceId}`]
@@ -365,13 +415,13 @@ export async function act(type, fields = {}, revision = state.value.revision, co
     for (const key of completedKeys) if (editorDrafts.value[key]) editorBaselines[key] = copy(editorDrafts.value[key]);
     if (type === 'addBill') newBill.value = initialBill();
     if (type === 'addResident') newResident.value = { id: '', name: '', roomId: '' };
-    notice.value = 'Saved on this device · this browser only.'; return true;
+    notice.value = sharedBackend ? 'Saved to your shared household.' : 'Saved on this device · this browser only.'; return true;
   } catch (cause) { if (session === sessionVersion) reportFailure(cause); return false; }
   finally { saving.value = false; }
 }
 
 export function login(email, password) {
-  if (!ready.value || loading.value || saving.value || !dev) return false;
+  if (sharedBackend || !ready.value || loading.value || saving.value || !dev) return false;
   const id = (datasetMode.value === 'synthetic' ? identifyDemo(email, password, dev) : null)
     || (password === 'demo-only' && typeof email === 'string' ? namedAccounts.value.find(a => a.email === email.trim().toLowerCase())?.id : null);
   if (!id) return false;
@@ -379,7 +429,15 @@ export function login(email, password) {
   sessionVersion++; actor.value = id;
   clearSessionDrafts(); offerDraftRecovery(); return true;
 }
-export function logout() { clearRecoveryCache(); sessionVersion++; actor.value = null; clearSessionDrafts(); }
+export function logout() {
+  loadGeneration++; loading.value = false;
+  if (sharedBackend) {
+    retainUnsubmittedDrafts({ force: true }); draftRecoveryPaused = true; sessionVersion++; actor.value = null;
+    sharedView.value = null; state.value = emptyState(); ready.value = false; initialization = undefined;
+    clearSessionDrafts(); globalThis.location?.assign('/cdn-cgi/access/logout'); return;
+  }
+  clearRecoveryCache(); sessionVersion++; actor.value = null; clearSessionDrafts();
+}
 export function saveBill(id) {
   const draft = drafts.value[id];
   return act('editBill', { billId: id, patch: { billingMonth: draft.billingMonth, amount: draft.amount, taxBasis: draft.taxBasis,
@@ -391,6 +449,7 @@ export function saveDays(billId, id) {
     reason: attendanceDrafts.value[billId]?.[id]?.reason || '' }, drafts.value[billId].revision);
 }
 export async function reset() {
+  if (sharedBackend) { error.value = 'Shared household records cannot be reset from this page.'; return false; }
   if (saving.value || loading.value) return false;
   if (!repository || datasetMode.value === 'workbook' && !workbookDataset.value) {
     error.value = sourceError.value || 'Load this household before resetting its saved data.'; return false;

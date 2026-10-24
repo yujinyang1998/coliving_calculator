@@ -161,7 +161,7 @@ export function collectRecoveryDrafts({ editorDrafts, editorBaselines, billDraft
 }
 
 const scopeKey = scope => {
-  if (!scope || !['synthetic', 'workbook'].includes(scope.dataset) || typeof scope.householdId !== 'string' || !scope.householdId || typeof scope.actorId !== 'string' || !scope.actorId) throw new DraftRecoveryError('Sign in to this household before recovering a draft.', 'SCOPE');
+  if (!scope || !['synthetic', 'workbook', 'shared'].includes(scope.dataset) || typeof scope.householdId !== 'string' || !scope.householdId || typeof scope.actorId !== 'string' || !scope.actorId) throw new DraftRecoveryError('Sign in to this household before recovering a draft.', 'SCOPE');
   return PREFIX + [scope.dataset, scope.householdId, scope.actorId].map(encodeURIComponent).join(':');
 };
 

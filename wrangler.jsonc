@@ -1,18 +1,30 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "coliving-calculator",
+  "account_id": "c9d3f72f5fb5c3a9a49c36259bfb50ae",
   "main": "apps/api/index.js",
   "compatibility_date": "2026-10-12",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "ACCESS_ISSUER": "https://spring-scene-5ece.cloudflareaccess.com",
+    "ACCESS_AUD": "53b085bc797c1bb67d5d71e5b0b59da13a3dd642ef433b2afec98311bfc314d7",
+    "APP_ORIGIN": "https://coliving-calculator.yujinyang1998.workers.dev"
+  },
   "assets": {
     "directory": "apps/client/dist/build/h5",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api", "/api/*"]
+    "run_worker_first": [
+      "/api",
+      "/api/*"
+    ]
   },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "coliving-calculator-dev",
+      "database_name": "coliving-calculator-household",
+      "database_id": "6e2c8baf-8468-4bfa-83e2-08313d52f41d",
       "migrations_dir": "database/migrations"
     }
   ]

@@ -2,14 +2,14 @@
 import { computed, ref, watch } from 'vue';
 import { onShow, onHide, onUnload } from '@dcloudio/uni-app';
 import ProtectedShell from './ProtectedShell.vue';
-import { actor, member, login, namedAccounts, ready, loading, storageError, initializePreview, reset, datasetMode, sourceError, setHistoryMode, switchDataset } from './household-preview-store.js';
+import { actor, member, login, namedAccounts, ready, loading, storageError, initializePreview, reset, datasetMode, sourceError, setHistoryMode, switchDataset, sharedBackend, sessionError, sessionErrorCode, signInAgain, logout } from './household-preview-store.js';
 import { publicSections, accountSections } from './demo-login.js';
 import { rememberDestination, takeDestination } from './preview-navigation.js';
 const props = defineProps({ section: String, billId: String, invoiceId: String, residentId: String, recipientId: String, action: String });
 const email = ref(''), password = ref(''), error = ref('');
 const dev = import.meta.env.DEV;
 const isPublic = computed(() => publicSections.includes(props.section));
-const allowed = computed(() => dev && actor.value && (member.value || accountSections.includes(props.section)));
+const allowed = computed(() => actor.value && (member.value || accountSections.includes(props.section)));
 let active = false, redirecting = false;
 function redirect(url) {
   if (redirecting) return;
@@ -17,7 +17,9 @@ function redirect(url) {
   uni.reLaunch({ url, fail: () => {}, complete: () => { redirecting = false; } });
 }
 function guard() {
-  if (!active || !dev || !ready.value || isPublic.value) return;
+  if (!active || !ready.value) return;
+  if (sharedBackend) { if (isPublic.value && allowed.value) redirect(takeDestination()); return; }
+  if (isPublic.value) return;
   if (!actor.value) {
     rememberDestination(props.section, props);
     redirect('/pages/login/index');
@@ -25,7 +27,7 @@ function guard() {
 }
 onShow(async () => {
   active = true;
-  if (dev) {
+  {
     await initializePreview();
     if (['bill-add','invoice-detail'].includes(props.section)||props.invoiceId||props.billId&&!props.billId.startsWith('history-')) setHistoryMode('new');
     else if (props.billId?.startsWith('history-')) setHistoryMode('history');
@@ -47,9 +49,9 @@ function resetStorage() {
 }
 </script>
 <template>
-  <view v-if="!dev" class="auth-wrap"><view class="auth-card"><text class="eyebrow">Co-living calculator</text><text class="page-title">Local preview only</text><text class="muted">Real sign-in and shared storage are not connected. Open the local development preview to try the workflow.</text></view></view>
+  <view v-if="sharedBackend && (!ready || !allowed)" class="auth-wrap"><view class="auth-card" aria-live="polite"><text class="eyebrow">Shared household</text><text class="page-title">{{ loading ? 'Opening your household…' : sessionErrorCode==='FORBIDDEN' ? 'Household access needed' : 'Connect to your household' }}</text><text v-if="sessionError" class="error" role="alert">{{ sessionError }}</text><text v-else-if="!loading" class="muted">Sign in with the email registered for your household. Ask the primary owner if your account has not been connected yet.</text><view v-if="!loading" class="actions"><button id="retry-household" class="btn btn-primary" @click="initializePreview">Try again</button><button v-if="sessionErrorCode==='UNAUTHENTICATED'" id="sign-in-again" class="btn" @click="signInAgain">Sign in again</button><button v-if="sessionErrorCode==='FORBIDDEN'" class="btn" @click="logout">Use another account</button></view></view></view>
   <view v-else-if="!ready" class="auth-wrap"><view class="auth-card" aria-live="polite"><text class="page-title">{{ loading ? 'Opening your household…' : 'Household unavailable' }}</text><text v-if="sourceError||storageError" class="error" role="alert">{{ sourceError||storageError }}</text><view v-if="!loading" class="actions"><button id="retry-household" class="btn btn-primary" @click="initializePreview">Try again</button><button v-if="!sourceError" class="btn btn-danger" @click="resetStorage">Reset saved records</button></view><details v-if="!loading"><summary>Developer tools</summary><button id="login-switch-dataset" class="btn" @click="switchDataset(datasetMode==='workbook'?'synthetic':'workbook')">{{ datasetMode==='workbook'?'Open synthetic sample':'Return to workbook household' }}</button></details></view></view>
-  <view v-else-if="isPublic || !allowed" class="auth-wrap">
+  <view v-else-if="!sharedBackend && (isPublic || !allowed)" class="auth-wrap">
     <view class="auth-card">
       <text class="eyebrow">Co-living calculator · local preview</text>
       <text class="page-title">{{ section === 'register' ? 'Registration' : section === 'recovery' ? 'Account recovery' : 'Welcome to your household' }}</text>

@@ -2,8 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorkbookDataset, createWorkbookHousehold, projectWorkbookDataset } from '../packages/application/workbook-history.js';
 import { execute, householdView, upgradeHouseholdState, createHouseholdDemo, workbookImportPayload, importedSettlement, importedFingerprint } from '../packages/application/household.js';
+import { createExactValueCache } from '../packages/application/exact-value-cache.js';
 
 const clone = structuredClone;
+test('exact-value caches bound size and entries and evict least recently used content', () => {
+  const cache = createExactValueCache({ maxEntries: 2, maxBytes: 20 });
+  cache.set('a', 'one'); cache.set('b', 'two'); assert.equal(cache.get('a'), 'one');
+  cache.set('c', 'x'); assert.equal(cache.get('b'), undefined); assert.equal(cache.get('a'), 'one');
+  cache.set('large', 'x'.repeat(20)); assert.equal(cache.get('large'), undefined);
+  cache.set('a', 'verylong'); assert.equal(cache.get('c'), undefined); assert.equal(cache.get('a'), 'verylong');
+  assert.throws(() => cache.set('object', {}), /strings/);
+});
+test('fast source fingerprints retain all existing 64-bit values including Unicode and key order', () => {
+  const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
+    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+  const previous = value => { let hash = 14695981039346656037n; for (const character of JSON.stringify(canonical(value))) { hash ^= BigInt(character.codePointAt(0)); hash = BigInt.asUintN(64, hash * 1099511628211n); } return `import-v1-${hash.toString(16).padStart(16, '0')}`; };
+  const cases = [null, false, 0, '', 'a'.repeat(10000), '中文居民 🌱 🏡 \\u0000', { z: [1, 2, { y: '-12.3400', a: '1.09' }], a: 'room' }];
+  let seed = 8173;
+  for (let row = 0; row < 200; row++) { let text = ''; for (let column = 0; column < row; column++) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; text += String.fromCodePoint(seed % 0x110000); } cases.push({ row, text }); }
+  for (const value of cases) assert.equal(importedFingerprint(value), previous(value));
+  assert.equal(importedFingerprint({ a: 1, b: 2 }), importedFingerprint({ b: 2, a: 1 }));
+});
 const run = (state, type, fields = {}, actor = state.primaryOwnerId) => execute(state, actor, { householdId: state.id, expectedRevision: state.revision, type, ...fields });
 function data({ corrected = '30.0000', sourceHash = 'a'.repeat(64) } = {}) {
   const row = (sheet, label, last) => {
@@ -30,6 +49,41 @@ function published(state = ready(), invoiceId = 'import-2-provider-2') {
 function paid(state = published(), payerId = state.primaryOwnerId, claimId = 'import-2-provider-2') {
   return run(state, 'recordImportedPayment', { claimId, payerId, paidOn: '2025-02-18', id: 'actual-payment', reference: 'Local reference' });
 }
+
+test('warm imported caches never authorize changed source content or reuse changed calculations', () => {
+  const state = imported(), first = householdView(state, state.primaryOwnerId), initialTotal = first.importedPeriods[0].allocatedTotalExact;
+  // Mutating a returned read model cannot poison later cached calculations.
+  first.importedPeriods[0].rooms[0].totalExact = '999999/1';
+  assert.notEqual(householdView(state, state.primaryOwnerId).importedPeriods[0].rooms[0].totalExact, '999999/1');
+  const corrupted = clone(state); corrupted.importedPeriods[0].baseline.counts[corrupted.residents[0].id] = 99;
+  assert.throws(() => upgradeHouseholdState(corrupted), /source|count/);
+  const damagedCurrent = clone(state); damagedCurrent.importedPeriods[0].current.bills.water.amount = 'bad';
+  assert.throws(() => upgradeHouseholdState(damagedCurrent), /amount|multiplier/);
+  const edited = run(state, 'updateImportedCharge', { periodId: 'history-2', category: 'water', patch: { amount: '123.00' }, reason: 'Corrected input' });
+  const after = householdView(edited, edited.primaryOwnerId).importedPeriods[0];
+  assert.notEqual(after.allocatedTotalExact, initialTotal);
+  assert.equal(householdView(state, state.primaryOwnerId).importedPeriods[0].allocatedTotalExact, initialTotal);
+  const changedCounts = run(state, 'correctImportedAttendance', { periodId: 'history-2', counts: Object.fromEntries(Object.keys(state.importedPeriods[0].current.counts).map(id => [id, 0])), reason: 'No presence' });
+  assert.match(householdView(changedCounts, changedCounts.primaryOwnerId).importedPeriods[0].error, /denominator/);
+});
+
+test('cached invoice readiness changes with weights, monetary review and source flags and never changes command guards', () => {
+  const state = ready(), periodId = 'history-2', invoiceId = 'import-2-provider-2';
+  const invoiceView = value => householdView(value, value.primaryOwnerId).importedPeriods[0].invoices.find(invoice => invoice.id === invoiceId);
+  const first = invoiceView(state), cents = clone(first.calculation.shares); assert.equal(first.canFinalize, true);
+  first.calculation.shares[Object.keys(cents)[0]] = 999999;
+  assert.deepEqual(invoiceView(state).calculation.shares, cents);
+  const changedWeights = clone(state), invoice = changedWeights.importedPeriods[0].invoices.find(row => row.id === invoiceId);
+  const shared = Object.values(invoice.roomSplits)[0]; shared[Object.keys(shared)[0]] = 3;
+  assert.notDeepEqual(invoiceView(changedWeights).calculation.shares, cents);
+  const unreviewed = clone(state); unreviewed.importedPeriods[0].invoices.find(row => row.id === invoiceId).reviewed = false;
+  assert.match(invoiceView(unreviewed).blockers.join(' '), /Review the provider invoice/);
+  const missing = clone(state); missing.importedPeriods[0].sourceMissing = true;
+  assert.match(invoiceView(missing).blockers.join(' '), /changed workbook source/);
+  assert.throws(() => published(missing), /changed workbook source/);
+  assert.equal(invoiceView(state).canFinalize, true);
+  assert.throws(() => run(state, 'finalizeImportedInvoices', { targets: [{ periodId, invoiceId }] }, state.members.find(member => member.role === 'resident').id), /owners only/);
+});
 
 test('v4 migration adds isolated imported collections without changing financial records or receipts', () => {
   let state = createHouseholdDemo(); state = run(state, 'finalize', { billId: 'water', commandId: 'old-final' });

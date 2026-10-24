@@ -15,7 +15,7 @@ test('readiness checks schema and hides database errors', async () => {
   const request = new Request('https://example.test/api/health');
   const healthy = { DB: { prepare(sql) {
     assert.match(sql, /schema_metadata/);
-    return { first: async () => ({ version: 1 }) };
+    return { first: async () => ({ version: 2 }) };
   } } };
   assert.equal((await worker.fetch(request, healthy)).status, 200);
   for (const env of [{}, { DB: { prepare() { throw new Error('secret details'); } } }]) {

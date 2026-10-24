@@ -1,6 +1,7 @@
 import { calculateExcelCompatible, reconcileInvoices } from '../calculation/index.js';
 import { billDays } from '../calculation/manual-billing.js';
 import { summarizeSettlement } from '../calculation/settlement.js';
+import { createExactValueCache } from './exact-value-cache.js';
 
 const categories = ['electricity', 'water', 'gas', 'refuse', 'internet'];
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -10,11 +11,31 @@ const fail = message => { throw new Error(message); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const canonical = value => Array.isArray(value) ? value.map(canonical) : object(value)
   ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+const verifiedSources = createExactValueCache({ maxEntries: 128, maxBytes: 2 * 1024 * 1024 });
+const excelResults = createExactValueCache({ maxEntries: 64, maxBytes: 1024 * 1024 });
+const invoiceReviews = createExactValueCache({ maxEntries: 128, maxBytes: 2 * 1024 * 1024 });
+function calculatePeriod(input) {
+  const key = JSON.stringify(input), cached = excelResults.get(key);
+  if (cached !== undefined) return JSON.parse(cached);
+  const result = calculateExcelCompatible(input);
+  excelResults.set(key, JSON.stringify(result));
+  return result;
+}
 // Local change detection only, not authentication or a cryptographic signature.
 export function importedFingerprint(value) {
-  let hash = 14695981039346656037n;
-  for (const character of JSON.stringify(canonical(value))) { hash ^= BigInt(character.codePointAt(0)); hash = BigInt.asUintN(64, hash * 1099511628211n); }
-  return `import-v1-${hash.toString(16).padStart(16, '0')}`;
+  // The same FNV-1a 64-bit value, using two exact 32-bit limbs. Multiplying
+  // BigInts once per character made validating saved history costly in the
+  // free Worker CPU budget. lo * 435 stays safely below Number's 53-bit limit.
+  let high = 0xcbf29ce4, low = 0x84222325;
+  const serialized = JSON.stringify(canonical(value));
+  for (let index = 0; index < serialized.length; index++) {
+    const codePoint = serialized.codePointAt(index); if (codePoint > 0xffff) index++;
+    low = (low ^ codePoint) >>> 0;
+    const product = low * 0x1b3;
+    high = (Math.imul(high, 0x1b3) + Math.floor(product / 0x100000000) + ((low << 8) >>> 0)) >>> 0;
+    low = product >>> 0;
+  }
+  return `import-v1-${high.toString(16).padStart(8, '0')}${low.toString(16).padStart(8, '0')}`;
 }
 const reason = value => { if (typeof value !== 'string' || !value.trim() || value.length > 200) fail('Enter a correction or reconciliation reason'); return value.trim(); };
 const reference = value => { if (typeof value !== 'string' || value.length > 200) fail('Invalid payment reference'); return value.trim(); };
@@ -42,7 +63,12 @@ function sourceBody(source) { const { fingerprint, ...body } = source; return bo
 function sourceContentFingerprint(source) {
   const { sourceHash, ...content } = sourceBody(source); return importedFingerprint(content);
 }
-function validateSource(source) {
+function validateSource(source, verifyFingerprint = true) {
+  // Exact complete content, including originals, corrections and the marker,
+  // must match a prior successful validation. A same-revision/hash mutation
+  // still misses this cache. No invalid input or mutable object is retained.
+  const key = `${verifyFingerprint !== false ? 'verified:' : 'current:'}${JSON.stringify(source)}`;
+  if (verifiedSources.get(key) !== undefined) return source;
   if (!object(source) || !identifier(source.id) || !Number.isSafeInteger(source.sheet) || source.sheet < 2 || typeof source.label !== 'string'
     || !/^[a-f0-9]{64}$/.test(source.sourceHash || '') || !Array.isArray(source.roster) || !source.roster.length || source.roster.length > 100
     || !object(source.bills) || !object(source.counts) || !Array.isArray(source.invoiceControls)
@@ -66,7 +92,8 @@ function validateSource(source) {
       || control.categories.some(category => !categories.includes(category) || used.has(category))) fail('Invalid provider invoice control');
     control.categories.forEach(category => used.add(category));
   }
-  if (source.fingerprint !== importedFingerprint(sourceBody(source))) fail('Imported source changed or is incomplete');
+  if (verifyFingerprint !== false && source.fingerprint !== importedFingerprint(sourceBody(source))) fail('Imported source changed or is incomplete');
+  verifiedSources.set(key, 'valid');
   return source;
 }
 
@@ -135,7 +162,7 @@ function calculateClaim(period, invoice) {
     && input.rooms.every(room => room.residents.every(person => person.days === 0))) {
     for (const room of input.rooms) for (const person of room.residents) person.days = 1;
   }
-  const source = calculateExcelCompatible(input);
+  const source = calculatePeriod(input);
   const rooms = source.rooms.map(room => ({ id: room.id, exact: sum(invoice.categories.map(category => exact(room[category].exact))) }));
   const total = sum(rooms.map(room => room.exact));
   if (total.n <= 0n || rooms.some(room => room.exact.n < 0n)) fail('Negative or zero net invoice allocation needs a separate credit/refund policy');
@@ -156,6 +183,21 @@ function calculateClaim(period, invoice) {
     normalization: 'provider-invoice-proportional-v1', rounding: 'member-largest-remainder-v1', members,
     shares: Object.fromEntries(members.map(member => [member.id, member.amountCents])),
     rooms: rooms.map(room => ({ id: room.id, name: period.baseline.roster.find(person => person.roomId === room.id).roomName, sourceExact: exactText(room.exact), amountCents: members.filter(member => member.roomId === room.id).reduce((n, member) => n + member.amountCents, 0) })) };
+}
+function invoiceReview(period, invoice) {
+  // These are every input consumed by calculateClaim: the complete current
+  // monetary/count inputs, named roster, reviewed invoice/rules/weights and
+  // source-blocking flags. Other baseline disclosures are not calculation
+  // inputs. No actor, permission, command result or mutable object is cached.
+  const key = JSON.stringify({ roster: period.baseline.roster, current: period.current, invoice,
+    pendingSource: !!period.pendingSource, sourceMissing: !!period.sourceMissing });
+  const cached = invoiceReviews.get(key);
+  if (cached !== undefined) return JSON.parse(cached);
+  let review;
+  try { review = { calculation: calculateClaim(period, invoice), blocker: '' }; }
+  catch (cause) { review = { calculation: null, blocker: cause.message }; }
+  invoiceReviews.set(key, JSON.stringify(review));
+  return review;
 }
 export function importedParties(state) {
   return [...new Map([...state.residents, ...state.importedPeriods.flatMap(period => period.baseline.roster)].map(person => [person.id, { id: person.id, name: person.name }])).values()];
@@ -328,7 +370,7 @@ export function importedPeriodView(state, period, actor) {
   const caller = state.members.find(member => member.id === actor && member.active); if (!caller) fail('Forbidden: active household membership required');
   const owner = caller.role === 'owner', own = new Set(state.residents.filter(person => person.accountId === actor).map(person => person.id));
   const baseline = period.baseline, locked = lockedCategories(state, period); let result, error = '';
-  try { result = calculateExcelCompatible(periodInput(period)); } catch (cause) { error = cause.message; }
+  try { result = calculatePeriod(periodInput(period)); } catch (cause) { error = cause.message; }
   const sourceTotal = sum(categories.map(category => chargeAmount(period.current.bills[category])));
   // Invoice control totals remain known even if attendance prevents room allocation.
   const reconciled = reconcileInvoices(result || { total: { exact: exactText(sourceTotal) },
@@ -336,7 +378,7 @@ export function importedPeriodView(state, period, actor) {
   const roomResults = result?.rooms || [...new Set(baseline.roster.map(person => person.roomId))].map(id => ({ id }));
   const invoices = period.invoices.map(invoice => {
     const claim = claimFor(state, invoice.id), payment = paymentFor(state, invoice.id); let calculation = claim?.snapshot.calculation || null, blocker = '';
-    if (!claim) try { calculation = calculateClaim(period, invoice); } catch (cause) { blocker = cause.message; }
+    if (!claim) { const review = invoiceReview(period, invoice); calculation = review.calculation; blocker = review.blocker; }
     return { ...copy(invoice), ...(owner ? {} : { roomSplits: undefined }), status: claim ? 'finalized' : 'draft', claimId: claim?.id || null,
       blockers: blocker ? [blocker] : [], canFinalize: owner && !claim && !!calculation, calculation: copy(calculation),
       payment: !payment ? null : owner ? copy(payment) : { id: payment.id, billId: payment.billId, payerId: payment.payerId, amountCents: payment.amountCents, paidOn: payment.paidOn, status: payment.status } };
@@ -369,7 +411,10 @@ export function validateImportedState(state) {
   const invoiceIds = new Set(), actorIds = new Set(state.members.map(member => member.id));
   for (const period of state.importedPeriods) {
     validateSource(period.baseline); if (period.id !== period.baseline.id || !object(period.current) || !object(period.current.bills) || !object(period.current.counts) || !Array.isArray(period.invoices) || !Array.isArray(period.edits)) fail('Invalid saved imported period');
-    const current = { ...copy(period.baseline), bills: period.current.bills, counts: period.current.counts }; current.fingerprint = importedFingerprint(sourceBody(current)); validateSource(current);
+    // Current edits have no persisted source fingerprint. Validate every input
+    // without generating a checksum solely to compare it with itself. Saved
+    // baseline and pending-source fingerprints are still verified above/below.
+    validateSource({ ...period.baseline, bills: period.current.bills, counts: period.current.counts }, false);
     if (categories.some(category => state.bills.some(bill => bill.id === `${period.id}-${category}`) || state.invoices.some(invoice => invoice.id === `${period.id}-${category}`))) fail('Historical charge identity conflicts with an operational bill');
     if (period.pendingSource) { validateSource(period.pendingSource); if (period.pendingSource.id !== period.id) fail('Pending historical source identity changed'); }
     for (const key of ['observedSourceFingerprint', 'dismissedSourceFingerprint', 'dismissedSourceContentFingerprint']) {

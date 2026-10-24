@@ -1,6 +1,6 @@
 # Co-living calculator — current project plan
 
-Updated October 19, 2026. This revised plan replaces the earlier WeChat-first
+Updated October 23, 2026. This revised plan replaces the earlier WeChat-first
 roadmap and fixed sixteen-table estimate. It is a requirements document, not a
 claim that all described functionality exists.
 
@@ -31,6 +31,34 @@ deployment and cross-region identity routing are separate future decisions.
 See [implementation status](IMPLEMENTATION_STATUS.md) for the authoritative capability
 list, integration gaps and recorded evidence. This plan describes requirements, not
 completion. A metadata-only database does not satisfy the business database requirement.
+
+### Approved shared Cloudflare service — October 23, 2026
+
+Use Workers static assets/API, D1 and Cloudflare Access within the Free allowances.
+The implemented first shared repository stores one validated household aggregate
+with revision-checked atomic replacement, alongside identity mappings and migration
+receipts. It is not the normalized business-table design proposed later in this
+document. That design can remain a future storage refactor without changing domain
+commands or existing financial identities.
+
+Production builds must use verified server identity and projected household views;
+simulated role choices and synthetic datasets remain local development tools. Begin
+with the explicitly approved owner email. Preserve all four current residents and
+former historical identities, but grant no additional login until a real email is
+mapped and approved. Unfinished forms remain local; successful explicit saves are
+shared, with conflict review rather than automatic overwrites or offline replay.
+
+Migrate the actual saved browser envelope, not a replacement seeded from Excel.
+Back up its recoverable drafts separately, verify all 19 periods / 95 categories,
+preserve newer bills, snapshots, ledgers and receipts, and import atomically into an
+empty shared household. Keep the original local database and private backup intact.
+Hosted deployment, real account sign-in and production migration require separate
+recorded evidence. Hosting, verified migration and real owner sign-in are complete.
+Free-plan CPU headroom remains unresolved, and live financial-write/cross-device
+acceptance remains outstanding in the current implementation record.
+
+This amendment supersedes earlier statements that authentication and shared saving
+have no implementation. It does not claim production readiness.
 
 ### Approved editable workbook household — October 19, 2026
 
@@ -319,11 +347,13 @@ member reimbursements. Split/partial provider funding and negative credit/refund
 need explicit rules before enabling them. Do not remove credit support from the existing
 workbook engine. See SETTLEMENT_PLAN.md for the implementation boundary.
 
-## 6. Database — required near-term work
+## 6. Database — original logical model and current storage choice
 
 Use D1 initially with versioned SQL migrations and a replaceable repository adapter.
-Wrangler is installed; only the local metadata bootstrap exists. Cloudflare authentication
-is currently unavailable, so remote database creation is blocked. See CLOUD_SETUP.md.
+Historical bootstrap status: Wrangler initially had local metadata only and remote
+provisioning was blocked on authorization. That status is superseded by the October 23
+shared-service amendment and [cloud setup](CLOUD_SETUP.md). The candidate records below
+describe logical domains; current D1 persistence stores the validated aggregate.
 
 Candidate logical records (not a promised fixed table count):
 

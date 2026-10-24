@@ -1,5 +1,32 @@
 # Date-based member billing and reimbursement
 
+## Shared persistence amendment — October 23, 2026
+
+The shared-service implementation moves the existing command and settlement model
+behind verified Cloudflare Access identity and revision-checked D1 saving. It does
+not change amounts, allocation rules, locked snapshots, actual-payer semantics,
+pending-transfer treatment, owner historical reconciliation or recipient-only
+confirmation of ordinary reimbursements. The first SQL repository stores a validated
+household aggregate rather than separate normalized bill/payment business tables.
+
+Migration must preserve the actual saved browser state and its retry receipts,
+including work entered after the original workbook import. Neither migration nor
+sign-in creates payments, individual room weights or reimbursement debts. Owner-only
+initial login mapping does not remove the other residents or their historical charges.
+Unmapped identities cannot sign in. All financial actions still require explicit Save,
+server permission checks and the reviewed revision; interrupted replies reuse their
+original submission ID. Browser drafts are preserved separately and never become debts
+through migration or automatic replay.
+
+Residents receive projected charge transparency and their own private inputs, not the
+raw shared aggregate. Cloud hosting, verified migration and real owner sign-in are
+complete. Free-plan CPU headroom and live financial-write/cross-device acceptance
+remain outstanding in the current implementation record. Verification did not add
+financial test records to the real household; its original revision remains intact.
+This amendment supersedes older claims below that
+authenticated shared persistence has no implementation; historical test evidence stays
+valid only for the local milestone it describes.
+
 ## Approved direction
 
 Households may have multiple billing owners. Only the current primary owner (initially
@@ -11,9 +38,9 @@ category split rules initially; the owner entering a paid bill is its payer. Co-
 may edit another owner's draft bill without changing creator, payer or actual payment.
 Normal linked residents may edit only their own bill-specific attendance while open.
 Owner attendance corrections are audited. Finalized charges are snapshots, not live
-balances rewritten by later policy/attendance edits. Local preview implementation is
-documented in IMPLEMENTATION_STATUS.md; authenticated shared persistence remains pending.
-Explicit local commands are saved in browser IndexedDB.
+balances rewritten by later policy/attendance edits. Local preview and shared-service
+evidence are documented in IMPLEMENTATION_STATUS.md. Local commands save to IndexedDB;
+the current hosted implementation uses authenticated D1 saving as described above.
 
 Phone draft recovery (October 19, 2026) is a separate tab-local convenience cache,
 not a saved statement, provider payment, transfer or debt. Restoring inputs never
@@ -199,8 +226,9 @@ It does not authenticate users or implement a confirmation workflow.
 
 Historical foundation as of October 14, 2026: these modules first connected to the
 local verification UI without persistence. The October 15 monthly milestone now
-connects them through application commands and browser saving. Authenticated shared
-payment workflows remain deferred. Workbook calculation rules are unchanged.
+connected them through application commands and browser saving. Its then-deferred
+authenticated persistence is superseded by the October 23 amendment. Workbook
+calculation rules are unchanged.
 
 ## Presence billing contract (October 14, 2026)
 

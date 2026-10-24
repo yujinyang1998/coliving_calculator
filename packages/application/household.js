@@ -4,11 +4,13 @@ import { requireMonth } from './billing-month.js';
 import { billingMethods, attendanceRequired, normalizePresentDates, calculateHouseholdBill, roomSplitsFor } from './household-billing.js';
 import { validateSavedHousehold } from './household-state.js';
 import { saveInvoiceEntryPreset, refreshBillEntryPreset } from './entry-presets.js';
+import { createExactValueCache } from './exact-value-cache.js';
 import { importedCommandTypes, applyImportedCommand, importedPeriodView, importedSettlement, workbookImportPayload, validateImportedState } from './imported-history.js';
 export { importedPeriodView, importedSettlement, importedParties, importedFingerprint, workbookImportPayload } from './imported-history.js';
 export { invoiceEntryFingerprint, invoiceEntryPreset } from './entry-presets.js';
 export const categories = ['electricity', 'water', 'gas', 'refuse', 'internet'];
 const clone = value => JSON.parse(JSON.stringify(value));
+const validatedHouseholds = createExactValueCache({ maxEntries: 16, maxBytes: 8 * 1024 * 1024 });
 function identifier(value) { if (typeof value !== 'string' || !/^[\w-]{1,64}$/.test(value)) throw new Error('Invalid identifier'); }
 function text(value) { if (typeof value !== 'string' || !value.trim() || value.length > 200) throw new Error('Invalid name or reason'); }
 function reference(value = '') { if (typeof value !== 'string' || value.length > 200) throw new Error('Invalid payment reference'); return value.trim(); }
@@ -42,7 +44,13 @@ function fingerprint(command) {
 export function upgradeHouseholdState(input) {
   if (!input || typeof input !== 'object' || !Array.isArray(input.bills) || !Array.isArray(input.members) || !Array.isArray(input.residents)
     || !input.policies || !Number.isSafeInteger(input.revision) || input.revision < 0 || (input.schemaVersion !== undefined && ![1, 2, 3, 4, 5].includes(input.schemaVersion))) throw new Error('Unsupported or invalid saved household');
-  const state = clone(input); identifier(state.id);
+  // Only the exact complete input can reuse successful normalization and
+  // validation. Roles, revision, receipts, source records and private inputs
+  // are all in this key; any change must validate again. Cached strings return
+  // a fresh object, never shared mutable state or a cached permission decision.
+  const serialized = JSON.stringify(input), cached = validatedHouseholds.get(serialized);
+  if (cached !== undefined) return JSON.parse(cached);
+  const state = JSON.parse(serialized); identifier(state.id);
   const legacy = state.schemaVersion === undefined || state.schemaVersion === 1;
   if (legacy) state.schemaVersion = 2;
   if (legacy) { state.history ??= []; state.appliedCommands ??= []; state.reimbursements ??= []; }
@@ -65,6 +73,7 @@ export function upgradeHouseholdState(input) {
   }
   validateSavedHousehold(state, categories, billingMethods);
   for (const bill of state.bills) syncFunding(state, bill);
+  validatedHouseholds.set(serialized, JSON.stringify(state));
   return state;
 }
 

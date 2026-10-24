@@ -2,11 +2,74 @@
 
 A multi-household utility calculator being developed with uni-app for a responsive webpage and future mobile apps. Business logic and reliable data entry come first.
 
+## Run locally
+
+Install Node.js 24 or newer, then run these commands from the repository root:
+
+```text
+npm ci
+npm ci --prefix apps/client
+npm run dev:web
+```
+
+For a fresh clone without private workbook files, open
+[the synthetic development household](http://127.0.0.1:5173/?dataset=synthetic#/).
+Sign in with `a@example.test`, `b@example.test`, `c@example.test` or
+`d@example.test`, using password `demo-only`. These dummy credentials work only in
+local development. Port 5173 is fixed: if Vite reports it is occupied, reuse the
+already-running app server or stop that server before starting another.
+
+| Environment | Open | Data and sign-in |
+| --- | --- | --- |
+| Local synthetic development | `http://127.0.0.1:5173/?dataset=synthetic#/` | Included fictional accounts; saves stay in a separate browser IndexedDB dataset. No private files or Cloudflare login required. |
+| Local workbook household | `http://127.0.0.1:5173/?dataset=workbook#/` | First import requires verified private extracts; local sign-in simulates roles. Saved imports remain usable if source refresh fails. |
+| Hosted household | [Live webpage](https://coliving-calculator.yujinyang1998.workers.dev) | Verified Cloudflare sign-in and shared D1 saves. Only approved real email mappings can sign in. |
+
+The default local URL opens the workbook household. A fresh clone does not contain
+its private extracts and will show an actionable loading error; use the explicit
+synthetic URL above for development. Local and hosted records do not synchronize.
+For shared household work, use the hosted address.
+
+## Deploy
+
+After the one-time account, Access and database setup in
+[cloud setup](docs/CLOUD_SETUP.md), use:
+
+```text
+npm run deploy:check
+npm run deploy
+```
+
+`deploy:check` validates prerequisites and the pinned Cloudflare configuration,
+runs application tests, builds the webpage, then runs Wrangler's deployment dry run.
+`deploy` performs those same checks, deploys the Worker and assets, checks that four
+anonymous routes redirect to the configured Access issuer, and prints the hosted URL.
+The commands use installed tooling, stop on failure and never install dependencies,
+import/migrate/reset data, change Access or billing settings, or run Git commands.
+Run them from the repository root after installing both dependency sets above.
+
+Authorization is a separate one-time step: run `npx --no-install wrangler login`,
+then `npx --no-install wrangler whoami` to verify the intended account. The deployment
+script targets the account in `wrangler.jsonc`; it does not select another account
+from your login automatically. A successful dry run does not deploy, and an Access
+redirect does not establish that authenticated saves or Free-plan CPU capacity work.
+
 ## Project status
 
 This is a development prototype, not a production-ready service. See
 [implementation status](docs/IMPLEMENTATION_STATUS.md) for authoritative capabilities,
 integration gaps and verification evidence.
+
+The Cloudflare shared-service implementation now includes Workers static hosting,
+verified Cloudflare Access sign-in, a D1 household repository and the connected client.
+The [hosted webpage](https://coliving-calculator.yujinyang1998.workers.dev) and shared
+database are provisioned, and the saved household has been migrated and verified.
+Owner sign-in and refresh were verified on October 23, 2026. **Free-plan CPU
+headroom remains unresolved:** that day's measured cold and warm reads exceeded the
+documented 10ms allowance, although all returned HTTP 200. Live financial writes
+and cross-device acceptance remain unverified; isolated tests do not establish
+production readiness.
+See [cloud setup](docs/CLOUD_SETUP.md) for the deployment and migration checklist.
 
 Business logic comes first; uni-app supports the web/mobile direction and keeps
 optional future WeChat support available. See the [project plan](docs/PROJECT_PLAN.md)
@@ -19,7 +82,35 @@ topic and distinguishes requirements, current status and historical evidence.
 
 Implementation refinements are in `docs/ENGINEERING_PLAN.md`; development tooling is documented in `docs/MCP_SETUP.md`. Iteration one excludes document upload. Supplied workbooks and bills are private verification sources, not application data committed for distribution.
 
-The plan explicitly distinguishes confirmed requirements from proposed decisions. Provider limits recorded there are planning assumptions from the preceding discussion, not a verified current pricing commitment.
+The plan explicitly distinguishes confirmed requirements from proposed decisions.
+The selected deployment uses Cloudflare's Free services within their allowances;
+no paid upgrade is part of this setup. Provider limits can change.
+
+## Shared hosting and login
+
+Production builds use the same-origin authenticated API. The server verifies the
+Cloudflare Access token, maps its approved email to an existing household account,
+and enforces permissions again for every command. Successful saves update shared D1;
+another device sees the same saved records on load/reload. Unfinished forms remain
+local, and there is no automatic offline write queue or live push synchronization.
+The hosted app never substitutes synthetic data when authentication or storage fails.
+
+The initial approved login uses the owner's existing Cloudflare account. Its real
+connected email appears only in the private identity mapping and D1. The other current
+residents remain in the household; they cannot sign in until their actual emails
+are explicitly mapped and allowed by Access. Historical identities gain no login.
+
+For **local synthetic development only**, use `a@example.test`, `b@example.test`,
+`c@example.test` or `d@example.test` with password `demo-only`. These are dummy
+addresses, cannot receive emailed codes, and must never be configured as hosted
+Cloudflare Access identities. Production has no demo-password sign-in.
+
+Before migration, open `/migration-backup.html` in the original local browser tab
+and download the saved household and its draft recovery copies. The export reads
+IndexedDB without changing it. Offline tools validate SHA-256 integrity and preserve
+the original envelope, identities, snapshots, payment history and command receipts.
+The initial D1 import is atomic and retry-safe; it never overwrites an existing
+different household. Keep backups, email mappings and prepared SQL under `.private/`.
 
 ## Development
 
@@ -30,7 +121,9 @@ enabled in Cline's Rules panel. File installation does not prove host activation
 Project-local agent skills and their provenance are documented in `docs/SKILLS_SETUP.md`.
 Validate the installed skills with `python tools\skills\verify_skills.py`.
 
-Requires Node.js 24 or newer. The active client uses uni-app/Vue; the standalone calculation package has no external runtime dependencies.
+The active client uses uni-app/Vue; the standalone calculation package has no external
+runtime dependencies. Install dependencies with the quick start above before these
+additional commands:
 
 ```text
 npm test
@@ -92,14 +185,18 @@ tab-local recovery cache. After refresh, sign in as the same account and choose
 Restore draft or Discard. Recovery never submits a command. Logout clears that
 account's recovery copy; a closed tab is recoverable only if the browser restores
 its session storage. Policy, household and finalization forms remain navigation-only.
-This is a local role simulation: real authentication, shared storage and document
-uploads remain unavailable. A first import requires verified private extracts locally;
+This development mode remains a local role simulation. The shared-service build uses
+the separate authenticated API described above; document uploads remain unavailable.
+A first local import requires verified private extracts locally;
 saved imports remain usable when the source cannot be refreshed. Changed source values
 require owner review and never silently overwrite edits or snapshots. Missing or stale
 extracts never substitute sample records. Do not expose it
-as a production service.
+as an unauthenticated production service.
 `npm run dev` serves the older plain-browser verification harness;
-`npm run dev:cloud` runs the local Worker and D1 after building/migrating.
+`npm run dev:cloud` is a low-level local Worker/D1 development server after building
+and applying local migrations. It does not create an Access session, seed a household
+or provide a turnkey authenticated local login. See the isolated verification options
+in [cloud setup](docs/CLOUD_SETUP.md#local-verification).
 
 For a persistent interactive phone layout, open
 `http://127.0.0.1:5173/mobile-preview.html?width=390` while the web development server
@@ -114,8 +211,9 @@ local server and private history are loopback-only; this address is not a physic
 phone or shared deployment. See the mobile acceptance checks in
 [engineering and verification](docs/ENGINEERING_PLAN.md).
 
-Follow the authorization and provisioning procedure in [cloud setup](docs/CLOUD_SETUP.md). Local
-migration success does not mean the hosted database exists. No credentials belong in chat.
+Follow [cloud setup](docs/CLOUD_SETUP.md) for authorization, routine deployment and
+recovery procedures. Local migration success is not proof of remote migration. Keep
+credentials out of source, logs and chat.
 
 For private workbook verification, with the supplied workbook available locally:
 

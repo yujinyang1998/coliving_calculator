@@ -1,8 +1,8 @@
 # Development MCP setup
 
 Current priority: business-logic verification, responsive web/phone browser checks
-and secure database development. WeChat automation is deferred reference tooling,
-not a prerequisite. uni-app remains selected for web and future mobile applications.
+and secure database development. Weixin support is retired; its automation is
+outside the current application toolchain. uni-app/Vue provides the responsive web build.
 Setup results below are historical snapshots, not claims of current authorization.
 
 Target configuration: `%USERPROFILE%/.cline/data/settings/cline_mcp_settings.json`.

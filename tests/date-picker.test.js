@@ -2,33 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calendarDays, validDate } from '../apps/client/src/date-options.js';
 import { dateFieldError, dateInputMessage, dateLabel, recentPaymentDates, blocksMonthPickerNavigation, currentDateInputValue } from '../apps/client/src/date-field-state.js';
-import { currentFormInputValue } from '../apps/client/src/form-input.js';
-import { syncImportedField } from '../apps/client/src/imported-ui.js';
-
-test('financial input flush selects the visible route and keeps empty text for validation', () => {
-  const hidden = { value: '12', matches: () => true, getClientRects: () => [] };
-  const visible = { value: '13', matches: () => true, getClientRects: () => [{}] };
-  const document = { querySelectorAll: () => [hidden, visible], getElementById: () => hidden };
-  assert.equal(currentFormInputValue({ detail: { value: '12' } }, 'amount', document), '13');
-  visible.value = '';
-  assert.equal(currentFormInputValue({ detail: { value: '12' } }, 'amount', document), '');
-  assert.equal(currentFormInputValue({ detail: { value: '13' } }, 'amount'), '13');
-});
-
-test('flushing imported inputs marks actual edits while untouched review forms stay pristine', () => {
-  const draft = { amount: '12', edited: false };
-  const target = { value: '12', matches: () => true };
-  syncImportedField(draft, draft, 'amount', { target }, 'amount');
-  assert.equal(draft.edited, false);
-  target.value = '13';
-  syncImportedField(draft, draft, 'amount', { target, detail: { value: '12' } }, 'amount');
-  assert.deepEqual(draft, { amount: '13', edited: true });
-  const weights = { resident: 1 };
-  const weightDraft = { edited: false };
-  syncImportedField(weightDraft, weights, 'resident', { target: { value: '1', matches: () => true } }, 'weight');
-  assert.deepEqual(weights, { resident: 1 });
-  assert.equal(weightDraft.edited, false);
-});
 
 test('date input uses current raw text when a throttled event still contains the prior valid date', () => {
   const oldEvent={detail:{value:'2028-12-31'}};

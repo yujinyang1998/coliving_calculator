@@ -11,10 +11,12 @@ copying status lists, setup procedures or test counts into multiple documents.
 | [Settlement plan](SETTLEMENT_PLAN.md) | Dates, charges, bill payers, reimbursements and persistence semantics |
 | [Implementation status](IMPLEMENTATION_STATUS.md) | Actual capabilities, integration gaps and recorded test evidence |
 | [Cloud setup](CLOUD_SETUP.md) | Local and hosted provisioning/deployment procedures |
+| [Billing v3](BILLING_V3.md) | Current financial workflow and thirteen application tables |
+| [Database](DATABASE.md) | Current schema graph, migration chain, guarded maintenance and recovery |
+| [V3-only release](V3_ONLY_RELEASE.md) | Combined release gates, live progress and final environment inventory |
+| [Cross-computer handoff](HANDOFF.md) | 28 October checkpoint, resume instructions, private transfer needs and unfinished work |
 | [MCP setup](MCP_SETUP.md) | Tool purposes, access safeguards and historical installation evidence |
 | [Skills setup](SKILLS_SETUP.md) | Inventory, adaptations, provenance and maintenance |
-| [WeChat tooling](WECHAT_TOOLING.md) | Deferred tool-installation and account-session history |
-| [WeChat development](WECHAT_DEVELOPMENT.md) | Deferred client build/runtime troubleshooting evidence |
 
 The root README is a short entry point and command guide. Skills are operational
 checklists, not alternative product roadmaps; pinned third-party guidance is not
@@ -26,8 +28,10 @@ rewritten to match every product change.
 - Record verification command, date, scope, result and revision where available.
 - Label historical records whose dates or revisions cannot be recovered; never invent them.
 - Credential status and local login are observations at a point in time, not permanent facts.
-- Preserve intentional distinctions: signed workbook credits versus unsupported settlement
-  refunds, and display-rounded room totals versus reconciled individual payable cents.
+- Preserve current boundaries: reviewed historical signed credits and linked correction refunds
+  are supported; standalone negative ordinary bills and partial/split provider funding
+  require separate work. Distinguish display-rounded workbook room totals from
+  reconciled individual payable cents.
 - Keep private fixtures, bill contents, tokens and account identifiers out of documentation.
 - Safety reminders may repeat beside dangerous commands; detailed procedures should not.
 

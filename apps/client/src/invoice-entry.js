@@ -1,5 +1,5 @@
 import { dateRangeError } from './date-range.js';
-import { shiftMonth } from '../../../packages/application/billing-month.js';
+import { shiftMonth } from '../../../packages/billing-v3/billing-month.js';
 
 const stamp = value => JSON.stringify(value);
 export function servicePeriodSuggestions(bills, month) {

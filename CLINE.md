@@ -7,8 +7,8 @@ second roadmap or a claim that planned features are implemented.
 
 - Business logic first: bill amounts/service dates, stays and eligible days,
   allocation, reconciled member/household totals, payer reimbursements and secure saving.
-- Retain uni-app/Vue for responsive web and future mobile apps. WeChat is deferred,
-  not a release gate. Document upload and OCR remain out of iteration-one scope.
+- Retain the uni-app/Vue responsive web toolchain and shared controls. Weixin
+  support is retired. Document upload and OCR remain out of iteration-one scope.
 - Start with the [documentation map](docs/README.md). Read relevant requirements in
   the [project plan](docs/PROJECT_PLAN.md), technical policy in the
   [engineering plan](docs/ENGINEERING_PLAN.md), and financial semantics in the

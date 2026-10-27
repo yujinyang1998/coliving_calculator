@@ -1,0 +1,2181 @@
+{
+  "modelVersion": 3,
+  "household": {
+    "id": "workbook-household",
+    "revision": 6,
+    "primaryOwnerId": "resident-a6e4499710422d54",
+    "name": "Household",
+    "currency": "SGD",
+    "writesPaused": false,
+    "roomNames": {
+      "room-080a026ee7d87df4": "Shared",
+      "room-a49985ef4cee20bd": "Second",
+      "room-0edb417272684f9e": "Third"
+    },
+    "policies": {
+      "electricity": {
+        "method": "room-max-days",
+        "roomSplits": {}
+      },
+      "water": {
+        "method": "person-days",
+        "roomSplits": {}
+      },
+      "gas": {
+        "method": "person-days",
+        "roomSplits": {}
+      },
+      "refuse": {
+        "method": "equal-rooms",
+        "roomSplits": {}
+      },
+      "internet": {
+        "method": "equal-people",
+        "roomSplits": {}
+      }
+    },
+    "entryPresets": [],
+    "checklistTemplate": [],
+    "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+    "sourceEvidence": {
+      "head": {
+        "schemaVersion": 5,
+        "id": "workbook-household",
+        "createdBy": "resident-a6e4499710422d54",
+        "primaryOwnerId": "resident-a6e4499710422d54",
+        "revision": 6,
+        "householdName": "Household",
+        "roomNames": {
+          "room-080a026ee7d87df4": "Shared",
+          "room-a49985ef4cee20bd": "Second",
+          "room-0edb417272684f9e": "Third"
+        },
+        "policies": {
+          "electricity": {
+            "method": "room-max-days",
+            "roomSplits": {}
+          },
+          "water": {
+            "method": "person-days",
+            "roomSplits": {}
+          },
+          "gas": {
+            "method": "person-days",
+            "roomSplits": {}
+          },
+          "refuse": {
+            "method": "equal-rooms",
+            "roomSplits": {}
+          },
+          "internet": {
+            "method": "equal-people",
+            "roomSplits": {}
+          }
+        },
+        "entryPresets": [],
+        "importedSourceFingerprint": "import-v1-1a28e8275c55fbcd"
+      },
+      "memberOrder": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-63aec31b68eaaffe"
+      ],
+      "residentOrder": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-63aec31b68eaaffe"
+      ]
+    }
+  },
+  "members": [
+    {
+      "id": "resident-a978a11625b107d1",
+      "name": "Resident One",
+      "role": "resident",
+      "active": true,
+      "current": true,
+      "roomId": "room-080a026ee7d87df4",
+      "legacyResidentId": "resident-a978a11625b107d1",
+      "sourceEvidence": {
+        "resident": {
+          "id": "resident-a978a11625b107d1",
+          "name": "Resident One",
+          "roomId": "room-080a026ee7d87df4",
+          "accountId": "resident-a978a11625b107d1"
+        },
+        "historical": [
+          {
+            "periodId": "history-2",
+            "person": {
+              "id": "resident-a978a11625b107d1",
+              "name": "Resident One",
+              "roomId": "room-080a026ee7d87df4",
+              "roomName": "Shared"
+            }
+          },
+          {
+            "periodId": "history-3",
+            "person": {
+              "id": "resident-a978a11625b107d1",
+              "name": "Resident One",
+              "roomId": "room-080a026ee7d87df4",
+              "roomName": "Shared"
+            }
+          }
+        ],
+        "member": {
+          "id": "resident-a978a11625b107d1",
+          "role": "resident",
+          "active": true
+        }
+      },
+      "legacyActorId": "resident-a978a11625b107d1"
+    },
+    {
+      "id": "resident-f4825a15bf7554db",
+      "name": "Resident Two",
+      "role": "resident",
+      "active": true,
+      "current": true,
+      "roomId": "room-080a026ee7d87df4",
+      "legacyResidentId": "resident-f4825a15bf7554db",
+      "sourceEvidence": {
+        "resident": {
+          "id": "resident-f4825a15bf7554db",
+          "name": "Resident Two",
+          "roomId": "room-080a026ee7d87df4",
+          "accountId": "resident-f4825a15bf7554db"
+        },
+        "historical": [
+          {
+            "periodId": "history-2",
+            "person": {
+              "id": "resident-f4825a15bf7554db",
+              "name": "Resident Two",
+              "roomId": "room-080a026ee7d87df4",
+              "roomName": "Shared"
+            }
+          },
+          {
+            "periodId": "history-3",
+            "person": {
+              "id": "resident-f4825a15bf7554db",
+              "name": "Resident Two",
+              "roomId": "room-080a026ee7d87df4",
+              "roomName": "Shared"
+            }
+          }
+        ],
+        "member": {
+          "id": "resident-f4825a15bf7554db",
+          "role": "resident",
+          "active": true
+        }
+      },
+      "legacyActorId": "resident-f4825a15bf7554db"
+    },
+    {
+      "id": "resident-a6e4499710422d54",
+      "name": "Owner Three",
+      "role": "owner",
+      "active": true,
+      "current": true,
+      "roomId": "room-a49985ef4cee20bd",
+      "legacyResidentId": "resident-a6e4499710422d54",
+      "sourceEvidence": {
+        "resident": {
+          "id": "resident-a6e4499710422d54",
+          "name": "Owner Three",
+          "roomId": "room-a49985ef4cee20bd",
+          "accountId": "resident-a6e4499710422d54"
+        },
+        "historical": [
+          {
+            "periodId": "history-2",
+            "person": {
+              "id": "resident-a6e4499710422d54",
+              "name": "Owner Three",
+              "roomId": "room-a49985ef4cee20bd",
+              "roomName": "Second"
+            }
+          },
+          {
+            "periodId": "history-3",
+            "person": {
+              "id": "resident-a6e4499710422d54",
+              "name": "Owner Three",
+              "roomId": "room-a49985ef4cee20bd",
+              "roomName": "Second"
+            }
+          }
+        ],
+        "member": {
+          "id": "resident-a6e4499710422d54",
+          "role": "owner",
+          "active": true
+        }
+      },
+      "legacyActorId": "resident-a6e4499710422d54"
+    },
+    {
+      "id": "resident-63aec31b68eaaffe",
+      "name": "Current Five",
+      "role": "resident",
+      "active": true,
+      "current": true,
+      "roomId": "room-0edb417272684f9e",
+      "legacyResidentId": "resident-63aec31b68eaaffe",
+      "sourceEvidence": {
+        "resident": {
+          "id": "resident-63aec31b68eaaffe",
+          "name": "Current Five",
+          "roomId": "room-0edb417272684f9e",
+          "accountId": "resident-63aec31b68eaaffe"
+        },
+        "historical": [
+          {
+            "periodId": "history-3",
+            "person": {
+              "id": "resident-63aec31b68eaaffe",
+              "name": "Current Five",
+              "roomId": "room-0edb417272684f9e",
+              "roomName": "Third"
+            }
+          }
+        ],
+        "member": {
+          "id": "resident-63aec31b68eaaffe",
+          "role": "resident",
+          "active": true
+        }
+      },
+      "legacyActorId": "resident-63aec31b68eaaffe"
+    },
+    {
+      "id": "resident-75163f6ac0fefb28",
+      "name": "Former Four",
+      "roomId": "room-0edb417272684f9e",
+      "role": "historical",
+      "active": false,
+      "current": false,
+      "legacyResidentId": "resident-75163f6ac0fefb28",
+      "sourceEvidence": {
+        "historical": [
+          {
+            "periodId": "history-2",
+            "person": {
+              "id": "resident-75163f6ac0fefb28",
+              "name": "Former Four",
+              "roomId": "room-0edb417272684f9e",
+              "roomName": "Third"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "attendance": [
+    {
+      "id": "legacy-count:history-2:resident-a978a11625b107d1",
+      "memberId": "resident-a978a11625b107d1",
+      "mode": "count",
+      "periodId": "history-2",
+      "start": "2025-01-14",
+      "end": "2025-02-15",
+      "days": 20,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "imported-count"
+      }
+    },
+    {
+      "id": "legacy-count:history-2:resident-f4825a15bf7554db",
+      "memberId": "resident-f4825a15bf7554db",
+      "mode": "count",
+      "periodId": "history-2",
+      "start": "2025-01-14",
+      "end": "2025-02-15",
+      "days": 0,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "imported-count"
+      }
+    },
+    {
+      "id": "legacy-count:history-2:resident-a6e4499710422d54",
+      "memberId": "resident-a6e4499710422d54",
+      "mode": "count",
+      "periodId": "history-2",
+      "start": "2025-01-14",
+      "end": "2025-02-15",
+      "days": 20,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "imported-count"
+      }
+    },
+    {
+      "id": "legacy-count:history-2:resident-75163f6ac0fefb28",
+      "memberId": "resident-75163f6ac0fefb28",
+      "mode": "count",
+      "periodId": "history-2",
+      "start": "2025-01-14",
+      "end": "2025-02-15",
+      "days": 20,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "imported-count"
+      }
+    },
+    {
+      "id": "legacy-count:history-3:resident-a978a11625b107d1",
+      "memberId": "resident-a978a11625b107d1",
+      "mode": "count",
+      "periodId": "history-3",
+      "start": "2025-12-16",
+      "end": "2026-01-15",
+      "days": 20,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "imported-count"
+      }
+    },
+    {
+      "id": "legacy-count:history-3:resident-f4825a15bf7554db",
+      "memberId": "resident-f4825a15bf7554db",
+      "mode": "count",
+      "periodId": "history-3",
+      "start": "2025-12-16",
+      "end": "2026-01-15",
+      "days": 0,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "imported-count"
+      }
+    },
+    {
+      "id": "legacy-count:history-3:resident-a6e4499710422d54",
+      "memberId": "resident-a6e4499710422d54",
+      "mode": "count",
+      "periodId": "history-3",
+      "start": "2025-12-16",
+      "end": "2026-01-15",
+      "days": 20,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "imported-count"
+      }
+    },
+    {
+      "id": "legacy-count:history-3:resident-63aec31b68eaaffe",
+      "memberId": "resident-63aec31b68eaaffe",
+      "mode": "count",
+      "periodId": "history-3",
+      "start": "2025-12-16",
+      "end": "2026-01-15",
+      "days": 20,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "imported-count"
+      }
+    }
+  ],
+  "billingPeriods": [
+    {
+      "id": "history-2",
+      "label": "14Jan-15Feb",
+      "month": "2025-01",
+      "start": "2025-01-14",
+      "end": "2025-02-15",
+      "order": 0,
+      "status": "historical-review",
+      "checklist": [],
+      "sourceEvidence": {
+        "id": "history-2",
+        "baseline": {
+          "id": "history-2",
+          "sheet": 2,
+          "label": "14Jan-15Feb",
+          "periodLabel": "January 14, 2025 – February 15, 2025",
+          "sourceHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "periodStart": "2025-01-14",
+          "periodEnd": "2025-02-15",
+          "roster": [
+            {
+              "id": "resident-a978a11625b107d1",
+              "name": "Resident One",
+              "roomId": "room-080a026ee7d87df4",
+              "roomName": "Shared"
+            },
+            {
+              "id": "resident-f4825a15bf7554db",
+              "name": "Resident Two",
+              "roomId": "room-080a026ee7d87df4",
+              "roomName": "Shared"
+            },
+            {
+              "id": "resident-a6e4499710422d54",
+              "name": "Owner Three",
+              "roomId": "room-a49985ef4cee20bd",
+              "roomName": "Second"
+            },
+            {
+              "id": "resident-75163f6ac0fefb28",
+              "name": "Former Four",
+              "roomId": "room-0edb417272684f9e",
+              "roomName": "Third"
+            }
+          ],
+          "bills": {
+            "electricity": {
+              "amount": "60.00",
+              "multiplier": "1.09",
+              "providerPeriod": {
+                "start": "2025-01-12",
+                "end": "2025-02-11"
+              }
+            },
+            "water": {
+              "amount": "30.0000",
+              "multiplier": "1.09"
+            },
+            "gas": {
+              "amount": "-10",
+              "multiplier": "1.09"
+            },
+            "refuse": {
+              "amount": "9",
+              "multiplier": "1.09"
+            },
+            "internet": {
+              "amount": "40",
+              "multiplier": "1"
+            }
+          },
+          "counts": {
+            "resident-a978a11625b107d1": 20,
+            "resident-f4825a15bf7554db": 0,
+            "resident-a6e4499710422d54": 20,
+            "resident-75163f6ac0fefb28": 20
+          },
+          "invoiceControls": [
+            {
+              "categories": [
+                "electricity"
+              ],
+              "amountCents": 6541,
+              "start": "2025-01-12",
+              "end": "2025-02-11"
+            },
+            {
+              "categories": [
+                "water",
+                "gas",
+                "refuse"
+              ],
+              "amountCents": 3161
+            }
+          ],
+          "original": {
+            "roster": [
+              {
+                "id": "resident-a978a11625b107d1",
+                "name": "Resident One",
+                "roomId": "room-080a026ee7d87df4",
+                "roomName": "Shared",
+                "slot": "p2",
+                "days": 20
+              },
+              {
+                "id": "resident-f4825a15bf7554db",
+                "name": "Resident Two",
+                "roomId": "room-080a026ee7d87df4",
+                "roomName": "Shared",
+                "slot": "p3",
+                "days": 0
+              },
+              {
+                "id": "resident-a6e4499710422d54",
+                "name": "Owner Three",
+                "roomId": "room-a49985ef4cee20bd",
+                "roomName": "Second",
+                "slot": "p4",
+                "days": 20
+              },
+              {
+                "id": "resident-75163f6ac0fefb28",
+                "name": "Former Four",
+                "roomId": "room-0edb417272684f9e",
+                "roomName": "Third",
+                "slot": "p5",
+                "days": 20
+              }
+            ],
+            "bills": [
+              {
+                "id": "history-2-electricity",
+                "category": "electricity",
+                "amount": "60.00",
+                "multiplier": "1.09",
+                "amountValue": 65.4,
+                "amountExact": "327/5",
+                "amountDisplay": "65.40"
+              },
+              {
+                "id": "history-2-water",
+                "category": "water",
+                "amount": "30.0000",
+                "multiplier": "1.09",
+                "amountValue": 32.7,
+                "amountExact": "327/10",
+                "amountDisplay": "32.70"
+              },
+              {
+                "id": "history-2-gas",
+                "category": "gas",
+                "amount": "-10",
+                "multiplier": "1.09",
+                "amountValue": -10.9,
+                "amountExact": "-109/10",
+                "amountDisplay": "-10.90"
+              },
+              {
+                "id": "history-2-refuse",
+                "category": "refuse",
+                "amount": "9",
+                "multiplier": "1.09",
+                "amountValue": 9.81,
+                "amountExact": "981/100",
+                "amountDisplay": "9.81"
+              },
+              {
+                "id": "history-2-internet",
+                "category": "internet",
+                "amount": "40",
+                "multiplier": "1",
+                "amountValue": 40,
+                "amountExact": "40/1",
+                "amountDisplay": "40.00"
+              }
+            ],
+            "rooms": [
+              {
+                "id": "room-080a026ee7d87df4",
+                "name": "Shared",
+                "residentIds": [
+                  "resident-a978a11625b107d1",
+                  "resident-f4825a15bf7554db"
+                ],
+                "totalValue": 52.336666666666666,
+                "totalExact": "15701/300",
+                "totalDisplay": "52.34",
+                "categoryValues": {
+                  "electricity": 21.8,
+                  "water": 10.9,
+                  "gas": -3.6333333333333333,
+                  "refuse": 3.27,
+                  "internet": 20
+                },
+                "categoryDisplays": {
+                  "electricity": "21.80",
+                  "water": "10.90",
+                  "gas": "-3.63",
+                  "refuse": "3.27",
+                  "internet": "20.00"
+                },
+                "categoryExact": {
+                  "electricity": "109/5",
+                  "water": "109/10",
+                  "gas": "-109/30",
+                  "refuse": "327/100",
+                  "internet": "20/1"
+                }
+              },
+              {
+                "id": "room-a49985ef4cee20bd",
+                "name": "Second",
+                "residentIds": [
+                  "resident-a6e4499710422d54"
+                ],
+                "totalValue": 42.336666666666666,
+                "totalExact": "12701/300",
+                "totalDisplay": "42.34",
+                "categoryValues": {
+                  "electricity": 21.8,
+                  "water": 10.9,
+                  "gas": -3.6333333333333333,
+                  "refuse": 3.27,
+                  "internet": 10
+                },
+                "categoryDisplays": {
+                  "electricity": "21.80",
+                  "water": "10.90",
+                  "gas": "-3.63",
+                  "refuse": "3.27",
+                  "internet": "10.00"
+                },
+                "categoryExact": {
+                  "electricity": "109/5",
+                  "water": "109/10",
+                  "gas": "-109/30",
+                  "refuse": "327/100",
+                  "internet": "10/1"
+                }
+              },
+              {
+                "id": "room-0edb417272684f9e",
+                "name": "Third",
+                "residentIds": [
+                  "resident-75163f6ac0fefb28"
+                ],
+                "totalValue": 42.336666666666666,
+                "totalExact": "12701/300",
+                "totalDisplay": "42.34",
+                "categoryValues": {
+                  "electricity": 21.8,
+                  "water": 10.9,
+                  "gas": -3.6333333333333333,
+                  "refuse": 3.27,
+                  "internet": 10
+                },
+                "categoryDisplays": {
+                  "electricity": "21.80",
+                  "water": "10.90",
+                  "gas": "-3.63",
+                  "refuse": "3.27",
+                  "internet": "10.00"
+                },
+                "categoryExact": {
+                  "electricity": "109/5",
+                  "water": "109/10",
+                  "gas": "-109/30",
+                  "refuse": "327/100",
+                  "internet": "10/1"
+                }
+              }
+            ],
+            "totalValue": 137.01,
+            "totalExact": "13701/100",
+            "totalDisplay": "137.01"
+          },
+          "warnings": [
+            "Synthetic source note"
+          ],
+          "changes": [],
+          "fingerprint": "import-v1-9ecf74223f32d924"
+        },
+        "edits": [],
+        "pendingSource": null,
+        "observedSourceFingerprint": "import-v1-9ecf74223f32d924",
+        "sourceMissing": false
+      }
+    },
+    {
+      "id": "history-3",
+      "label": "16Dec-15Jan",
+      "month": "2025-12",
+      "start": "2025-12-16",
+      "end": "2026-01-15",
+      "order": 1,
+      "status": "historical-review",
+      "checklist": [],
+      "sourceEvidence": {
+        "id": "history-3",
+        "baseline": {
+          "id": "history-3",
+          "sheet": 3,
+          "label": "16Dec-15Jan",
+          "periodLabel": "December 16, 2025 – January 15, 2026",
+          "sourceHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "periodStart": "2025-12-16",
+          "periodEnd": "2026-01-15",
+          "roster": [
+            {
+              "id": "resident-a978a11625b107d1",
+              "name": "Resident One",
+              "roomId": "room-080a026ee7d87df4",
+              "roomName": "Shared"
+            },
+            {
+              "id": "resident-f4825a15bf7554db",
+              "name": "Resident Two",
+              "roomId": "room-080a026ee7d87df4",
+              "roomName": "Shared"
+            },
+            {
+              "id": "resident-a6e4499710422d54",
+              "name": "Owner Three",
+              "roomId": "room-a49985ef4cee20bd",
+              "roomName": "Second"
+            },
+            {
+              "id": "resident-63aec31b68eaaffe",
+              "name": "Current Five",
+              "roomId": "room-0edb417272684f9e",
+              "roomName": "Third"
+            }
+          ],
+          "bills": {
+            "electricity": {
+              "amount": "60.00",
+              "multiplier": "1.09",
+              "providerPeriod": {
+                "start": "2025-01-12",
+                "end": "2025-02-11"
+              }
+            },
+            "water": {
+              "amount": "30.0000",
+              "multiplier": "1.09"
+            },
+            "gas": {
+              "amount": "-10",
+              "multiplier": "1.09"
+            },
+            "refuse": {
+              "amount": "9",
+              "multiplier": "1.09"
+            },
+            "internet": {
+              "amount": "40",
+              "multiplier": "1"
+            }
+          },
+          "counts": {
+            "resident-a978a11625b107d1": 20,
+            "resident-f4825a15bf7554db": 0,
+            "resident-a6e4499710422d54": 20,
+            "resident-63aec31b68eaaffe": 20
+          },
+          "invoiceControls": [
+            {
+              "categories": [
+                "electricity"
+              ],
+              "amountCents": 6541,
+              "start": "2025-01-12",
+              "end": "2025-02-11"
+            },
+            {
+              "categories": [
+                "water",
+                "gas",
+                "refuse"
+              ],
+              "amountCents": 3161
+            }
+          ],
+          "original": {
+            "roster": [
+              {
+                "id": "resident-a978a11625b107d1",
+                "name": "Resident One",
+                "roomId": "room-080a026ee7d87df4",
+                "roomName": "Shared",
+                "slot": "p2",
+                "days": 20
+              },
+              {
+                "id": "resident-f4825a15bf7554db",
+                "name": "Resident Two",
+                "roomId": "room-080a026ee7d87df4",
+                "roomName": "Shared",
+                "slot": "p3",
+                "days": 0
+              },
+              {
+                "id": "resident-a6e4499710422d54",
+                "name": "Owner Three",
+                "roomId": "room-a49985ef4cee20bd",
+                "roomName": "Second",
+                "slot": "p4",
+                "days": 20
+              },
+              {
+                "id": "resident-63aec31b68eaaffe",
+                "name": "Current Five",
+                "roomId": "room-0edb417272684f9e",
+                "roomName": "Third",
+                "slot": "p5",
+                "days": 20
+              }
+            ],
+            "bills": [
+              {
+                "id": "history-3-electricity",
+                "category": "electricity",
+                "amount": "60.00",
+                "multiplier": "1.09",
+                "amountValue": 65.4,
+                "amountExact": "327/5",
+                "amountDisplay": "65.40"
+              },
+              {
+                "id": "history-3-water",
+                "category": "water",
+                "amount": "30.0000",
+                "multiplier": "1.09",
+                "amountValue": 32.7,
+                "amountExact": "327/10",
+                "amountDisplay": "32.70"
+              },
+              {
+                "id": "history-3-gas",
+                "category": "gas",
+                "amount": "-10",
+                "multiplier": "1.09",
+                "amountValue": -10.9,
+                "amountExact": "-109/10",
+                "amountDisplay": "-10.90"
+              },
+              {
+                "id": "history-3-refuse",
+                "category": "refuse",
+                "amount": "9",
+                "multiplier": "1.09",
+                "amountValue": 9.81,
+                "amountExact": "981/100",
+                "amountDisplay": "9.81"
+              },
+              {
+                "id": "history-3-internet",
+                "category": "internet",
+                "amount": "40",
+                "multiplier": "1",
+                "amountValue": 40,
+                "amountExact": "40/1",
+                "amountDisplay": "40.00"
+              }
+            ],
+            "rooms": [
+              {
+                "id": "room-080a026ee7d87df4",
+                "name": "Shared",
+                "residentIds": [
+                  "resident-a978a11625b107d1",
+                  "resident-f4825a15bf7554db"
+                ],
+                "totalValue": 52.336666666666666,
+                "totalExact": "15701/300",
+                "totalDisplay": "52.34",
+                "categoryValues": {
+                  "electricity": 21.8,
+                  "water": 10.9,
+                  "gas": -3.6333333333333333,
+                  "refuse": 3.27,
+                  "internet": 20
+                },
+                "categoryDisplays": {
+                  "electricity": "21.80",
+                  "water": "10.90",
+                  "gas": "-3.63",
+                  "refuse": "3.27",
+                  "internet": "20.00"
+                },
+                "categoryExact": {
+                  "electricity": "109/5",
+                  "water": "109/10",
+                  "gas": "-109/30",
+                  "refuse": "327/100",
+                  "internet": "20/1"
+                }
+              },
+              {
+                "id": "room-a49985ef4cee20bd",
+                "name": "Second",
+                "residentIds": [
+                  "resident-a6e4499710422d54"
+                ],
+                "totalValue": 42.336666666666666,
+                "totalExact": "12701/300",
+                "totalDisplay": "42.34",
+                "categoryValues": {
+                  "electricity": 21.8,
+                  "water": 10.9,
+                  "gas": -3.6333333333333333,
+                  "refuse": 3.27,
+                  "internet": 10
+                },
+                "categoryDisplays": {
+                  "electricity": "21.80",
+                  "water": "10.90",
+                  "gas": "-3.63",
+                  "refuse": "3.27",
+                  "internet": "10.00"
+                },
+                "categoryExact": {
+                  "electricity": "109/5",
+                  "water": "109/10",
+                  "gas": "-109/30",
+                  "refuse": "327/100",
+                  "internet": "10/1"
+                }
+              },
+              {
+                "id": "room-0edb417272684f9e",
+                "name": "Third",
+                "residentIds": [
+                  "resident-63aec31b68eaaffe"
+                ],
+                "totalValue": 42.336666666666666,
+                "totalExact": "12701/300",
+                "totalDisplay": "42.34",
+                "categoryValues": {
+                  "electricity": 21.8,
+                  "water": 10.9,
+                  "gas": -3.6333333333333333,
+                  "refuse": 3.27,
+                  "internet": 10
+                },
+                "categoryDisplays": {
+                  "electricity": "21.80",
+                  "water": "10.90",
+                  "gas": "-3.63",
+                  "refuse": "3.27",
+                  "internet": "10.00"
+                },
+                "categoryExact": {
+                  "electricity": "109/5",
+                  "water": "109/10",
+                  "gas": "-109/30",
+                  "refuse": "327/100",
+                  "internet": "10/1"
+                }
+              }
+            ],
+            "totalValue": 137.01,
+            "totalExact": "13701/100",
+            "totalDisplay": "137.01"
+          },
+          "warnings": [
+            "Synthetic source note"
+          ],
+          "changes": [],
+          "fingerprint": "import-v1-7aa7519e9c68ff90"
+        },
+        "edits": [],
+        "pendingSource": null,
+        "observedSourceFingerprint": "import-v1-7aa7519e9c68ff90",
+        "sourceMissing": false
+      }
+    }
+  ],
+  "invoices": [
+    {
+      "id": "import-2-provider-1",
+      "periodId": "history-2",
+      "kind": "imported",
+      "billingMonth": "2025-01",
+      "amountCents": 6541,
+      "amountSource": "provider",
+      "reviewed": true,
+      "reviewedFingerprint": "import-v1-ecc1d0b7f67771dc",
+      "roomSplits": {},
+      "sourceEvidence": {
+        "record": {
+          "id": "import-2-provider-1",
+          "categories": [
+            "electricity"
+          ],
+          "amountCents": 6541,
+          "amountSource": "provider",
+          "reviewed": true,
+          "reviewedMoneyFingerprint": "import-v1-ecc1d0b7f67771dc",
+          "roomSplits": {}
+        }
+      }
+    },
+    {
+      "id": "import-2-provider-2",
+      "periodId": "history-2",
+      "kind": "imported",
+      "billingMonth": "2025-01",
+      "amountCents": 3161,
+      "amountSource": "provider",
+      "reviewed": true,
+      "reviewedFingerprint": "import-v1-ca1dce444bf4bfcb",
+      "roomSplits": {
+        "room-080a026ee7d87df4": {
+          "resident-a978a11625b107d1": 1,
+          "resident-f4825a15bf7554db": 1
+        }
+      },
+      "sourceEvidence": {
+        "record": {
+          "id": "import-2-provider-2",
+          "categories": [
+            "water",
+            "gas",
+            "refuse"
+          ],
+          "amountCents": 3161,
+          "amountSource": "provider",
+          "reviewed": true,
+          "reviewedMoneyFingerprint": "import-v1-ca1dce444bf4bfcb",
+          "roomSplits": {
+            "room-080a026ee7d87df4": {
+              "resident-a978a11625b107d1": 1,
+              "resident-f4825a15bf7554db": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "import-2-internet",
+      "periodId": "history-2",
+      "kind": "imported",
+      "billingMonth": "2025-01",
+      "amountCents": 4000,
+      "amountSource": "calculated",
+      "reviewed": false,
+      "reviewedFingerprint": "import-v1-e5f3cfe3bb0f8853",
+      "roomSplits": {},
+      "sourceEvidence": {
+        "record": {
+          "id": "import-2-internet",
+          "categories": [
+            "internet"
+          ],
+          "amountCents": 4000,
+          "amountSource": "calculated",
+          "reviewed": false,
+          "reviewedMoneyFingerprint": "import-v1-e5f3cfe3bb0f8853",
+          "roomSplits": {}
+        }
+      }
+    },
+    {
+      "id": "import-3-provider-1",
+      "periodId": "history-3",
+      "kind": "imported",
+      "billingMonth": "2025-12",
+      "amountCents": 6541,
+      "amountSource": "provider",
+      "reviewed": true,
+      "reviewedFingerprint": "import-v1-ecc1d0b7f67771dc",
+      "roomSplits": {},
+      "sourceEvidence": {
+        "record": {
+          "id": "import-3-provider-1",
+          "categories": [
+            "electricity"
+          ],
+          "amountCents": 6541,
+          "amountSource": "provider",
+          "reviewed": true,
+          "reviewedMoneyFingerprint": "import-v1-ecc1d0b7f67771dc",
+          "roomSplits": {}
+        }
+      }
+    },
+    {
+      "id": "import-3-provider-2",
+      "periodId": "history-3",
+      "kind": "imported",
+      "billingMonth": "2025-12",
+      "amountCents": 3161,
+      "amountSource": "provider",
+      "reviewed": true,
+      "reviewedFingerprint": "import-v1-ca1dce444bf4bfcb",
+      "roomSplits": {},
+      "sourceEvidence": {
+        "record": {
+          "id": "import-3-provider-2",
+          "categories": [
+            "water",
+            "gas",
+            "refuse"
+          ],
+          "amountCents": 3161,
+          "amountSource": "provider",
+          "reviewed": true,
+          "reviewedMoneyFingerprint": "import-v1-ca1dce444bf4bfcb",
+          "roomSplits": {}
+        }
+      }
+    },
+    {
+      "id": "import-3-internet",
+      "periodId": "history-3",
+      "kind": "imported",
+      "billingMonth": "2025-12",
+      "amountCents": 4000,
+      "amountSource": "calculated",
+      "reviewed": false,
+      "reviewedFingerprint": "import-v1-e5f3cfe3bb0f8853",
+      "roomSplits": {},
+      "sourceEvidence": {
+        "record": {
+          "id": "import-3-internet",
+          "categories": [
+            "internet"
+          ],
+          "amountCents": 4000,
+          "amountSource": "calculated",
+          "reviewed": false,
+          "reviewedMoneyFingerprint": "import-v1-e5f3cfe3bb0f8853",
+          "roomSplits": {}
+        }
+      }
+    }
+  ],
+  "bills": [
+    {
+      "id": "history-2-electricity",
+      "periodId": "history-2",
+      "invoiceId": "import-2-provider-1",
+      "position": 0,
+      "category": "electricity",
+      "amount": "60.00",
+      "multiplier": "1.09",
+      "start": "2025-01-12",
+      "end": "2025-02-11",
+      "participantIds": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-75163f6ac0fefb28"
+      ],
+      "status": "draft",
+      "attendanceMode": "count",
+      "sourceKind": "workbook",
+      "sourceEvidence": {
+        "record": {
+          "amount": "60.00",
+          "multiplier": "1.09",
+          "providerPeriod": {
+            "start": "2025-01-12",
+            "end": "2025-02-11"
+          }
+        },
+        "kind": "imported-category",
+        "hasProviderPeriod": true
+      }
+    },
+    {
+      "id": "history-2-water",
+      "periodId": "history-2",
+      "invoiceId": "import-2-provider-2",
+      "position": 0,
+      "category": "water",
+      "amount": "30.0000",
+      "multiplier": "1.09",
+      "participantIds": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-75163f6ac0fefb28"
+      ],
+      "status": "finalized",
+      "attendanceMode": "count",
+      "sourceKind": "workbook",
+      "sourceEvidence": {
+        "record": {
+          "amount": "30.0000",
+          "multiplier": "1.09"
+        },
+        "kind": "imported-category",
+        "hasProviderPeriod": false
+      }
+    },
+    {
+      "id": "history-2-gas",
+      "periodId": "history-2",
+      "invoiceId": "import-2-provider-2",
+      "position": 1,
+      "category": "gas",
+      "amount": "-10",
+      "multiplier": "1.09",
+      "participantIds": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-75163f6ac0fefb28"
+      ],
+      "status": "finalized",
+      "attendanceMode": "count",
+      "sourceKind": "workbook",
+      "sourceEvidence": {
+        "record": {
+          "amount": "-10",
+          "multiplier": "1.09"
+        },
+        "kind": "imported-category",
+        "hasProviderPeriod": false
+      }
+    },
+    {
+      "id": "history-2-refuse",
+      "periodId": "history-2",
+      "invoiceId": "import-2-provider-2",
+      "position": 2,
+      "category": "refuse",
+      "amount": "9",
+      "multiplier": "1.09",
+      "participantIds": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-75163f6ac0fefb28"
+      ],
+      "status": "finalized",
+      "attendanceMode": "count",
+      "sourceKind": "workbook",
+      "sourceEvidence": {
+        "record": {
+          "amount": "9",
+          "multiplier": "1.09"
+        },
+        "kind": "imported-category",
+        "hasProviderPeriod": false
+      }
+    },
+    {
+      "id": "history-2-internet",
+      "periodId": "history-2",
+      "invoiceId": "import-2-internet",
+      "position": 0,
+      "category": "internet",
+      "amount": "40",
+      "multiplier": "1",
+      "participantIds": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-75163f6ac0fefb28"
+      ],
+      "status": "draft",
+      "attendanceMode": "count",
+      "sourceKind": "workbook",
+      "sourceEvidence": {
+        "record": {
+          "amount": "40",
+          "multiplier": "1"
+        },
+        "kind": "imported-category",
+        "hasProviderPeriod": false
+      }
+    },
+    {
+      "id": "history-3-electricity",
+      "periodId": "history-3",
+      "invoiceId": "import-3-provider-1",
+      "position": 0,
+      "category": "electricity",
+      "amount": "60.00",
+      "multiplier": "1.09",
+      "start": "2025-01-12",
+      "end": "2025-02-11",
+      "participantIds": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-63aec31b68eaaffe"
+      ],
+      "status": "draft",
+      "attendanceMode": "count",
+      "sourceKind": "workbook",
+      "sourceEvidence": {
+        "record": {
+          "amount": "60.00",
+          "multiplier": "1.09",
+          "providerPeriod": {
+            "start": "2025-01-12",
+            "end": "2025-02-11"
+          }
+        },
+        "kind": "imported-category",
+        "hasProviderPeriod": true
+      }
+    },
+    {
+      "id": "history-3-water",
+      "periodId": "history-3",
+      "invoiceId": "import-3-provider-2",
+      "position": 0,
+      "category": "water",
+      "amount": "30.0000",
+      "multiplier": "1.09",
+      "participantIds": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-63aec31b68eaaffe"
+      ],
+      "status": "draft",
+      "attendanceMode": "count",
+      "sourceKind": "workbook",
+      "sourceEvidence": {
+        "record": {
+          "amount": "30.0000",
+          "multiplier": "1.09"
+        },
+        "kind": "imported-category",
+        "hasProviderPeriod": false
+      }
+    },
+    {
+      "id": "history-3-gas",
+      "periodId": "history-3",
+      "invoiceId": "import-3-provider-2",
+      "position": 1,
+      "category": "gas",
+      "amount": "-10",
+      "multiplier": "1.09",
+      "participantIds": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-63aec31b68eaaffe"
+      ],
+      "status": "draft",
+      "attendanceMode": "count",
+      "sourceKind": "workbook",
+      "sourceEvidence": {
+        "record": {
+          "amount": "-10",
+          "multiplier": "1.09"
+        },
+        "kind": "imported-category",
+        "hasProviderPeriod": false
+      }
+    },
+    {
+      "id": "history-3-refuse",
+      "periodId": "history-3",
+      "invoiceId": "import-3-provider-2",
+      "position": 2,
+      "category": "refuse",
+      "amount": "9",
+      "multiplier": "1.09",
+      "participantIds": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-63aec31b68eaaffe"
+      ],
+      "status": "draft",
+      "attendanceMode": "count",
+      "sourceKind": "workbook",
+      "sourceEvidence": {
+        "record": {
+          "amount": "9",
+          "multiplier": "1.09"
+        },
+        "kind": "imported-category",
+        "hasProviderPeriod": false
+      }
+    },
+    {
+      "id": "history-3-internet",
+      "periodId": "history-3",
+      "invoiceId": "import-3-internet",
+      "position": 0,
+      "category": "internet",
+      "amount": "40",
+      "multiplier": "1",
+      "participantIds": [
+        "resident-a978a11625b107d1",
+        "resident-f4825a15bf7554db",
+        "resident-a6e4499710422d54",
+        "resident-63aec31b68eaaffe"
+      ],
+      "status": "draft",
+      "attendanceMode": "count",
+      "sourceKind": "workbook",
+      "sourceEvidence": {
+        "record": {
+          "amount": "40",
+          "multiplier": "1"
+        },
+        "kind": "imported-category",
+        "hasProviderPeriod": false
+      }
+    }
+  ],
+  "settlements": [
+    {
+      "id": "legacy-invoice:import-2-provider-2",
+      "version": 1,
+      "billIds": [
+        "history-2-water",
+        "history-2-gas",
+        "history-2-refuse"
+      ],
+      "periodIds": [
+        "history-2"
+      ],
+      "snapshot": {
+        "version": 1,
+        "engineVersion": "excel-room-max-v1",
+        "sourceFingerprint": "import-v1-9ecf74223f32d924",
+        "statementPeriod": {
+          "start": "2025-01-14",
+          "end": "2025-02-15"
+        },
+        "roster": [
+          {
+            "id": "resident-a978a11625b107d1",
+            "name": "Resident One",
+            "roomId": "room-080a026ee7d87df4",
+            "roomName": "Shared"
+          },
+          {
+            "id": "resident-f4825a15bf7554db",
+            "name": "Resident Two",
+            "roomId": "room-080a026ee7d87df4",
+            "roomName": "Shared"
+          },
+          {
+            "id": "resident-a6e4499710422d54",
+            "name": "Owner Three",
+            "roomId": "room-a49985ef4cee20bd",
+            "roomName": "Second"
+          },
+          {
+            "id": "resident-75163f6ac0fefb28",
+            "name": "Former Four",
+            "roomId": "room-0edb417272684f9e",
+            "roomName": "Third"
+          }
+        ],
+        "current": {
+          "bills": {
+            "electricity": {
+              "amount": "60.00",
+              "multiplier": "1.09",
+              "providerPeriod": {
+                "start": "2025-01-12",
+                "end": "2025-02-11"
+              }
+            },
+            "water": {
+              "amount": "30.0000",
+              "multiplier": "1.09"
+            },
+            "gas": {
+              "amount": "-10",
+              "multiplier": "1.09"
+            },
+            "refuse": {
+              "amount": "9",
+              "multiplier": "1.09"
+            },
+            "internet": {
+              "amount": "40",
+              "multiplier": "1"
+            }
+          },
+          "counts": {
+            "resident-a978a11625b107d1": 20,
+            "resident-f4825a15bf7554db": 0,
+            "resident-a6e4499710422d54": 20,
+            "resident-75163f6ac0fefb28": 20
+          }
+        },
+        "invoice": {
+          "id": "import-2-provider-2",
+          "categories": [
+            "water",
+            "gas",
+            "refuse"
+          ],
+          "amountCents": 3161,
+          "amountSource": "provider",
+          "reviewed": true,
+          "reviewedMoneyFingerprint": "import-v1-ca1dce444bf4bfcb",
+          "roomSplits": {
+            "room-080a026ee7d87df4": {
+              "resident-a978a11625b107d1": 1,
+              "resident-f4825a15bf7554db": 1
+            }
+          }
+        },
+        "calculation": {
+          "amountCents": 3161,
+          "sourceTotalExact": "3161/100",
+          "differenceExact": "0/1",
+          "differenceDisplay": "0.00",
+          "normalization": "provider-invoice-proportional-v1",
+          "rounding": "member-largest-remainder-v1",
+          "members": [
+            {
+              "id": "resident-a978a11625b107d1",
+              "name": "Resident One",
+              "roomId": "room-080a026ee7d87df4",
+              "amountCents": 527
+            },
+            {
+              "id": "resident-f4825a15bf7554db",
+              "name": "Resident Two",
+              "roomId": "room-080a026ee7d87df4",
+              "amountCents": 527
+            },
+            {
+              "id": "resident-a6e4499710422d54",
+              "name": "Owner Three",
+              "roomId": "room-a49985ef4cee20bd",
+              "amountCents": 1053
+            },
+            {
+              "id": "resident-75163f6ac0fefb28",
+              "name": "Former Four",
+              "roomId": "room-0edb417272684f9e",
+              "amountCents": 1054
+            }
+          ],
+          "shares": {
+            "resident-a978a11625b107d1": 527,
+            "resident-f4825a15bf7554db": 527,
+            "resident-a6e4499710422d54": 1053,
+            "resident-75163f6ac0fefb28": 1054
+          },
+          "rooms": [
+            {
+              "id": "room-080a026ee7d87df4",
+              "name": "Shared",
+              "sourceExact": "3161/300",
+              "amountCents": 1054
+            },
+            {
+              "id": "room-a49985ef4cee20bd",
+              "name": "Second",
+              "sourceExact": "3161/300",
+              "amountCents": 1053
+            },
+            {
+              "id": "room-0edb417272684f9e",
+              "name": "Third",
+              "sourceExact": "3161/300",
+              "amountCents": 1054
+            }
+          ]
+        }
+      },
+      "revision": 3,
+      "status": "published",
+      "kind": "legacy",
+      "createdBy": "resident-a6e4499710422d54",
+      "sourceEvidence": {
+        "kind": "imported-claim",
+        "record": {
+          "id": "import-2-provider-2",
+          "periodId": "history-2",
+          "invoiceId": "import-2-provider-2",
+          "categories": [
+            "water",
+            "gas",
+            "refuse"
+          ],
+          "amountCents": 3161,
+          "shares": {
+            "resident-a978a11625b107d1": 527,
+            "resident-f4825a15bf7554db": 527,
+            "resident-a6e4499710422d54": 1053,
+            "resident-75163f6ac0fefb28": 1054
+          },
+          "finalizedBy": "resident-a6e4499710422d54",
+          "finalizedRevision": 3,
+          "snapshot": {
+            "version": 1,
+            "engineVersion": "excel-room-max-v1",
+            "sourceFingerprint": "import-v1-9ecf74223f32d924",
+            "statementPeriod": {
+              "start": "2025-01-14",
+              "end": "2025-02-15"
+            },
+            "roster": [
+              {
+                "id": "resident-a978a11625b107d1",
+                "name": "Resident One",
+                "roomId": "room-080a026ee7d87df4",
+                "roomName": "Shared"
+              },
+              {
+                "id": "resident-f4825a15bf7554db",
+                "name": "Resident Two",
+                "roomId": "room-080a026ee7d87df4",
+                "roomName": "Shared"
+              },
+              {
+                "id": "resident-a6e4499710422d54",
+                "name": "Owner Three",
+                "roomId": "room-a49985ef4cee20bd",
+                "roomName": "Second"
+              },
+              {
+                "id": "resident-75163f6ac0fefb28",
+                "name": "Former Four",
+                "roomId": "room-0edb417272684f9e",
+                "roomName": "Third"
+              }
+            ],
+            "current": {
+              "bills": {
+                "electricity": {
+                  "amount": "60.00",
+                  "multiplier": "1.09",
+                  "providerPeriod": {
+                    "start": "2025-01-12",
+                    "end": "2025-02-11"
+                  }
+                },
+                "water": {
+                  "amount": "30.0000",
+                  "multiplier": "1.09"
+                },
+                "gas": {
+                  "amount": "-10",
+                  "multiplier": "1.09"
+                },
+                "refuse": {
+                  "amount": "9",
+                  "multiplier": "1.09"
+                },
+                "internet": {
+                  "amount": "40",
+                  "multiplier": "1"
+                }
+              },
+              "counts": {
+                "resident-a978a11625b107d1": 20,
+                "resident-f4825a15bf7554db": 0,
+                "resident-a6e4499710422d54": 20,
+                "resident-75163f6ac0fefb28": 20
+              }
+            },
+            "invoice": {
+              "id": "import-2-provider-2",
+              "categories": [
+                "water",
+                "gas",
+                "refuse"
+              ],
+              "amountCents": 3161,
+              "amountSource": "provider",
+              "reviewed": true,
+              "reviewedMoneyFingerprint": "import-v1-ca1dce444bf4bfcb",
+              "roomSplits": {
+                "room-080a026ee7d87df4": {
+                  "resident-a978a11625b107d1": 1,
+                  "resident-f4825a15bf7554db": 1
+                }
+              }
+            },
+            "calculation": {
+              "amountCents": 3161,
+              "sourceTotalExact": "3161/100",
+              "differenceExact": "0/1",
+              "differenceDisplay": "0.00",
+              "normalization": "provider-invoice-proportional-v1",
+              "rounding": "member-largest-remainder-v1",
+              "members": [
+                {
+                  "id": "resident-a978a11625b107d1",
+                  "name": "Resident One",
+                  "roomId": "room-080a026ee7d87df4",
+                  "amountCents": 527
+                },
+                {
+                  "id": "resident-f4825a15bf7554db",
+                  "name": "Resident Two",
+                  "roomId": "room-080a026ee7d87df4",
+                  "amountCents": 527
+                },
+                {
+                  "id": "resident-a6e4499710422d54",
+                  "name": "Owner Three",
+                  "roomId": "room-a49985ef4cee20bd",
+                  "amountCents": 1053
+                },
+                {
+                  "id": "resident-75163f6ac0fefb28",
+                  "name": "Former Four",
+                  "roomId": "room-0edb417272684f9e",
+                  "amountCents": 1054
+                }
+              ],
+              "shares": {
+                "resident-a978a11625b107d1": 527,
+                "resident-f4825a15bf7554db": 527,
+                "resident-a6e4499710422d54": 1053,
+                "resident-75163f6ac0fefb28": 1054
+              },
+              "rooms": [
+                {
+                  "id": "room-080a026ee7d87df4",
+                  "name": "Shared",
+                  "sourceExact": "3161/300",
+                  "amountCents": 1054
+                },
+                {
+                  "id": "room-a49985ef4cee20bd",
+                  "name": "Second",
+                  "sourceExact": "3161/300",
+                  "amountCents": 1053
+                },
+                {
+                  "id": "room-0edb417272684f9e",
+                  "name": "Third",
+                  "sourceExact": "3161/300",
+                  "amountCents": 1054
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "obligations": [
+    {
+      "id": "legacy-import-debt:import-2-provider-2:resident-a978a11625b107d1:resident-a6e4499710422d54",
+      "settlementId": "legacy-invoice:import-2-provider-2",
+      "invoiceId": "import-2-provider-2",
+      "fromId": "resident-a978a11625b107d1",
+      "toId": "resident-a6e4499710422d54",
+      "amountCents": 527,
+      "originalChargeCents": 527,
+      "correctedChargeCents": 527,
+      "kind": "charge",
+      "status": "active",
+      "sourceEvidence": {
+        "kind": "imported-obligation",
+        "target": "import-2-provider-2"
+      }
+    },
+    {
+      "id": "legacy-import-debt:import-2-provider-2:resident-f4825a15bf7554db:resident-a6e4499710422d54",
+      "settlementId": "legacy-invoice:import-2-provider-2",
+      "invoiceId": "import-2-provider-2",
+      "fromId": "resident-f4825a15bf7554db",
+      "toId": "resident-a6e4499710422d54",
+      "amountCents": 527,
+      "originalChargeCents": 527,
+      "correctedChargeCents": 527,
+      "kind": "charge",
+      "status": "active",
+      "sourceEvidence": {
+        "kind": "imported-obligation",
+        "target": "import-2-provider-2"
+      }
+    },
+    {
+      "id": "legacy-import-debt:import-2-provider-2:resident-75163f6ac0fefb28:resident-a6e4499710422d54",
+      "settlementId": "legacy-invoice:import-2-provider-2",
+      "invoiceId": "import-2-provider-2",
+      "fromId": "resident-75163f6ac0fefb28",
+      "toId": "resident-a6e4499710422d54",
+      "amountCents": 1054,
+      "originalChargeCents": 1054,
+      "correctedChargeCents": 1054,
+      "kind": "charge",
+      "status": "active",
+      "sourceEvidence": {
+        "kind": "imported-obligation",
+        "target": "import-2-provider-2"
+      }
+    }
+  ],
+  "payments": [
+    {
+      "id": "historical-payment",
+      "kind": "provider",
+      "sourceKind": "importedProviderPayments",
+      "legacyId": "historical-payment",
+      "status": "confirmed",
+      "fromId": "resident-a6e4499710422d54",
+      "invoiceId": "import-2-provider-2",
+      "amountCents": 3161,
+      "paidOn": "2025-02-18",
+      "recordedBy": "resident-a6e4499710422d54",
+      "reference": "",
+      "history": [
+        {
+          "actor": "resident-a6e4499710422d54",
+          "revision": 4,
+          "status": "confirmed",
+          "reason": ""
+        }
+      ],
+      "sourceEvidence": {
+        "record": {
+          "id": "historical-payment",
+          "billId": "import-2-provider-2",
+          "payerId": "resident-a6e4499710422d54",
+          "amountCents": 3161,
+          "paidOn": "2025-02-18",
+          "reference": "",
+          "status": "confirmed",
+          "recordedBy": "resident-a6e4499710422d54",
+          "source": "owner-recorded-history"
+        }
+      }
+    },
+    {
+      "id": "historical-transfer",
+      "kind": "owner-reconciled",
+      "sourceKind": "historicalReconciliations",
+      "legacyId": "historical-transfer",
+      "status": "reversed",
+      "fromId": "resident-a978a11625b107d1",
+      "toId": "resident-a6e4499710422d54",
+      "amountCents": 1,
+      "paidOn": "2025-02-20",
+      "recordedBy": "resident-a6e4499710422d54",
+      "reference": "",
+      "reason": "Synthetic reconciliation",
+      "history": [
+        {
+          "actor": "resident-a6e4499710422d54",
+          "revision": 5,
+          "status": "reconciled",
+          "reason": "Synthetic reconciliation"
+        },
+        {
+          "actor": "resident-a6e4499710422d54",
+          "revision": 6,
+          "status": "reversed",
+          "reason": "Synthetic reversal"
+        }
+      ],
+      "sourceEvidence": {
+        "record": {
+          "id": "historical-transfer",
+          "fromId": "resident-a978a11625b107d1",
+          "toId": "resident-a6e4499710422d54",
+          "amountCents": 1,
+          "paidOn": "2025-02-20",
+          "allocations": [
+            {
+              "billId": "import-2-provider-2",
+              "amountCents": 1
+            }
+          ],
+          "reason": "Synthetic reconciliation",
+          "reference": "",
+          "source": "owner-reconciled",
+          "status": "reversed",
+          "recordedBy": "resident-a6e4499710422d54"
+        }
+      }
+    }
+  ],
+  "paymentAllocations": [
+    {
+      "id": "legacy-allocation:historical-transfer:0",
+      "paymentId": "historical-transfer",
+      "obligationId": "legacy-import-debt:import-2-provider-2:resident-a978a11625b107d1:resident-a6e4499710422d54",
+      "amountCents": 1,
+      "reviewedChargeCents": 527,
+      "sourceEvidence": {
+        "record": {
+          "billId": "import-2-provider-2",
+          "amountCents": 1
+        },
+        "order": 0
+      }
+    }
+  ],
+  "loginIdentities": [],
+  "notifications": [],
+  "commandHistory": [
+    {
+      "id": "legacy-audit:0",
+      "kind": "legacy-audit",
+      "actorId": "resident-a6e4499710422d54",
+      "type": "importWorkbook",
+      "revision": 1,
+      "reason": "",
+      "beforeJson": {
+        "sourceFingerprint": "",
+        "periods": 0,
+        "claims": 0,
+        "providerPayments": 0,
+        "reconciliations": 0
+      },
+      "afterJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 0,
+        "providerPayments": 0,
+        "reconciliations": 0
+      },
+      "sourceEvidence": {
+        "record": {
+          "target": "workbook-household"
+        },
+        "fields": [
+          "revision",
+          "actor",
+          "type",
+          "target",
+          "reason",
+          "before",
+          "after"
+        ],
+        "order": 0
+      }
+    },
+    {
+      "id": "legacy-audit:1",
+      "kind": "legacy-audit",
+      "actorId": "resident-a6e4499710422d54",
+      "type": "applyImportedRoomSplits",
+      "revision": 2,
+      "reason": "",
+      "beforeJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 0,
+        "providerPayments": 0,
+        "reconciliations": 0
+      },
+      "afterJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 0,
+        "providerPayments": 0,
+        "reconciliations": 0
+      },
+      "sourceEvidence": {
+        "record": {
+          "target": "import-2-provider-2"
+        },
+        "fields": [
+          "revision",
+          "actor",
+          "type",
+          "target",
+          "reason",
+          "before",
+          "after"
+        ],
+        "order": 1
+      }
+    },
+    {
+      "id": "legacy-audit:2",
+      "kind": "legacy-audit",
+      "actorId": "resident-a6e4499710422d54",
+      "type": "finalizeImportedInvoices",
+      "revision": 3,
+      "reason": "",
+      "beforeJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 0,
+        "providerPayments": 0,
+        "reconciliations": 0
+      },
+      "afterJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 1,
+        "providerPayments": 0,
+        "reconciliations": 0
+      },
+      "sourceEvidence": {
+        "record": {
+          "target": "import-2-provider-2"
+        },
+        "fields": [
+          "revision",
+          "actor",
+          "type",
+          "target",
+          "reason",
+          "before",
+          "after"
+        ],
+        "order": 2
+      }
+    },
+    {
+      "id": "legacy-audit:3",
+      "kind": "legacy-audit",
+      "actorId": "resident-a6e4499710422d54",
+      "type": "recordImportedPayment",
+      "revision": 4,
+      "reason": "",
+      "beforeJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 1,
+        "providerPayments": 0,
+        "reconciliations": 0
+      },
+      "afterJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 1,
+        "providerPayments": 1,
+        "reconciliations": 0
+      },
+      "sourceEvidence": {
+        "record": {
+          "target": "historical-payment"
+        },
+        "fields": [
+          "revision",
+          "actor",
+          "type",
+          "target",
+          "reason",
+          "before",
+          "after"
+        ],
+        "order": 3
+      }
+    },
+    {
+      "id": "legacy-audit:4",
+      "kind": "legacy-audit",
+      "actorId": "resident-a6e4499710422d54",
+      "type": "recordHistoricalReconciliation",
+      "revision": 5,
+      "reason": "Synthetic reconciliation",
+      "beforeJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 1,
+        "providerPayments": 1,
+        "reconciliations": 0
+      },
+      "afterJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 1,
+        "providerPayments": 1,
+        "reconciliations": 1
+      },
+      "sourceEvidence": {
+        "record": {
+          "target": "historical-transfer"
+        },
+        "fields": [
+          "revision",
+          "actor",
+          "type",
+          "target",
+          "reason",
+          "before",
+          "after"
+        ],
+        "order": 4
+      }
+    },
+    {
+      "id": "legacy-audit:5",
+      "kind": "legacy-audit",
+      "actorId": "resident-a6e4499710422d54",
+      "type": "reverseHistoricalReconciliation",
+      "revision": 6,
+      "reason": "Synthetic reversal",
+      "beforeJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 1,
+        "providerPayments": 1,
+        "reconciliations": 1
+      },
+      "afterJson": {
+        "sourceFingerprint": "import-v1-1a28e8275c55fbcd",
+        "periods": 2,
+        "claims": 1,
+        "providerPayments": 1,
+        "reconciliations": 1
+      },
+      "sourceEvidence": {
+        "record": {
+          "target": "historical-transfer"
+        },
+        "fields": [
+          "revision",
+          "actor",
+          "type",
+          "target",
+          "reason",
+          "before",
+          "after"
+        ],
+        "order": 5
+      }
+    },
+    {
+      "id": "legacy-receipt:command-1",
+      "kind": "legacy-receipt",
+      "commandId": "command-1",
+      "actorId": "resident-a6e4499710422d54",
+      "revision": 1,
+      "requestJson": "{\"householdId\":\"workbook-household\",\"sourceFingerprint\":\"import-v1-1a28e8275c55fbcd\",\"type\":\"importWorkbook\"}",
+      "resultJson": {
+        "commandId": "command-1",
+        "revision": 1
+      }
+    },
+    {
+      "id": "legacy-receipt:command-2",
+      "kind": "legacy-receipt",
+      "commandId": "command-2",
+      "actorId": "resident-a6e4499710422d54",
+      "revision": 2,
+      "requestJson": "{\"householdId\":\"workbook-household\",\"roomSplits\":{\"room-080a026ee7d87df4\":{\"resident-a978a11625b107d1\":1,\"resident-f4825a15bf7554db\":1}},\"targets\":[{\"invoiceId\":\"import-2-provider-2\",\"periodId\":\"history-2\"}],\"type\":\"applyImportedRoomSplits\"}",
+      "resultJson": {
+        "commandId": "command-2",
+        "revision": 2
+      }
+    },
+    {
+      "id": "legacy-receipt:command-3",
+      "kind": "legacy-receipt",
+      "commandId": "command-3",
+      "actorId": "resident-a6e4499710422d54",
+      "revision": 3,
+      "requestJson": "{\"householdId\":\"workbook-household\",\"targets\":[{\"invoiceId\":\"import-2-provider-2\",\"periodId\":\"history-2\"}],\"type\":\"finalizeImportedInvoices\"}",
+      "resultJson": {
+        "commandId": "command-3",
+        "revision": 3
+      }
+    },
+    {
+      "id": "legacy-receipt:command-4",
+      "kind": "legacy-receipt",
+      "commandId": "command-4",
+      "actorId": "resident-a6e4499710422d54",
+      "revision": 4,
+      "requestJson": "{\"claimId\":\"import-2-provider-2\",\"householdId\":\"workbook-household\",\"id\":\"historical-payment\",\"paidOn\":\"2025-02-18\",\"payerId\":\"resident-a6e4499710422d54\",\"type\":\"recordImportedPayment\"}",
+      "resultJson": {
+        "commandId": "command-4",
+        "revision": 4
+      }
+    },
+    {
+      "id": "legacy-receipt:command-5",
+      "kind": "legacy-receipt",
+      "commandId": "command-5",
+      "actorId": "resident-a6e4499710422d54",
+      "revision": 5,
+      "requestJson": "{\"allocations\":[{\"amountCents\":1,\"billId\":\"import-2-provider-2\"}],\"fromId\":\"resident-a978a11625b107d1\",\"householdId\":\"workbook-household\",\"id\":\"historical-transfer\",\"paidOn\":\"2025-02-20\",\"reason\":\"Synthetic reconciliation\",\"toId\":\"resident-a6e4499710422d54\",\"type\":\"recordHistoricalReconciliation\"}",
+      "resultJson": {
+        "commandId": "command-5",
+        "revision": 5
+      }
+    },
+    {
+      "id": "legacy-receipt:command-6",
+      "kind": "legacy-receipt",
+      "commandId": "command-6",
+      "actorId": "resident-a6e4499710422d54",
+      "revision": 6,
+      "requestJson": "{\"householdId\":\"workbook-household\",\"id\":\"historical-transfer\",\"reason\":\"Synthetic reversal\",\"type\":\"reverseHistoricalReconciliation\"}",
+      "resultJson": {
+        "commandId": "command-6",
+        "revision": 6
+      }
+    }
+  ]
+}

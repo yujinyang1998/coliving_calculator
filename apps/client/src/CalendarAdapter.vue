@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch, nextTick } from 'vue';
+import { ref, computed, onMounted, watch, nextTick, inject } from 'vue';
 import PrimeCalendar from 'primevue/calendar';
 import { toLocalDate, fromLocalDate, normalizeDates } from './calendar-selection.js';
 import { validDate } from './date-options.js';
@@ -9,6 +9,7 @@ const props = defineProps({ modelValue: { type: Array, default: () => [] }, mult
   min: { type: String, default: '1900-01-01' }, max: { type: String, default: '2100-12-31' },
   initial: { type: String, default: '2026-10-01' }, rangeStart: String, rangeEnd: String });
 const emit = defineEmits(['update:modelValue']);
+const billingReadOnly = inject('billingReadOnly', ref(false));
 const error = ref('');
 const calendar = ref(null), visibleMonth = ref('');
 const minimumDate = computed(() => toLocalDate(props.min));
@@ -16,6 +17,7 @@ const maximumDate = computed(() => toLocalDate(props.max));
 const dateModel = computed(() => props.multiple ? props.modelValue.map(toLocalDate)
   : props.modelValue[0] ? toLocalDate(props.modelValue[0]) : null);
 function dateChange(value) {
+  if (billingReadOnly.value) return;
   try {
     const dates = (Array.isArray(value) ? value : value ? [value] : []).filter(Boolean).map(fromLocalDate);
     const clean = normalizeDates(dates, props.min, props.max);
@@ -45,7 +47,7 @@ watch(() => [calendar.value?.currentYear, calendar.value?.currentMonth], ([year,
 });
 </script>
 <template>
-  <view class="calendar-adapter" data-library="primevue">
+  <view class="calendar-adapter" data-library="primevue" :inert="billingReadOnly ? true : undefined">
     <span class="calendar-announcement" role="status" aria-live="polite">{{ visibleMonth }}</span>
     <PrimeCalendar ref="calendar" :model-value="dateModel" :selection-mode="multiple ? 'multiple' : 'single'" inline :pt="passThrough"
       :min-date="minimumDate" :max-date="maximumDate"

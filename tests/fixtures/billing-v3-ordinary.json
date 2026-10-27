@@ -1,0 +1,337 @@
+{
+  "modelVersion": 3,
+  "household": {
+    "id": "demo-household",
+    "revision": 0,
+    "primaryOwnerId": "A",
+    "name": "Household",
+    "currency": "SGD",
+    "writesPaused": false,
+    "roomNames": {},
+    "policies": {
+      "electricity": {
+        "method": "room-max-days",
+        "splitA": 1,
+        "splitB": 1
+      },
+      "water": {
+        "method": "person-days",
+        "splitA": 1,
+        "splitB": 1
+      },
+      "gas": {
+        "method": "person-days",
+        "splitA": 1,
+        "splitB": 1
+      },
+      "refuse": {
+        "method": "equal-rooms",
+        "splitA": 1,
+        "splitB": 1
+      },
+      "internet": {
+        "method": "equal-people",
+        "splitA": 1,
+        "splitB": 1
+      }
+    },
+    "entryPresets": [],
+    "checklistTemplate": [],
+    "sourceFingerprint": "",
+    "sourceEvidence": {
+      "head": {
+        "id": "demo-household",
+        "createdBy": "A",
+        "primaryOwnerId": "A",
+        "revision": 0,
+        "policies": {
+          "electricity": {
+            "method": "room-max-days",
+            "splitA": 1,
+            "splitB": 1
+          },
+          "water": {
+            "method": "person-days",
+            "splitA": 1,
+            "splitB": 1
+          },
+          "gas": {
+            "method": "person-days",
+            "splitA": 1,
+            "splitB": 1
+          },
+          "refuse": {
+            "method": "equal-rooms",
+            "splitA": 1,
+            "splitB": 1
+          },
+          "internet": {
+            "method": "equal-people",
+            "splitA": 1,
+            "splitB": 1
+          }
+        },
+        "schemaVersion": 5,
+        "entryPresets": [],
+        "importedSourceFingerprint": ""
+      },
+      "memberOrder": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "residentOrder": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    }
+  },
+  "members": [
+    {
+      "id": "A",
+      "name": "Alex",
+      "role": "owner",
+      "active": true,
+      "current": true,
+      "roomId": "shared",
+      "legacyResidentId": "A",
+      "sourceEvidence": {
+        "resident": {
+          "id": "A",
+          "name": "Alex",
+          "accountId": "A",
+          "roomId": "shared"
+        },
+        "member": {
+          "id": "A",
+          "role": "owner",
+          "active": true
+        }
+      },
+      "legacyActorId": "A"
+    },
+    {
+      "id": "B",
+      "name": "Blair",
+      "role": "owner",
+      "active": true,
+      "current": true,
+      "roomId": "shared",
+      "legacyResidentId": "B",
+      "sourceEvidence": {
+        "resident": {
+          "id": "B",
+          "name": "Blair",
+          "accountId": "B",
+          "roomId": "shared"
+        },
+        "member": {
+          "id": "B",
+          "role": "owner",
+          "active": true
+        }
+      },
+      "legacyActorId": "B"
+    },
+    {
+      "id": "C",
+      "name": "Casey",
+      "role": "resident",
+      "active": true,
+      "current": true,
+      "roomId": "room-C",
+      "legacyResidentId": "C",
+      "sourceEvidence": {
+        "resident": {
+          "id": "C",
+          "name": "Casey",
+          "accountId": "C",
+          "roomId": "room-C"
+        },
+        "member": {
+          "id": "C",
+          "role": "resident",
+          "active": true
+        }
+      },
+      "legacyActorId": "C"
+    },
+    {
+      "id": "D",
+      "name": "Drew",
+      "role": "resident",
+      "active": true,
+      "current": true,
+      "roomId": "room-D",
+      "legacyResidentId": "D",
+      "sourceEvidence": {
+        "resident": {
+          "id": "D",
+          "name": "Drew",
+          "accountId": "D",
+          "roomId": "room-D"
+        },
+        "member": {
+          "id": "D",
+          "role": "resident",
+          "active": true
+        }
+      },
+      "legacyActorId": "D"
+    }
+  ],
+  "attendance": [
+    {
+      "id": "legacy-count:water:A",
+      "memberId": "A",
+      "mode": "count",
+      "sourceBillId": "water",
+      "start": "2026-01-01",
+      "end": "2026-01-31",
+      "days": 30,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "ordinary-count"
+      }
+    },
+    {
+      "id": "legacy-count:water:B",
+      "memberId": "B",
+      "mode": "count",
+      "sourceBillId": "water",
+      "start": "2026-01-01",
+      "end": "2026-01-31",
+      "days": 30,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "ordinary-count"
+      }
+    },
+    {
+      "id": "legacy-count:water:C",
+      "memberId": "C",
+      "mode": "count",
+      "sourceBillId": "water",
+      "start": "2026-01-01",
+      "end": "2026-01-31",
+      "days": 30,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "ordinary-count"
+      }
+    },
+    {
+      "id": "legacy-count:water:D",
+      "memberId": "D",
+      "mode": "count",
+      "sourceBillId": "water",
+      "start": "2026-01-01",
+      "end": "2026-01-31",
+      "days": 30,
+      "status": "review",
+      "sourceEvidence": {
+        "kind": "ordinary-count"
+      }
+    }
+  ],
+  "billingPeriods": [
+    {
+      "id": "month:2026-01",
+      "month": "2026-01",
+      "label": "2026-01",
+      "start": "2026-01-01",
+      "end": "2026-01-31",
+      "order": 0,
+      "status": "open",
+      "checklist": [],
+      "sourceEvidence": {
+        "kind": "operational"
+      }
+    }
+  ],
+  "invoices": [],
+  "bills": [
+    {
+      "id": "water",
+      "periodId": "month:2026-01",
+      "category": "water",
+      "amount": "100.00",
+      "taxBasis": "inclusive",
+      "amountCents": 10000,
+      "start": "2026-01-01",
+      "end": "2026-01-31",
+      "participantIds": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "status": "draft",
+      "attendanceMode": "manual",
+      "sourceKind": "ordinary",
+      "createdBy": "A",
+      "lastEditedBy": "A",
+      "sourceEvidence": {
+        "record": {
+          "id": "water",
+          "billingMonth": "2026-01",
+          "category": "water",
+          "amount": "100.00",
+          "taxBasis": "inclusive",
+          "start": "2026-01-01",
+          "end": "2026-01-31",
+          "participantIds": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "status": "draft",
+          "createdBy": "A",
+          "payerId": "A",
+          "lastEditedBy": "A",
+          "paidCents": 10000,
+          "paidOn": "2026-02-01",
+          "attendanceMode": "manual"
+        }
+      }
+    }
+  ],
+  "settlements": [],
+  "obligations": [],
+  "payments": [
+    {
+      "id": "legacy-water",
+      "kind": "provider",
+      "sourceKind": "billPayments",
+      "legacyId": "legacy-water",
+      "status": "confirmed",
+      "fromId": "A",
+      "billId": "water",
+      "amountCents": 10000,
+      "paidOn": "2026-02-01",
+      "recordedBy": "A",
+      "reference": "",
+      "history": [],
+      "sourceEvidence": {
+        "record": {
+          "id": "legacy-water",
+          "billId": "water",
+          "payerId": "A",
+          "amountCents": 10000,
+          "paidOn": "2026-02-01",
+          "reference": "",
+          "status": "confirmed",
+          "recordedBy": "A"
+        }
+      }
+    }
+  ],
+  "paymentAllocations": [],
+  "loginIdentities": [],
+  "notifications": [],
+  "commandHistory": []
+}

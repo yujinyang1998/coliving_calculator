@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeInvocation, parseCpuEvidence, reportCpuEvidence } from './cloud-cpu.js';
+import { normalizeInvocation, normalizeUnmarkedInvocation, parseCpuEvidence, reportCpuEvidence } from './cloud-cpu.js';
 import { privateEvidencePath } from './capture-cloud-cpu.js';
 
 const numeric = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
@@ -18,19 +18,31 @@ export function enrichCpuEvidence(capture, analytics) {
     throw new Error('Use the successful native GraphQL sample export with explicit microsecond units.');
   }
   const checked = reportCpuEvidence(source);
-  const result = { formatVersion: 1, source: 'cloudflare-native', environment: source.environment, worker: source.worker,
+  const result = { formatVersion: 1, ...(source.apiVersion ? { apiVersion: source.apiVersion } : {}), source: 'cloudflare-native', environment: source.environment, worker: source.worker,
     deploymentId: source.deploymentId, deploymentIds: checked.deploymentIds, artifactByDeployment: checked.artifactByDeployment,
     events: source.events.map(value => ({ ...normalizeInvocation(value), eventTimestamp: Number.isSafeInteger(value.eventTimestamp) && value.eventTimestamp >= 0 ? value.eventTimestamp : null,
-      idSource: ['native', 'trace-correlation'].includes(value.idSource) ? value.idSource : null })) };
+      idSource: ['native', 'trace-correlation'].includes(value.idSource) ? value.idSource : null,
+      executionModel: ['stateless', 'stateful', 'durableObject'].includes(value.executionModel) ? value.executionModel : null,
+      entrypoint: typeof value.entrypoint === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(value.entrypoint) ? value.entrypoint : null })),
+    unmarkedInvocations: (source.unmarkedInvocations || []).map(normalizeUnmarkedInvocation) };
   if (source.capture) {
     const keys = ['stderrBytes', 'parsedObjects', 'malformedObjects', 'oversizedObjects', 'incompleteObjects', 'invocationRecords', 'ignoredRecords',
-      'ambiguousMarkers', 'conflictingActions', 'droppedRecords', 'missingCpuTime', 'missingWallTime', 'missingStatus', 'missingVersion'];
+      'ambiguousMarkers', 'conflictingActions', 'conflictingStorage', 'droppedRecords', 'missingCpuTime', 'missingWallTime', 'missingStatus', 'missingVersion', 'collectionFailures', 'unmarkedApiInvocations', 'truncatedInvocations'];
     result.capture = Object.fromEntries(keys.filter(key => numeric(source.capture[key])).map(key => [key, source.capture[key]]));
+    if (['manual', 'timeout', 'child-error', 'child-exit'].includes(source.capture.stopReason)) result.capture.stopReason = source.capture.stopReason;
+    if (source.capture.childExitCode === null || Number.isInteger(source.capture.childExitCode)) result.capture.childExitCode = source.capture.childExitCode;
+  }
+  if (result.unmarkedInvocations.length) {
+    result.capture ||= {};
+    result.capture.unmarkedApiInvocations = Math.max(result.capture.unmarkedApiInvocations || 0, result.unmarkedInvocations.length);
   }
   if (checked.quota.status === 'reported') result.quota = checked.quota.observations;
   const groups = new Map(), captured = new Map();
+  // No individual analytics attribution is safe while an unmarked native
+  // record cannot be placed in a deployment/time group at all.
+  const unresolvedUnmarked = result.unmarkedInvocations.some(event => !event.deploymentId || timestamp(event.eventTimestamp) === null);
   const diagnostics = { matched: 0, filledCpu: 0, filledWall: 0, unmatched: 0, ambiguous: 0, groupedOrSampled: 0, conflictingNativeMetrics: 0 };
-  for (const event of result.events) {
+  for (const event of [...result.events, ...result.unmarkedInvocations]) {
     const time = timestamp(event.eventTimestamp);
     if (time === null || !event.deploymentId) continue;
     const id = key(event.kind, event.deploymentId, time);
@@ -50,7 +62,7 @@ export function enrichCpuEvidence(capture, analytics) {
     if (numeric(event.cpuTime) && numeric(event.wallTime)) continue;
     const time = timestamp(event.eventTimestamp), id = key(event.kind, event.deploymentId, time), rows = groups.get(id) || [];
     if (time === null || !event.deploymentId || !rows.length) { diagnostics.unmatched++; continue; }
-    if (rows.length !== 1 || captured.get(id)?.length !== 1) { diagnostics.ambiguous++; continue; }
+    if (unresolvedUnmarked || rows.length !== 1 || captured.get(id)?.length !== 1 || captured.has(key(null, event.deploymentId, time))) { diagnostics.ambiguous++; continue; }
     const row = rows[0];
     if (row.sum?.requests !== 1 || row.avg?.sampleInterval !== 1) { diagnostics.groupedOrSampled++; continue; }
     const quantiles = row.quantiles || {}, cpu = event.kind === 'gateway' ? row.max?.cpuTime : quantiles.cpuTimeP50;
@@ -58,6 +70,9 @@ export function enrichCpuEvidence(capture, analytics) {
       diagnostics.conflictingNativeMetrics++; continue;
     }
     if (event.outcome === 'ok' && row.dimensions.status !== 'success') { diagnostics.conflictingNativeMetrics++; continue; }
+    if (numeric(event.cpuTime) && event.cpuTime !== cpu / 1000 || numeric(event.wallTime) && event.wallTime !== row.max.wallTime / 1000) {
+      diagnostics.conflictingNativeMetrics++; continue;
+    }
     if (!numeric(event.cpuTime)) { event.cpuTime = cpu / 1000; diagnostics.filledCpu++; }
     if (!numeric(event.wallTime)) { event.wallTime = row.max.wallTime / 1000; diagnostics.filledWall++; }
     event.metricSource = 'cloudflare-graphql-single-request';

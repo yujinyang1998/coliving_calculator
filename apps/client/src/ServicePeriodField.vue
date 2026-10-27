@@ -6,7 +6,7 @@ import { validDate } from './date-options.js';
 import { rangeErrors, rangeSummary } from './date-range.js';
 import { currentDateInputValue } from './date-field-state.js';
 import { todayInSingapore } from './singapore-date.js';
-import { validMonth } from '../../../packages/application/billing-month.js';
+import { validMonth } from '../../../packages/billing-v3/billing-month.js';
 const props=defineProps({start:String,end:String,billingMonth:String,id:{type:String,default:'service-period'},error:String});
 const emit=defineEmits(['update:start','update:end']);
 const calendarOpen=ref(false), touched=ref({start:false,end:false}), editing=ref('');

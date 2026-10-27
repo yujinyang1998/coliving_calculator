@@ -4,6 +4,5 @@
   "versionName": "0.1.0",
   "versionCode": "1",
   "vueVersion": "3",
-  "uniStatistics": { "enable": false },
-  "mp-weixin": { "appid": "touristappid", "usingComponents": true, "setting": { "urlCheck": true } }
+  "uniStatistics": { "enable": false }
 }

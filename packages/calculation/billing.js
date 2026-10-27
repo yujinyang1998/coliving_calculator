@@ -1,4 +1,4 @@
-import { eligibleDays } from './settlement.js';
+import { eligibleDays } from './dates.js';
 
 const defaults = Object.freeze({ electricity: 'room-max-days', water: 'person-days',
   gas: 'person-days', refuse: 'equal-rooms', internet: 'equal-people' });

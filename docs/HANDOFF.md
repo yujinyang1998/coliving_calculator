@@ -1,0 +1,206 @@
+# Cross-computer handoff — 28 October 2026 (Singapore)
+
+This is a work-in-progress checkpoint for `codex/checkpoint-v3-cleanup-20261028`.
+It is not production release approval. Read [CLINE.md](../CLINE.md),
+[release status](V3_ONLY_RELEASE.md), [database maintenance](DATABASE.md) and
+[capacity policy](BILLING_V3_FREE_CAPACITY.md) before continuing.
+
+## Resume on another computer
+
+Use Node.js 24.16.0 to reproduce the existing private harness environment
+(the package permits Node 24 or newer; observed built-in Undici was 7.25.0).
+
+~~~text
+git clone -c core.autocrlf=false --branch codex/checkpoint-v3-cleanup-20261028 https://github.com/yujinyang1998/coliving_calculator.git
+cd coliving_calculator
+npm ci
+npm ci --prefix apps/client
+npm test
+npm run build:web
+npm run dev
+~~~
+
+The clone setting preserves the exact source bytes used by the private release
+hashes. Keep existing line endings when comparing this checkpoint with its pins.
+
+Local development serves the fictional frontend at `127.0.0.1:5173` and API at
+port `5184`, using the real v3 API, repository, workflow and D1 schema. It needs
+no hosted credentials. `npm run dev:web` is equivalent. Local data persists in
+`.wrangler/local-billing-v3`; preserve the existing dataset if copying it.
+Stop the server before `npm run dev:reset`, which resets only that fictional data.
+
+Hosted continuation also needs private files that are deliberately absent from
+GitHub. Securely access the existing OneDrive workspace or transfer these
+separately, preserving their relative paths:
+
+- Root `.env` with the already approved hosted identities; never commit it.
+- `.private/firebase/` and `.private/deploy-configs/` for active target configuration.
+- `.private/current-v3/` for current backups, retained evidence, private runners,
+  release decisions and the classified purge tooling.
+- The retained capacity declaration
+  `.private/development-capacity-20261026-01/local-input-b6742f10-2f1-platform-input.json`.
+- Any other exact evidence files referenced by the retained catalogues. Original
+  source workbooks stay private; ordinary local development does not need them.
+
+A private transfer inventory is saved at
+`.private/current-v3/checkpoints/20261028/private-transfer-manifest.json`.
+It lists the current evidence/configuration paths without packaging their contents.
+
+Provider CLI authentication is machine-local. Sign in on the new computer as
+needed, then verify the actual account and target before hosted operations.
+Do not invent missing private evidence or replace missing observations with zero.
+
+## Approved outcome and completed implementation
+
+Make v3 the sole implementation, combined with the pending startup/loading work.
+Preserve every current v3 record and feature: imported history, attendance,
+reconciliation, identity aliases, source evidence, immutable snapshots and
+payment history. Keep Git history and the `bv3_` physical table names.
+
+- Worker routes directly to v3. Legacy APIs/repositories/UI, Access paths,
+  IndexedDB preview recovery and Weixin tooling are removed from active graphs.
+- Shared calculation, fingerprint and invoice-preset functions preserve the
+  existing formulas and outputs. Historical `kind: "legacy"` is a valid current
+  v3 record type and must remain.
+- Fictional persistent local development, development-only account selection,
+  hosted-build exclusion, labels and exact reset tooling are implemented.
+- Current backup/capture, guarded baseline adoption, forward cleanup, isolated
+  native D1 recovery, original-staging retirement and selective purge tools exist.
+- The schema has 13 application tables, 24 indexes and 10 triggers: 47 application
+  schema objects. Platform tables and `d1_migrations` are additional bookkeeping.
+- Existing v3 staging adopted the three verified baseline receipts and the
+  cleanup migration without changing current records. It had no legacy tables.
+- A fresh `npm test` at this checkpoint passed all 436 tests. Web build and
+  staging deployment checks passed earlier for the pinned application source.
+  These checks do not complete the pending hosted release gates.
+
+The startup cache stores only bounded raw startup rows: 64 entries / 16 MiB
+estimated retained strings per D1 binding. Every request still freshly checks
+primary identity, membership, revision and pause state. Commands and backups
+bypass the cache. Local native D1 evidence showed 86→6 rows for an 80-period read.
+
+## Last observed hosted state
+
+Reinspect live state before relying on these observations:
+
+| Item | Last observed value |
+| --- | --- |
+| V3 staging Worker | `coliving-calculator-v3-staging` |
+| Staging deployment | `a5cfa37a-29e8-461c-8b7d-64d5c71f9511` |
+| Application source SHA-256 | `0f2e472b39bbe428f95a5c66c80b430a28ad052e71b1d4d3b0fa2870fb4455e4` |
+| Native script etag | `e87ac6ef147a27e0a2f712d821b293446df52427dc58a26efe9aa59ac151a9f3` |
+| Runtime/binding SHA-256 | `4fee26671381c0771b390bd3d2d5c6c564727191314d65123bb645667c9b02eb` |
+| Staging revision | `755` |
+| Complete staging-state SHA-256 | `aaed0f59fe2e32bb1f24eb750a69682053979b22600531d2ba994188248c7a8b` |
+| Compact owner backup size | `11,671,765` bytes |
+| Production | Unchanged by this cleanup; saves enabled; no baseline adoption, pause, deployment or legacy removal |
+| Original staging / private and browser purge | Still present; no real purge performed |
+
+Production still has its 13 current tables plus 33 legacy application/provenance
+tables and `schema_metadata`: 34 legacy tables to remove. Keep both active
+Firebase projects. Retire only the original `coliving-calculator-staging` Worker,
+its exclusively owned Durable Object namespace and its D1 database, after the
+production cutover succeeds.
+
+The saved genuine revision-755 owner backup is under
+`.private/current-v3/release-20261026/backup-encoding-comparison-01/baseline755-owner-backup-02.json`.
+Its file SHA-256 is
+`1fdc48256d185b7d0dc87cab9cad56561359baabbe24a00d86ff539a321e8dda`.
+It is not a fresh paused-production recovery capture.
+
+## Verification status and bounded blocker
+
+Private evidence is under `.private/current-v3/release-20261026/`.
+Study 11 passed 740 browser measurements and 426 financial checks, then failed
+while reading an owner backup at the unchanged 15-second deadline. Its 21
+confirmed synthetic staging commands advanced revision 734→755. No uncertain
+write or command replay occurred. The second full and both manual cohorts did
+not run. All five collectors closed. Its 103 frozen files and 70 application
+files were unchanged at closure (`study-11-closure-root-01.json`).
+
+Short backup comparisons, including another Internet connection, default versus
+identity encoding and two freshly resolved IPv4 destinations, completed exact
+state checks with zero writes. One earlier comparison captured an actual early
+connection reset. None establishes the cause or supplies release coverage.
+Transport experiments are closed at the user's direction to avoid spending too
+long on this issue; no broader release waiver was granted.
+
+A Cloudflare incident overlapped the final study-11 failure and was resolved at
+15:12 UTC on 27 October (23:12 Singapore). Applicability to this computer is
+unproven, and earlier failures predate that incident. The stored public incident
+record is `backup-observability-01/public-cloudflare-incident-01.json`.
+
+The latest necessary staging capture also failed during the owner backup read
+at its existing 30-second deadline, around 16:12 UTC on 27 October. Its native
+pair (`83dc3491-3e7a-4c32-9430-85fc11fc29ba`) recorded gateway CPU/wall 1/1,124 ms,
+HTTP 200/canceled, and object CPU/wall 348/29,802 ms, canceled with no final status;
+D1 writes were zero. Evidence is `staging-recovery-755-01/native-capture01.json`.
+The collector closed at 16:14:08 UTC. The capture subdirectory is empty and no
+native restore proof was created. Production was not touched.
+
+Study 12 is an unfinished private draft at `capacity-runner-12/`: 55 files
+(52 `.mjs`, README and two JSON source templates). Ten focused offline tests
+passed; its full suite was not run. Candidate/scope/source pins, diagnostic
+inputs, retained manifest, prior catalogue and fixed manifest were not installed.
+Nothing was frozen or executed, and it created no hosted traffic or writes.
+Draft targets are `full121`, `full122`, `paced121` and `burst121`, starting from
+revision 755. Inspect the draft before using it; do not resume it blindly.
+
+The public merge limit is 30 capture inputs. The draft's 17 retained captures
+plus 10 mandatory cold captures leave only three rolling-capture slots. Resolve
+this before freezing without dropping raw evidence; the cap was not changed.
+The proposed `release-assessment-12-01/` adapter was not implemented: that folder
+does not exist, and no adapter tests ran. Only read-only design notes exist.
+The adapter still needs real CLI hash bindings, complete cohort checks, explicit
+canceled/200 body-proof qualification and a truthful temporary-Paid-plan assessment.
+
+## Decisions that still bind continuation
+
+- Gateway maximum CPU may be **11 ms inclusive** for the unchanged release.
+  Gateway P95 stays below 5 ms, object CPU below 1,000 ms, and all other limits stay.
+- Completed corrected cohorts may determine request errors while every failed
+  attempt and every observed CPU timing remains retained and checked. Missing
+  status/timing/body evidence is never inferred.
+- Keep all Free numerical quotas, actual account consumption, reserves, fivefold
+  headroom and 30-day storage growth formulas; never subtract consumed test traffic.
+- Workers Paid is temporary development/testing headroom, canceled effective
+  23 November 2026. Normal production must fit Free thereafter. Record the actual
+  Paid plan truthfully; the plan-predicate assessment is unfinished.
+- Keep the provider/community diagnostic report local. No public support message
+  was authorized. No new timeout, privacy, preservation or backup/restore waiver exists.
+- Keep prior artifacts separate. In particular, earlier `6add` and current `E87`
+  provider etags remain distinct despite identical exported module bytes. Prior
+  successes provide no coverage for a changed artifact.
+
+## Four remaining release stages
+
+1. Complete fresh staging financial, authentication, browser/performance, native
+   CPU and whole-account Free-capacity checks for one pinned artifact. Finish
+   the assessment adapter, retaining original strict reports and exact CLI/input
+   hash dependencies. Obtain fresh complete Firebase usage, quotas and plan evidence.
+2. Capture production's 13 current tables, adopt only the exactly verified
+   baseline, pause saves with the household revision guard, recapture all raw
+   values/ordinals/identities/snapshots and prove restoration into empty local D1.
+3. Deploy the verified build, check authenticated reads, transactionally remove
+   exactly the 34 legacy tables and obsolete receipts, prove identical paused
+   current data/schema, current receipts and zero foreign-key errors, then resume.
+4. Retire original staging, apply the classified private-file and exact reachable-
+   browser purge, and publish the final actual environment/table inventory.
+
+Use [DATABASE.md](DATABASE.md) for the guarded commands and fresh-proof limits.
+Use `npm run deploy:v3:production`, which injects the matching private Firebase
+configuration; a direct upload of the public template omits required bindings.
+Finish staging asset/evidence capture before a production build overwrites the
+shared build output. Never blindly resume old controllers or replay interrupted
+commands. Reinspect actual state and create new evidence/output names.
+
+The prepared purge manifest is
+`.private/current-v3/purge/manifest-required-evidence-01.json`: 7,691 eligible
+files / 456,491,220 bytes, 189 preserved files and 24 eligible links; dry-run only.
+Its copied executor requires that explicit new manifest path. A fresh production
+and retirement proof gate is still required before real Apply. Preserve original
+workbooks, active credentials, current v3 recovery and required release evidence.
+
+If any production step fails, stop destructive follow-up work. Resume saves only
+after proving compatible deployed v3 code/database state and fresh recovery guards.
+Never restore an old-model application over current v3 data or create a legacy archive.

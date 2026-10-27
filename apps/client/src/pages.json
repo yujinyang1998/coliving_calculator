@@ -20,11 +20,15 @@
     },
     {
       "path": "pages/bill-detail/index",
-      "style": { "navigationBarTitleText": "Bill details" }
+      "style": {
+        "navigationBarTitleText": "Bill details"
+      }
     },
     {
       "path": "pages/invoice-detail/index",
-      "style": { "navigationBarTitleText": "Invoice details" }
+      "style": {
+        "navigationBarTitleText": "Invoice details"
+      }
     },
     {
       "path": "pages/splitting/index",
@@ -57,39 +61,9 @@
       }
     },
     {
-      "path": "pages/households/index",
-      "style": {
-        "navigationBarTitleText": "My households"
-      }
-    },
-    {
-      "path": "pages/household-add/index",
-      "style": {
-        "navigationBarTitleText": "Create household"
-      }
-    },
-    {
-      "path": "pages/join/index",
-      "style": {
-        "navigationBarTitleText": "Join household"
-      }
-    },
-    {
       "path": "pages/login/index",
       "style": {
         "navigationBarTitleText": "Login"
-      }
-    },
-    {
-      "path": "pages/register/index",
-      "style": {
-        "navigationBarTitleText": "Register"
-      }
-    },
-    {
-      "path": "pages/recovery/index",
-      "style": {
-        "navigationBarTitleText": "Account recovery"
       }
     },
     {

@@ -2,7 +2,7 @@
 
 Apply these skills to business logic first: bill data/dates, eligible days, costs,
 member/household totals, payer reimbursements and database correctness. Use the UI
-skill for a minimal responsive uni-app webpage/mobile interface. WeChat is deferred.
+skill for the responsive uni-app/Vue website. Weixin support is retired.
 Pinned, locally adapted third-party guidance is not a product roadmap and is
 preserved during product-documentation updates. Installation adaptations are listed below.
 

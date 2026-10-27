@@ -1,4 +1,4 @@
-import { eligibleDays } from './settlement.js';
+import { eligibleDays } from './dates.js';
 export const manualMethods = ['person-days', 'room-max-days', 'equal-rooms', 'equal-people'];
 export function amountCents(amount, taxBasis = 'inclusive') {
   if (typeof amount !== 'string' || !/^\d{1,7}(\.\d{1,2})?$/.test(amount) || !['inclusive', 'exclusive'].includes(taxBasis)) throw new Error('Invalid amount or GST basis');

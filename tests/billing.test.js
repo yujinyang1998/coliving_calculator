@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateBilling } from '../packages/calculation/billing.js';
-import { summarizeSettlement } from '../packages/calculation/settlement.js';
 
 const stay = (start, end) => ({ start: `2026-01-${start}`, end: `2026-01-${end}` });
 function sample() {
@@ -17,7 +16,7 @@ function sample() {
   };
 }
 
-test('presence charges reconcile with explainable exact quotas and settlement', () => {
+test('presence charges reconcile with explainable exact quotas', () => {
   const input = sample(), before = structuredClone(input);
   const result = calculateBilling(input);
   assert.deepEqual(result.bills[0].shares, { a: 501, b: 250, c: 250 });
@@ -25,9 +24,6 @@ test('presence charges reconcile with explainable exact quotas and settlement', 
   assert.equal(result.bills[0].lines[0].roundingAdjustmentCents, 1);
   assert.deepEqual(result.rooms, [{ id: 'shared', amountCents: 751 }, { id: 'single', amountCents: 250 }]);
   assert.equal(result.totalCents, 1001);
-  const settlement = summarizeSettlement({ members: input.members.map(m => m.id), bills: result.bills,
-    billPayments: [{ id: 'p', billId: 'water', payerId: 'a', paidOn: '2026-01-12', amountCents: 1001 }], reimbursements: [] });
-  assert.equal(settlement.members[0].receivableCents, 500);
   assert.deepEqual(input, before);
   assert.doesNotThrow(() => JSON.stringify(result));
 });

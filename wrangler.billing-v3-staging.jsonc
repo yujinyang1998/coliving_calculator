@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "coliving-calculator-v3-staging",
+  "account_id": "c9d3f72f5fb5c3a9a49c36259bfb50ae",
+  "main": "apps/api/worker.js",
+  "compatibility_date": "2026-10-12",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "redact_query_string": true, "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 } },
+  "vars": {
+    "APP_ORIGIN": "https://coliving-calculator-v3-staging.yujinyang1998.workers.dev",
+    "APP_ENV": "staging",
+    "AUTH_PROVIDER": "firebase",
+    "FIREBASE_PROJECT_ID": "coliving-auth-staging",
+    "BILLING_MODEL": "v3"
+  },
+  "assets": { "directory": "apps/client/dist/build/h5", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api", "/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "HOUSEHOLD_API", "class_name": "HouseholdApi" }] },
+  "migrations": [{ "tag": "household-api-v1", "new_sqlite_classes": ["HouseholdApi"] }],
+  "d1_databases": [{ "binding": "DB", "database_name": "coliving-calculator-billing-v3-staging", "database_id": "a715fda2-e2a5-4f2e-aa7b-ceeb8a9e1ebc", "migrations_dir": "database/billing-v3" }]
+}

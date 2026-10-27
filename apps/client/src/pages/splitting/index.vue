@@ -1,4 +1,4 @@
 <script setup>
-import PageShell from '../../PageShell.vue';
+import BillingV3Entry from '../../BillingV3Entry.vue';
 </script>
-<template><PageShell section="splitting" /></template>
+<template><BillingV3Entry section="splitting" /></template>

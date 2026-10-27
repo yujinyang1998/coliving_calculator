@@ -7,21 +7,28 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test tests/calculation.test.js tests/server.test.js tests/client-model.test.js tests/api.test.js tests/settlement.test.js tests/billing.test.js tests/verification-ui.test.js tests/corrections.test.js tests/household.test.js tests/monthly-workflow.test.js tests/preview-repository.test.js tests/preview-drafts.test.js tests/option-copy.test.js tests/date-picker.test.js tests/calendar-selection.test.js tests/page-routes.test.js tests/workbook-history.test.js tests/workbook-dataset-loader.test.js tests/invoice-workflow.test.js tests/invoice-navigation.test.js tests/attendance-tasks.test.js tests/web-mobile.test.js tests/draft-recovery.test.js tests/mobile-dialog.test.js tests/date-range.test.js tests/attendance-range.test.js tests/entry-presets.test.js tests/invoice-entry.test.js tests/billing-shortcuts.test.js tests/imported-history.test.js tests/workbook-bootstrap.test.js tests/cloud-api.test.js tests/cloud-projection-cache.test.js tests/d1-repository.test.js tests/shared-repository.test.js tests/household-migration.test.js tests/deployment.test.js tests/durable-api.test.js tests/hosted-backup.test.js tests/cloud-cpu.test.js tests/capture-cloud-cpu.test.js tests/enrich-cloud-cpu.test.js tests/hosted-staging-harness.test.js",
-    "dev:cloud": "wrangler dev",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "test:shared": "node --test tests/cloud-api.test.js tests/cloud-projection-cache.test.js tests/d1-repository.test.js tests/shared-repository.test.js tests/household-migration.test.js tests/durable-api.test.js tests/hosted-backup.test.js",
-    "deploy:check": "node tools/deploy.js --check",
-    "verify:workbook": "node --test tests/workbook.test.js tests/private-workbook-profile.test.js",
+    "test": "node --test --test-concurrency=2 tests/bill-prefetch-genuine.test.js tests/billing-v3-api.test.js tests/billing-v3-client.test.js tests/billing-v3-hosted-ui-harness.test.js tests/billing-v3-hosted.test.js tests/billing-v3-identities.test.js tests/billing-v3-imported-hosted.test.js tests/billing-v3-native.test.js tests/billing-v3-operator.test.js tests/billing-v3-read-cache.test.js tests/billing-v3-review.test.js tests/billing-v3-scope-cache.test.js tests/billing-v3-shared.test.js tests/billing-v3-startup.test.js tests/billing-v3-test-copy.test.js tests/billing-v3-ui-loading.test.js tests/billing-v3-workflow.test.js tests/billing.test.js tests/calculation-dates.test.js tests/calculation.test.js tests/calendar-selection.test.js tests/capacity-meter.test.js tests/capture-cloud-cpu.test.js tests/capture-current-v3.test.js tests/cloud-cpu.test.js tests/date-picker.test.js tests/date-range.test.js tests/deployment.test.js tests/development-capacity.test.js tests/development-manual-cohort.test.js tests/development-server.test.js tests/enrich-cloud-cpu.test.js tests/firebase-auth.test.js tests/free-capacity.test.js tests/free-platform-capacity.test.js tests/gateway.test.js tests/merge-cloud-cpu.test.js tests/mobile-dialog.test.js tests/page-routes.test.js tests/performance-pass.test.js tests/performance-response-lifecycle.test.js tests/retire-original-staging.test.js tests/server-timing.test.js tests/web-accessibility.test.js tests/web-mobile.test.js",
+    "test:scope-cache": "node --test tests/billing-v3-scope-cache.test.js",
+    "deploy:check": "node tools/deploy.js --production --check",
+    "verify:workbook": "node --test tests/workbook.test.js",
     "dev": "node tools/dev-server.js",
-    "dev:web": "npm run dev:web --prefix apps/client",
+    "dev:web": "node tools/dev-server.js",
     "build:web": "npm run build:web --prefix apps/client",
-    "build:weixin": "npm run build:weixin --prefix apps/client",
-    "deploy": "node tools/deploy.js",
+    "deploy": "node tools/deploy.js --production",
     "deploy:staging": "node tools/deploy.js --staging",
-    "deploy:staging:check": "node tools/deploy.js --staging --check"
+    "deploy:staging:check": "node tools/deploy.js --staging --check",
+    "deploy:v3:staging": "node tools/deploy.js --staging",
+    "deploy:v3:staging:check": "node tools/deploy.js --staging --check",
+    "deploy:v3:production": "node tools/deploy.js --production",
+    "deploy:v3:production:check": "node tools/deploy.js --production --check",
+    "deploy:v3:production:verify": "node tools/deploy.js --production --verify-protection",
+    "dev:reset": "node tools/dev-server.js --reset"
   },
   "devDependencies": {
-    "wrangler": "4.149.0"
+    "wrangler": "4.149.0",
+    "miniflare": "5.20261006.1-alpha"
+  },
+  "dependencies": {
+    "jose": "6.2.13"
   }
 }

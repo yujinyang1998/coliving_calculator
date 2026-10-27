@@ -2,7 +2,7 @@
 import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue';
 import Calendar from 'primevue/calendar';
 import MobileDialog from './MobileDialog.vue';
-import { validMonth } from '../../../packages/application/billing-month.js';
+import { validMonth } from '../../../packages/billing-v3/billing-month.js';
 import { currentSingaporeMonth } from './singapore-date.js';
 import { blocksMonthPickerNavigation } from './date-field-state.js';
 import 'primevue/resources/themes/lara-light-green/theme.css';

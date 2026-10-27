@@ -1,11 +1,13 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { onShow, onHide, onUnload } from '@dcloudio/uni-app';
 import { dialogHistory } from './dialog-history.js';
 import { dialogFocusTargets, registerDialogLayer } from './mobile-dialog-state.js';
 const props = defineProps({ open: Boolean, id: { type: String, required: true }, title: String,
   closeLabel: { type: String, default: 'Close dialog' }, doneLabel: String, calendar: Boolean });
 const emit = defineEmits(['update:open']);
+const billingReadState = inject('billingReadState', null);
+const blocked = computed(() => billingReadState?.blocked.value === true);
 const surface = ref(null), overlay = ref(null), heading = ref(null);
 const pageActive = ref(true);
 const visible = computed(() => props.open && pageActive.value);
@@ -69,13 +71,15 @@ onBeforeUnmount(() => { if (typeof document !== 'undefined') deactivate(false, t
     <div v-if="visible" ref="overlay" class="mobile-dialog-overlay" @click.self="close">
       <div :id="id" ref="surface" class="mobile-dialog" :class="{ 'mobile-dialog-calendar': calendar, 'period-calendar': calendar }" data-mobile-dialog role="dialog" aria-modal="true" :aria-labelledby="id+'-title'" @keydown="keyboard">
         <div class="mobile-dialog-heading"><h2 :id="id+'-title'" ref="heading" tabindex="-1">{{ title }}</h2><button class="btn mobile-dialog-close" :aria-label="closeLabel" @click="close">Close</button></div>
-        <div class="mobile-dialog-content"><slot /></div>
+        <div v-if="blocked" class="mobile-dialog-loading"><p role="status">{{ billingReadState.busy.value ? 'Updating saved records…' : 'Load the latest values before editing.' }}</p><button v-if="!billingReadState.busy.value" @click="billingReadState.retry">Retry loading</button></div>
+        <div class="mobile-dialog-content" :inert="blocked ? true : undefined"><slot /></div>
         <div v-if="doneLabel" class="mobile-dialog-footer"><button class="btn btn-primary" @click="close">{{ doneLabel }}</button></div>
       </div>
     </div>
   </Teleport>
 </template>
 <style scoped>
+.mobile-dialog-loading{padding:8px 16px;background:#edf3e8;font-size:14px}.mobile-dialog-loading button{min-height:44px}
 .mobile-dialog-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:#20332f66;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));top:var(--phone-visible-top,0px);bottom:auto;height:var(--phone-visible-height,100dvh)}
 .mobile-dialog{display:flex;flex-direction:column;width:min(480px,100%);max-height:100%;min-width:0;background:var(--surface,#fff);color:var(--ink,#20332f);border-radius:14px;box-shadow:0 12px 40px #20332f30;overflow:hidden}
 .mobile-dialog-heading{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border,#d8e1dc)}

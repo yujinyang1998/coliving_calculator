@@ -52,9 +52,9 @@ export function artifactManifestFromVersions(input) {
  * Duplicate IDs are retained for the existing reporter to check, not counted
  * as new samples. No filter can hide slow requests or incomplete captures. */
 export function mergeCpuEvidence({ captures, artifactManifest, expectations = [], clientCancellations = [], billingV3 = true }) {
-  if (!Array.isArray(captures) || !captures.length || captures.length > 30 || !artifactManifest || typeof artifactManifest !== 'object'
+  if (!Array.isArray(captures) || !captures.length || captures.length > 64 || !artifactManifest || typeof artifactManifest !== 'object'
     || Array.isArray(artifactManifest) || !Array.isArray(expectations) || !Array.isArray(clientCancellations) || clientCancellations.length > 300
-    || billingV3 !== true) throw Error('Choose one to thirty current-v3 captures, an artifact manifest and optional reviewed expectation lists.');
+    || billingV3 !== true) throw Error('Choose one to sixty-four current-v3 captures, an artifact manifest and optional reviewed expectation lists.');
   const worker = WORKER;
   const events = [], unmarkedInvocations = [], inputSources = [], deploymentIds = new Set(), artifacts = {}, capture = { mergedFiles: captures.length };
   const addArtifact = (id, value) => {

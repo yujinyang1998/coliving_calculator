@@ -5,6 +5,56 @@ It is not production release approval. Read [CLINE.md](../CLINE.md),
 [release status](V3_ONLY_RELEASE.md), [database maintenance](DATABASE.md) and
 [capacity policy](BILLING_V3_FREE_CAPACITY.md) before continuing.
 
+## Resumed implementation update
+
+On 28 October, the resumed staging recovery captured the genuine owner backup
+and all thirteen current tables at revision 755, with the exact state hash in
+the table below. Restoration into empty isolated native D1 passed, preserving
+raw values, ordering, identities and snapshots. No hosted records were changed.
+
+The maintenance tool now captures ordered rowsets instead of one oversized
+household JSON value. Its atomic guard compares each complete ordered scalar
+row once, preserving raw JSON text and nulls. The integrated data/schema/receipt
+guard passed on hosted staging with zero writes. Cleanup still uses 40 of the
+unchanged 50-statement budget. Fresh `npm test` passed **441/441**.
+
+The merge input cap is now 64; every original per-file, event, provenance and
+CPU limit remains unchanged. The new private runner retains 19 closed current
+captures with zero new coverage and all six earlier artifact captures separately.
+Its 114 offline checks passed. Only exact staging backup GETs in the new Node
+test harness use a declared native HTTPS streaming client; original deadlines,
+body limits, authentication, browser networking and application code remain.
+No causal transport fix or release waiver is claimed.
+
+Study 12 then froze 114 verification files, passed all 740 browser measurements
+and reached 337 passing financial assertions across 117 requests. Its next
+Balances GET failed with `ECONNRESET` before HTTP headers, after 171 ms. It
+attempted no application saves; settled metering confirms zero D1 writes.
+All three collectors closed and all pinned files remained unchanged. The
+original study stays failed; later cohorts did not run. Its closure is
+`study-12-closure-root-01.json`. This failure used ordinary Node fetch; the
+separate native HTTPS backup reads completed. Connection reuse and the reset's
+cause remain unproven.
+
+Draft runner13 now retains all 22 closed current captures, with zero new
+coverage, and the six earlier artifact captures separately. Its small client
+change delegates non-backup staging v3 requests to original Node fetch with a
+copied `Connection: close` header. Local socket tests demonstrate separate
+connections; deadlines, bodies, authentication and browser networking remain.
+Its source preparation and full integration review are pending; it is not
+frozen or executed. The offline assessment adapter passed 28 checks after
+independent review closed a missing-CPU acceptance gap. No actual release
+assessment or production approval has occurred.
+
+Recovery evidence is under `staging-recovery-755-02/`; preparation evidence is
+under `root-study12-preparation-01/` and `root-study13-preparation-01/`, inside
+the private release directory. A fresh read-only guard after study 12 still
+confirms exact revision-755 rows, schema and receipts on the same active version.
+
+This update supersedes the older draft-preparation and merge-cap paragraphs
+below. Production is still unchanged with saves enabled. All four release
+stages remain open.
+
 ## Resume on another computer
 
 Use Node.js 24.16.0 to reproduce the existing private harness environment

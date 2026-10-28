@@ -29,6 +29,31 @@ test('merge retains every native event and exact source hash with same-artifact 
   assert.equal(reportCpuEvidence(merged).status, 'pending');
 });
 
+test('merge retains a complete 64-capture study including the final slow sample and every source hash', () => {
+  const captures = Array.from({ length: 64 }, (_, index) => {
+    const value = capture();
+    value.events.forEach(event => {
+      event.id = `${event.kind}-capture-${index}`;
+      event.traceId = `33333333-3333-4333-8333-${String(index).padStart(12, '0')}`;
+    });
+    if (index === 63) value.events[0].cpuTime = 11;
+    return input(value, `capture-${index}.json`);
+  });
+  const settings = { captures, artifactManifest: { [first]: proof } }, merged = mergeCpuEvidence(settings);
+  assert.equal(merged.capture.mergedFiles, 64);
+  assert.equal(merged.capture.invocationRecords, 128);
+  assert.equal(merged.merge.retainedEvents, 128);
+  assert.deepEqual(merged.merge.inputSources.map(source => [source.file, source.sha256, source.events]),
+    captures.map(source => [source.name, createHash('sha256').update(source.text).digest('hex'), 2]));
+  const fields = event => [event.id, event.traceId, event.cpuTime, event.status, event.outcome];
+  assert.deepEqual(merged.events.map(fields), captures.flatMap(source => JSON.parse(source.text).events.map(fields)));
+  const report = reportCpuEvidence(merged);
+  assert.equal(report.duplicateSamples, 0);
+  assert.equal(report.measurements.gateway.all.cpuMs.max, 11);
+  assert.equal(report.status, 'failed', 'more input capacity must not relax the existing strict CPU gate');
+  assert.throws(() => mergeCpuEvidence({ ...settings, captures: [...captures, captures[0]] }), /one to sixty-four/);
+});
+
 test('merge refuses production, other Workers, absent native versions and different artifacts', () => {
   for (const change of [v => v.environment = 'production', v => v.worker = 'another-staging', v => delete v.events[0].deploymentId]) {
     const value = capture(); change(value); assert.throws(() => mergeCpuEvidence(options([value])));

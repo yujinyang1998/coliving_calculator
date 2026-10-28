@@ -1,4 +1,5 @@
 import test from 'node:test';
+import './billing-v3-large-maintenance.test.js';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';

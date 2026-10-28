@@ -61,12 +61,23 @@ export function verifyInspection(inspection, options) {
   if (names.includes(CLEANUP_MIGRATION) && (result.legacyTables || LEGACY_MIGRATIONS.some(name => names.includes(name)))) throw new Error('Cleanup receipt contradicts retained legacy storage.');
   return result;
 }
+const rowCaptureStatements = () => collectionNames.map(name => ({
+  sql: `SELECT ${fields(name).join(',')} FROM ${MODEL_CONTRACT[name].table} ORDER BY ${name === 'household' ? 'id' : 'household_id,ordinal,id'}`,
+  params: [],
+}));
+function captureFromRowResults(results) {
+  if (!Array.isArray(results) || results.length !== collectionNames.length || results.some(result => result?.success === false || !Array.isArray(result?.results))) throw new Error('Incomplete current v3 row capture.');
+  return { format: 'coliving-billing-v3-capture', version: 1,
+    tables: Object.fromEntries(collectionNames.map((name, index) => [name, results[index].results.map(row => ({ ...row }))])) };
+}
 export async function readRemoteInspection(target, bearer, query = queryMaintenance) {
-  const result = await query(target, bearer, [{ sql: MAINTENANCE_CAPTURE_SQL, params: [] }, { sql: 'PRAGMA foreign_key_check', params: [] }]);
-  if (result.length !== 2 || result[0].results?.length !== 1 || !Array.isArray(result[1].results)) throw new Error('Incomplete consistent v3 inspection.');
-  const inspection = JSON.parse(result[0].results[0].inspection);
-  inspection.foreignKeyErrors = result[1].results;
-  inspection.receipts = [];
+  // Keep the thirteen ordered rowsets, schema and FK check in one D1 batch.
+  // A household-sized json_object result can exceed D1's 2 MB value limit.
+  const result = await query(target, bearer, [...rowCaptureStatements(), { sql: SCHEMA_SQL, params: [] }, { sql: 'PRAGMA foreign_key_check', params: [] }]);
+  const count = collectionNames.length;
+  if (!Array.isArray(result) || result.length !== count + 2 || !Array.isArray(result[count]?.results) || !Array.isArray(result[count + 1]?.results)) throw new Error('Incomplete consistent v3 inspection.');
+  const inspection = { billing: captureFromRowResults(result.slice(0, count)), schema: result[count].results,
+    foreignKeyErrors: result[count + 1].results, receipts: [] };
   if (inspection.schema.some(row => row.name === 'd1_migrations')) {
     const receipts = await query(target, bearer, 'SELECT name FROM d1_migrations ORDER BY name');
     if (receipts.length !== 1 || !Array.isArray(receipts[0].results)) throw new Error('Incomplete migration receipt inspection.');
@@ -94,6 +105,16 @@ export function verifyV3Backup(backup) {
   return model;
 }
 const importOrder = ['household', 'members', 'billingPeriods', 'invoices', 'bills', 'settlements', 'obligations', 'payments', 'paymentAllocations', 'attendance', 'loginIdentities', 'notifications', 'commandHistory'];
+function rowJSONChunks(rows, columns) {
+  const chunks = []; let chunk = [];
+  const flush = () => { if (chunk.length) chunks.push(JSON.stringify(columns ? chunk.map(row => columns.map(column => row[column])) : chunk)); chunk = []; };
+  for (const row of rows) {
+    if (Buffer.byteLength(JSON.stringify([row])) > 1800000) throw new Error('One current record exceeds the restore parameter budget.');
+    if (chunk.length && Buffer.byteLength(JSON.stringify([...chunk, row])) > 750000) flush();
+    chunk.push(row);
+  }
+  flush(); return chunks;
+}
 function parentFirst(rows, references) {
   const pending = [...rows], result = [], done = new Set();
   while (pending.length) {
@@ -109,14 +130,7 @@ export function restoreDataStatements(backup) {
   for (const name of importOrder) {
     const raw = backup.capture.tables[name], rows = name === 'settlements' ? parentFirst(raw, ['supersedes_id', 'corrects_id']) : name === 'obligations' ? parentFirst(raw, ['root_id']) : raw;
     const columns = fields(name), sql = `INSERT INTO ${MODEL_CONTRACT[name].table} (${columns.join(',')}) SELECT ${columns.map(column => `json_extract(value,'$.${column}')`).join(',')} FROM json_each(?)`;
-    let chunk = [];
-    const flush = () => { if (chunk.length) result.push({ sql, params: [JSON.stringify(chunk)] }); chunk = []; };
-    for (const row of rows) {
-      if (Buffer.byteLength(JSON.stringify([row])) > 1800000) throw new Error('One current record exceeds the restore parameter budget.');
-      if (chunk.length && Buffer.byteLength(JSON.stringify([...chunk, row])) > 750000) flush();
-      chunk.push(row);
-    }
-    flush();
+    for (const value of rowJSONChunks(rows)) result.push({ sql, params: [value] });
   }
   result.push(...CURRENT_MIGRATIONS.map(name => ({ sql: 'INSERT INTO d1_migrations(name) VALUES(?)', params: [name] })));
   if (result.length > 50) throw new Error('Current restore exceeds the atomic statement budget; do not split it.');
@@ -149,23 +163,44 @@ export async function restoreIntoEmptyLocalD1(binding, backup) {
   // D1's authorizer rejects integrity_check. The offline SQLite proof above
   // runs it; native D1 separately proves exact rows, schema and foreign keys.
   verifyCurrentSchema((await binding.prepare(SCHEMA_SQL).all()).results, { allowLegacy: false });
-  return { ...proveRestoredCapture(JSON.parse((await binding.prepare(BILLING_V3_CAPTURE_SQL).first()).capture), backup), engine: 'native-local-d1' };
+  const captured = captureFromRowResults(await binding.batch(rowCaptureStatements().map(({ sql }) => binding.prepare(sql))));
+  return { ...proveRestoredCapture(captured, backup), engine: 'native-local-d1' };
 }
 const guard = (expression, value, label) => ({ sql: `SELECT CASE WHEN (${expression}) IS ? THEN 1 ELSE json('${label}') END checked`, params: [value] });
-function exactCaptureGuard(capture) {
-  const value = JSON.stringify(capture), pieces = []; let text = '', bytes = 0;
-  // Each bound string stays below D1's individual value limit even when the
-  // complete retained household exceeds it. Compare exact UTF-8, not characters.
+function splitBoundText(value) {
+  const pieces = []; let text = '', bytes = 0;
   for (const character of value) {
     const size = Buffer.byteLength(character);
     if (bytes + size > 750000) { pieces.push(text); text = ''; bytes = 0; }
     text += character; bytes += size;
   }
   if (text) pieces.push(text);
-  let offset = 1;
-  const clauses = pieces.map(piece => { const length = Buffer.byteLength(piece), clause = `substr(bytes,${offset},${length}) IS CAST(? AS BLOB)`; offset += length; return clause; });
-  if (pieces.length > 90) throw new Error('Current capture exceeds the reviewed exact-guard parameter budget.');
-  return { sql: `WITH saved AS MATERIALIZED (SELECT CAST(capture AS BLOB) bytes FROM (${BILLING_V3_CAPTURE_SQL})) SELECT CASE WHEN length(bytes)=${Buffer.byteLength(value)} AND ${clauses.join(' AND ')} THEN 1 ELSE json('V3_BASELINE_CHANGED') END checked FROM saved`, params: pieces };
+  return pieces;
+}
+function exactCaptureGuard(capture) {
+  const params = [], clauses = [];
+  for (const name of collectionNames) {
+    const columns = fields(name), rows = capture.tables[name], table = MODEL_CONTRACT[name].table;
+    if (columns.length > 32) throw new Error('Current capture exceeds the reviewed exact-guard function argument budget.');
+    // Validated captures have unique IDs. Exact counts plus a full match for
+    // every expected row reject both changed records and unexpected extra rows.
+    clauses.push(`(SELECT COUNT(*) FROM ${table})=${rows.length}`);
+    for (const chunk of rowJSONChunks(rows, columns)) {
+      // Concatenate only one bounded row-array chunk, never the household.
+      // Large individual records retain the existing <1.8 MB record budget.
+      const pieces = splitBoundText(chunk); params.push(...pieces);
+      const value = column => `json_extract(expected.value,${quote(`$[${columns.indexOf(column)}]`)})`;
+      const keys = name === 'household' ? ['id'] : ['household_id', 'id'];
+      const match = keys.map(column => `actual.${column} IS ${value(column)}`).join(' AND ');
+      // All current columns are validated TEXT/INTEGER/NULL. Compare one JSON
+      // scalar array rather than repeatedly extracting every large text field.
+      clauses.push(`NOT EXISTS(SELECT 1 FROM json_each(${pieces.map(() => '?').join('||')}) expected LEFT JOIN ${table} actual ON ${match} WHERE actual.id IS NULL OR json_array(${columns.map(column => `actual.${column}`).join(',')}) IS NOT expected.value)`);
+    }
+  }
+  if (params.length > 90) throw new Error('Current capture exceeds the reviewed exact-guard parameter budget.');
+  const sql = `SELECT CASE WHEN ${clauses.join(' AND ')} THEN 1 ELSE json('V3_BASELINE_CHANGED') END checked`;
+  if (Buffer.byteLength(sql) > 100000) throw new Error('Current capture exceeds the reviewed exact-guard SQL budget.');
+  return { sql, params };
 }
 function baselineGuards(inspection) {
   return [exactCaptureGuard(inspection.billing), guard(`SELECT ${schemaJSON}`, JSON.stringify(inspection.schema), 'SCHEMA_BASELINE_CHANGED'),

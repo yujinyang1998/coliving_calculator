@@ -109,7 +109,7 @@ export async function hostedUiJourney({ settings, credentials, runtime, executab
     scope: 'Independent Chromium browser contexts with genuine deployed Firebase SDK login. No household writes. Responsive and text-size simulations; not physical iPhone/Android or CPU/quota certification.',
     counters: { apiReads: 0, blockedMutations: 0, javascriptErrors: 0, failedApiReads: 0, privacyFailures: 0 } };
   const check = (condition, code) => { report.checks.push({ id: code, passed: !!condition }); if (!condition) stop(code); };
-  let browser; const contexts = {}, tokens = {}, sessions = {}, tasks = new Set();
+  let browser; const contexts = {}, tokens = {}, sessions = {}, tasks = new Set(), networkObservers = new Set();
   try {
     assertSettings(settings);
     if (!screenshotDir || !runtime?.chromium || !credentials?.owner?.password || !credentials?.resident?.password
@@ -123,6 +123,8 @@ export async function hostedUiJourney({ settings, credentials, runtime, executab
     }
     async function attach(role) {
       const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' }); contexts[role] = context;
+      const networkObserver = globalThis.__capacityObserveBrowserContext?.(context, { role });
+      if (networkObserver) networkObservers.add(networkObserver);
       await context.route(url => url.origin === settings.origin && /^\/api(?:\/|$)/.test(url.pathname), async route => {
         const request = route.request();
         if (hostedUiRequestAllowed(request.url(), request.method())) return route.continue();
@@ -234,7 +236,12 @@ export async function hostedUiJourney({ settings, credentials, runtime, executab
     report.status = 'passed';
   } catch (error) { report.status = 'failed'; report.failure = error instanceof Failure ? error.code : 'BROWSER_CHECK_FAILED'; }
   finally {
-    await Promise.all([...tasks]); await browser?.close().catch(() => {}); report.endedAt = now();
+    await Promise.all([...tasks]);
+    for (const observer of networkObservers) {
+      try { if (!(await observer.drain()).complete) throw new Error('Incomplete response proof'); }
+      catch { report.status = 'failed'; report.failure ||= 'BODY_PROOF_INCOMPLETE'; report.counters.failedApiReads++; }
+    }
+    await browser?.close().catch(() => {}); report.endedAt = now();
     report.counters.checks = report.checks.length; report.counters.passedChecks = report.checks.filter(row => row.passed).length;
     // No storageState, cookies, token dumps, raw HTML or error stack is saved.
     for (const role of Object.keys(tokens)) delete tokens[role];

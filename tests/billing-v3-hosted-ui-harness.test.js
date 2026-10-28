@@ -24,6 +24,27 @@ test('hosted UI accepts only a new private output option and never accepts a URL
   for (const args of [[], ['--writes'], ['--url', HOSTED_V3_TARGET.origin], ['--output', 'a', '--output', 'b'], ['--output']]) assert.throws(() => parseHostedUiArguments(args));
 });
 
+test('explicit response evidence drains before browser disposal and incomplete proof fails closed', async t => {
+  const original = globalThis.__capacityObserveBrowserContext;
+  t.after(() => { if (original === undefined) delete globalThis.__capacityObserveBrowserContext; else globalThis.__capacityObserveBrowserContext = original; });
+  for (const complete of [true, false]) {
+    const order = [];
+    globalThis.__capacityObserveBrowserContext = (_context, { role }) => {
+      order.push(`observe-${role}`); return { async drain() { order.push('proof-drained'); return { complete }; } };
+    };
+    const runtime = { chromium: { async launch() { return {
+      async newContext() { return { async route() { throw new Error('Stop this isolated probe before sign-in'); } }; },
+      async close() { order.push('browser-closed'); },
+    }; } } };
+    const report = await hostedUiJourney({ settings: { ...HOSTED_V3_TARGET, apiKey: configs().firebase.apiKey },
+      credentials: { owner: { email: 'owner@example.test', password: 'fictional' }, resident: { email: 'resident@example.test', password: 'fictional' } },
+      runtime, screenshotDir: tmpdir() });
+    assert.deepEqual(order, ['observe-owner', 'proof-drained', 'browser-closed']);
+    assert.equal(report.status, 'failed'); assert.equal(report.failure, 'BROWSER_CHECK_FAILED');
+    assert.equal(report.counters.failedApiReads, Number(!complete));
+  }
+});
+
 test('write firewall allows pinned household reads and rejects every mutation or alternative target', () => {
   for (const path of ['/api', '/api/v3/session', '/api/backup', '/api/v3/attendance?start=2025-01-01']) assert.equal(hostedUiRequestAllowed(HOSTED_V3_TARGET.origin + path, 'GET'), true);
   for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) assert.equal(hostedUiRequestAllowed(HOSTED_V3_TARGET.origin + '/api/v3/commands', method), false);

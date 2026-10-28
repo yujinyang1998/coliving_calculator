@@ -23,9 +23,9 @@ unchanged 50-statement budget. Fresh `npm test` passed **441/441**.
 The merge input cap is now 64; every original per-file, event, provenance and
 CPU limit remains unchanged. Frozen study 13 retains 22 prior current-artifact
 captures with zero new MAIN coverage and six earlier-artifact captures separately.
-Its 115 frozen files passed 123 root integration checks; the separate assessment
-code passed 28 offline checks. Exact staging backup GETs use the declared native
-HTTPS streaming client. Other exact staging `/api/v3/*` requests delegate original
+Its 115 frozen files passed 123 root integration checks. Exact staging backup
+GETs use the declared native HTTPS streaming client. Other exact staging
+`/api/v3/*` requests delegate original
 Node fetch with copied `Connection: close` headers. Original deadlines, body
 limits, authentication, browser networking and application code remain unchanged.
 These test-client choices establish no transport cause or release waiver.
@@ -40,30 +40,49 @@ original study stays failed; later cohorts did not run. Its closure is
 separate native HTTPS backup reads completed. Connection reuse and the reset's
 cause remain unproven.
 
-Study 13's `full131` operations passed: 740 browser measurements, 602 financial
-assertions with 48 commits, 41 historical assertions with two commits, 45 read
-probes and five identical cold uploads. Those commits advanced staging 755→805.
-Its cohort remains pending: the unsampled Worker meter reports 1,332 requests
-against 1,351 distinct observed application requests, and two stable D1 inventory
-observations were not obtained before the unchanged readiness deadline. Neither
-condition is waived or reclassified.
+Study 13 and its separately frozen `capacity-continuation-13-01/` completed all
+four workloads. The continuation closed at 09:42:10.571 UTC without collector
+errors; all nine rest captures closed. Original cohort results are:
 
-The separately frozen `capacity-continuation-13-01/` is collecting the remaining
-independent staging checks without replaying `full131` or altering its reports.
-`full132` operations also passed: 740 browser measurements, 614 financial
-assertions across 223 requests with 48 commits, 41 historical assertions with two
-commits, 45 read probes and five identical cold uploads. Its completed workload
-left staging at revision 855 on version `6e284e26-4830-41cd-995d-c2aeb31095be`.
-Meter readiness is still pending. Initial queries returned analytics budget
-errors; a recovered response at 09:10:24 UTC reports 1,340 Worker requests against
-1,355 observed application requests, with sample interval 1. This is interim
-metadata; the original 09:17 UTC deadline is unchanged. `paced131` and `burst131`
-have not started. No final release assessment or production approval has occurred.
+| Cohort | Completed operations | Original cohort status |
+| --- | --- | --- |
+| `full131` | 740 browser measurements; 602 financial assertions / 48 commits; 41 historical assertions / two commits; 45 reads; five cold uploads | Pending |
+| `full132` | 740 browser measurements; 614 financial assertions / 223 requests / 48 commits; 41 historical assertions / two commits; 45 reads; five cold uploads | Pending |
+| `paced131` | 100 navigations; 40 successful commands plus two setup commits; planned retry/conflict checks; meter and storage checks | Passed |
+| `burst131` | 100 navigations; 40 successful commands plus two setup commits; planned retry/conflict checks; meter and storage checks | Passed |
 
-Two supplemental read-only D1 size observations inside `full132`'s original
-09:02–09:17 UTC readiness window report 14,495,744 bytes, 127.197 seconds apart.
-They remain separate evidence in `root-study13-supplemental-inventory-01/`;
-original strict cohort reports are untouched and `full131` remains pending.
+The full-cohort blockers remain: Worker meters report 1,332 versus 1,351 observed
+application requests for `full131`, and 1,340 versus 1,355 for `full132`.
+The original reports also lack their required timely stable D1 observations.
+Two supplemental `full132` observations inside its original 09:02–09:17 UTC
+window report 14,495,744 bytes, 127.197 seconds apart. Their separate root proof
+is in `root-study13-supplemental-inventory-01/`; no strict report, count or
+deadline was rewritten, and neither pending cohort is waived.
+
+The actual offline assessment at 10:16:27.624 UTC is in
+`root-release-assessment-13-02/actual-02-separate-assessment.json`. Native CPU
+and request-error evidence is eligible under the approved method: all seven
+current canceled gateways have exact complete body/preservation proof and zero
+successful coverage credit. Current gateway/object samples number 2,618/2,575,
+with maximum/P95 CPU of 9/2 ms and 786/354 ms, and no unavailable timings. The
+six earlier-artifact sources separately satisfy numeric limits. Overall release
+status remains **blocked** solely by the two full cohorts' incomplete cost,
+meter and storage-growth evidence. Original strict outputs remain unchanged.
+
+The new private `release-assessment-13-02/` corrects only manual-report
+environment reading; the original `13-01` core and blocked assessment remain
+retained. All 37 core/wrapper offline checks passed again. The final inventory
+contains 47 raw captures, including 22 retained captures, and ten new identical
+cold-upload versions; all 115 frozen files and application/build pins still match.
+
+Fresh whole-account collection at 09:45:14.816 UTC passed, including consumed
+test traffic: upper observed use is 4,423 Worker requests and 1,198,090 D1 rows
+read; the complete inventory has three databases totaling 19,869,696 bytes.
+Fresh complete Firebase filters, counters, quotas and Spark plan, plus the actual
+Workers Paid plan, were verified with no actual-plan blockers. Observed MAU 2
+is kept separate from the conservative UTC-month request bound of 28,201; the
+UTC-day active-user bound is 4. These observations do not establish the still
+unverified Free forecast while full-cohort cost and growth evidence is incomplete.
 
 Recovery evidence is under `staging-recovery-755-02/`; preparation evidence is
 under `root-study12-preparation-01/` and `root-study13-preparation-01/`, inside
@@ -88,6 +107,10 @@ npm run dev
 
 The clone setting preserves the exact source bytes used by the private release
 hashes. Keep existing line endings when comparing this checkpoint with its pins.
+Private frozen catalogues also contain the original absolute workspace path,
+`C:\Users\lshar\OneDrive\桌面\coliving_calculator`. Preserve that path or use
+a separately verified read-only path mapping. Never edit frozen manifests or
+their hashes to accommodate another computer.
 
 Local development serves the fictional frontend at `127.0.0.1:5173` and API at
 port `5184`, using the real v3 API, repository, workflow and D1 schema. It needs
@@ -157,8 +180,8 @@ Reinspect live state before relying on these observations:
 | Application source SHA-256 | `0f2e472b39bbe428f95a5c66c80b430a28ad052e71b1d4d3b0fa2870fb4455e4` |
 | Native script etag | `e87ac6ef147a27e0a2f712d821b293446df52427dc58a26efe9aa59ac151a9f3` |
 | Runtime/binding SHA-256 | `4fee26671381c0771b390bd3d2d5c6c564727191314d65123bb645667c9b02eb` |
-| Last completed workload revision/version | `855` after `full132`; `6e284e26-4830-41cd-995d-c2aeb31095be`; meter pending |
-| Revision-855 completed-workload state SHA-256 | `a4d7048f5857cb2429e66ec0a1551d722932bcad64d1cff37b0d008f57d8e7f2` |
+| Final study-13 revision/version | `939`; `6e284e26-4830-41cd-995d-c2aeb31095be`; full cohorts pending, manual cohorts passed |
+| Revision-939 completed-workload state SHA-256 | `23f7bed0073832029a80e9ce850d7479ba539ad6fc47c43eaba536050a4cf52d` |
 | Revision-755 recovery baseline state SHA-256 | `aaed0f59fe2e32bb1f24eb750a69682053979b22600531d2ba994188248c7a8b` |
 | Revision-755 compact owner backup size | `11,671,765` bytes |
 | Production | Unchanged by this cleanup; saves enabled; no baseline adoption, pause, deployment or legacy removal |
@@ -203,14 +226,14 @@ The failed earlier recovery remains at
 zero D1 writes retained. The later `staging-recovery-755-02/` capture and isolated
 native D1 restore succeeded; neither erases the failed attempt.
 
-Frozen study 12 and its failed reports remain in `capacity-runner-12/`. Frozen
-study 13, including original pending `full131` meter/inventory reports, remains
-in `capacity-runner-13/`. The separately pinned continuation and closure records
-are in `capacity-continuation-13-01/`; it may finish independent staging work
-while pending metadata continues to block production. The assessment source is
-implemented at `release-assessment-13-01/`; offline checks are not an actual
-release assessment. Fresh complete Firebase/account observations and all required
-cohort, CPU, capacity, preservation and inventory gates remain necessary.
+Frozen study 12 and its failed reports remain in `capacity-runner-12/`.
+Frozen study 13 and all four closed original cohort reports remain in
+`capacity-runner-13/`; the continuation closure is in
+`capacity-continuation-13-01/`. The original `root-release-assessment-13-01/`
+blocked result and strict outputs are retained alongside the separate `13-02`
+result. Fresh provider inputs are in `final-provider-evidence-13-01/` and
+`root-firebase-observation-13-01/`. All pending cost/meter/growth conditions
+continue to block production; no interrupted controller or command is replayed.
 
 ## Decisions that still bind continuation
 
@@ -223,7 +246,8 @@ cohort, CPU, capacity, preservation and inventory gates remain necessary.
   headroom and 30-day storage growth formulas; never subtract consumed test traffic.
 - Workers Paid is temporary development/testing headroom, canceled effective
   23 November 2026. Normal production must fit Free thereafter. Record the actual
-  Paid plan truthfully; the final actual-plan assessment remains pending.
+  Paid plan truthfully; the fresh actual-plan assessment has no blockers, while
+  the incomplete capacity evidence still blocks the release.
 - Keep the provider/community diagnostic report local. No public support message
   was authorized. No new timeout, privacy, preservation or backup/restore waiver exists.
 - Keep prior artifacts separate. In particular, earlier `6add` and current `E87`
@@ -232,11 +256,12 @@ cohort, CPU, capacity, preservation and inventory gates remain necessary.
 
 ## Four remaining release stages
 
-1. Complete fresh staging financial, authentication, browser/performance, native
-   CPU and whole-account Free-capacity checks for one pinned artifact. Retain
-   `full131`'s original pending meter/inventory results and every strict report.
-   Run the separate assessment only against complete actual evidence and exact
-   CLI/input hashes. Obtain fresh complete Firebase usage, quotas and plan evidence.
+1. Resolve staging's incomplete full-cohort meter and storage-growth evidence
+   under the unchanged Free-capacity requirements. Both full workloads and both
+   manual workflows passed operations; native and actual-plan assessments have
+   no remaining blockers. Retain both original pending full-cohort reports and
+   every strict output. Complete acceptable cost/growth evidence and its exact
+   input-bound assessment before any production work.
 2. Capture production's 13 current tables, adopt only the exactly verified
    baseline, pause saves with the household revision guard, recapture all raw
    values/ordinals/identities/snapshots and prove restoration into empty local D1.

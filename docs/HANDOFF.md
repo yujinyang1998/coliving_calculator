@@ -1,6 +1,8 @@
 # Cross-computer handoff — 28 October 2026 (Singapore)
 
 This is a work-in-progress checkpoint for `codex/checkpoint-v3-cleanup-20261028`.
+The public implementation checkpoint is `cd98bb9`; later documentation commits
+record validation progress separately.
 It is not production release approval. Read [CLINE.md](../CLINE.md),
 [release status](V3_ONLY_RELEASE.md), [database maintenance](DATABASE.md) and
 [capacity policy](BILLING_V3_FREE_CAPACITY.md) before continuing.
@@ -19,12 +21,14 @@ guard passed on hosted staging with zero writes. Cleanup still uses 40 of the
 unchanged 50-statement budget. Fresh `npm test` passed **441/441**.
 
 The merge input cap is now 64; every original per-file, event, provenance and
-CPU limit remains unchanged. The new private runner retains 19 closed current
-captures with zero new coverage and all six earlier artifact captures separately.
-Its 114 offline checks passed. Only exact staging backup GETs in the new Node
-test harness use a declared native HTTPS streaming client; original deadlines,
-body limits, authentication, browser networking and application code remain.
-No causal transport fix or release waiver is claimed.
+CPU limit remains unchanged. Frozen study 13 retains 22 prior current-artifact
+captures with zero new MAIN coverage and six earlier-artifact captures separately.
+Its 115 frozen files passed 123 root integration checks; the separate assessment
+code passed 28 offline checks. Exact staging backup GETs use the declared native
+HTTPS streaming client. Other exact staging `/api/v3/*` requests delegate original
+Node fetch with copied `Connection: close` headers. Original deadlines, body
+limits, authentication, browser networking and application code remain unchanged.
+These test-client choices establish no transport cause or release waiver.
 
 Study 12 then froze 114 verification files, passed all 740 browser measurements
 and reached 337 passing financial assertions across 117 requests. Its next
@@ -36,24 +40,36 @@ original study stays failed; later cohorts did not run. Its closure is
 separate native HTTPS backup reads completed. Connection reuse and the reset's
 cause remain unproven.
 
-Draft runner13 now retains all 22 closed current captures, with zero new
-coverage, and the six earlier artifact captures separately. Its small client
-change delegates non-backup staging v3 requests to original Node fetch with a
-copied `Connection: close` header. Local socket tests demonstrate separate
-connections; deadlines, bodies, authentication and browser networking remain.
-Its source preparation and full integration review are pending; it is not
-frozen or executed. The offline assessment adapter passed 28 checks after
-independent review closed a missing-CPU acceptance gap. No actual release
-assessment or production approval has occurred.
+Study 13's `full131` operations passed: 740 browser measurements, 602 financial
+assertions with 48 commits, 41 historical assertions with two commits, 45 read
+probes and five identical cold uploads. Those commits advanced staging 755→805.
+Its cohort remains pending: the unsampled Worker meter reports 1,332 requests
+against 1,351 distinct observed application requests, and two stable D1 inventory
+observations were not obtained before the unchanged readiness deadline. Neither
+condition is waived or reclassified.
+
+The separately frozen `capacity-continuation-13-01/` is collecting the remaining
+independent staging checks without replaying `full131` or altering its reports.
+`full132` operations also passed: 740 browser measurements, 614 financial
+assertions across 223 requests with 48 commits, 41 historical assertions with two
+commits, 45 read probes and five identical cold uploads. Its completed workload
+left staging at revision 855 on version `6e284e26-4830-41cd-995d-c2aeb31095be`.
+Meter readiness is still pending. Initial queries returned analytics budget
+errors; a recovered response at 09:10:24 UTC reports 1,340 Worker requests against
+1,355 observed application requests, with sample interval 1. This is interim
+metadata; the original 09:17 UTC deadline is unchanged. `paced131` and `burst131`
+have not started. No final release assessment or production approval has occurred.
+
+Two supplemental read-only D1 size observations inside `full132`'s original
+09:02–09:17 UTC readiness window report 14,495,744 bytes, 127.197 seconds apart.
+They remain separate evidence in `root-study13-supplemental-inventory-01/`;
+original strict cohort reports are untouched and `full131` remains pending.
 
 Recovery evidence is under `staging-recovery-755-02/`; preparation evidence is
 under `root-study12-preparation-01/` and `root-study13-preparation-01/`, inside
-the private release directory. A fresh read-only guard after study 12 still
-confirms exact revision-755 rows, schema and receipts on the same active version.
-
-This update supersedes the older draft-preparation and merge-cap paragraphs
-below. Production is still unchanged with saves enabled. All four release
-stages remain open.
+the private release directory. The revision-755 recovery proof precedes study
+13's synthetic writes; it is not a capture of the later staging state.
+Production is unchanged with saves enabled. All four release stages remain open.
 
 ## Resume on another computer
 
@@ -92,9 +108,10 @@ separately, preserving their relative paths:
 - Any other exact evidence files referenced by the retained catalogues. Original
   source workbooks stay private; ordinary local development does not need them.
 
-A private transfer inventory is saved at
+A checkpoint private transfer inventory is saved at
 `.private/current-v3/checkpoints/20261028/private-transfer-manifest.json`.
-It lists the current evidence/configuration paths without packaging their contents.
+It lists evidence/configuration paths without packaging their contents; refresh
+the inventory before transferring later study and continuation outputs.
 
 Provider CLI authentication is machine-local. Sign in on the new computer as
 needed, then verify the actual account and target before hosted operations.
@@ -120,7 +137,7 @@ payment history. Keep Git history and the `bv3_` physical table names.
   schema objects. Platform tables and `d1_migrations` are additional bookkeeping.
 - Existing v3 staging adopted the three verified baseline receipts and the
   cleanup migration without changing current records. It had no legacy tables.
-- A fresh `npm test` at this checkpoint passed all 436 tests. Web build and
+- A fresh `npm test` at this checkpoint passed all 441 tests. Web build and
   staging deployment checks passed earlier for the pinned application source.
   These checks do not complete the pending hosted release gates.
 
@@ -136,13 +153,14 @@ Reinspect live state before relying on these observations:
 | Item | Last observed value |
 | --- | --- |
 | V3 staging Worker | `coliving-calculator-v3-staging` |
-| Staging deployment | `a5cfa37a-29e8-461c-8b7d-64d5c71f9511` |
+| Study-13 initial pinned deployment | `a5cfa37a-29e8-461c-8b7d-64d5c71f9511`; subsequent identical cold uploads change the active version |
 | Application source SHA-256 | `0f2e472b39bbe428f95a5c66c80b430a28ad052e71b1d4d3b0fa2870fb4455e4` |
 | Native script etag | `e87ac6ef147a27e0a2f712d821b293446df52427dc58a26efe9aa59ac151a9f3` |
 | Runtime/binding SHA-256 | `4fee26671381c0771b390bd3d2d5c6c564727191314d65123bb645667c9b02eb` |
-| Staging revision | `755` |
-| Complete staging-state SHA-256 | `aaed0f59fe2e32bb1f24eb750a69682053979b22600531d2ba994188248c7a8b` |
-| Compact owner backup size | `11,671,765` bytes |
+| Last completed workload revision/version | `855` after `full132`; `6e284e26-4830-41cd-995d-c2aeb31095be`; meter pending |
+| Revision-855 completed-workload state SHA-256 | `a4d7048f5857cb2429e66ec0a1551d722932bcad64d1cff37b0d008f57d8e7f2` |
+| Revision-755 recovery baseline state SHA-256 | `aaed0f59fe2e32bb1f24eb750a69682053979b22600531d2ba994188248c7a8b` |
+| Revision-755 compact owner backup size | `11,671,765` bytes |
 | Production | Unchanged by this cleanup; saves enabled; no baseline adoption, pause, deployment or legacy removal |
 | Original staging / private and browser purge | Still present; no real purge performed |
 
@@ -158,7 +176,7 @@ Its file SHA-256 is
 `1fdc48256d185b7d0dc87cab9cad56561359baabbe24a00d86ff539a321e8dda`.
 It is not a fresh paused-production recovery capture.
 
-## Verification status and bounded blocker
+## Retained evidence and remaining blockers
 
 Private evidence is under `.private/current-v3/release-20261026/`.
 Study 11 passed 740 browser measurements and 426 financial checks, then failed
@@ -180,29 +198,19 @@ A Cloudflare incident overlapped the final study-11 failure and was resolved at
 unproven, and earlier failures predate that incident. The stored public incident
 record is `backup-observability-01/public-cloudflare-incident-01.json`.
 
-The latest necessary staging capture also failed during the owner backup read
-at its existing 30-second deadline, around 16:12 UTC on 27 October. Its native
-pair (`83dc3491-3e7a-4c32-9430-85fc11fc29ba`) recorded gateway CPU/wall 1/1,124 ms,
-HTTP 200/canceled, and object CPU/wall 348/29,802 ms, canceled with no final status;
-D1 writes were zero. Evidence is `staging-recovery-755-01/native-capture01.json`.
-The collector closed at 16:14:08 UTC. The capture subdirectory is empty and no
-native restore proof was created. Production was not touched.
+The failed earlier recovery remains at
+`staging-recovery-755-01/native-capture01.json`, with every observed timing and
+zero D1 writes retained. The later `staging-recovery-755-02/` capture and isolated
+native D1 restore succeeded; neither erases the failed attempt.
 
-Study 12 is an unfinished private draft at `capacity-runner-12/`: 55 files
-(52 `.mjs`, README and two JSON source templates). Ten focused offline tests
-passed; its full suite was not run. Candidate/scope/source pins, diagnostic
-inputs, retained manifest, prior catalogue and fixed manifest were not installed.
-Nothing was frozen or executed, and it created no hosted traffic or writes.
-Draft targets are `full121`, `full122`, `paced121` and `burst121`, starting from
-revision 755. Inspect the draft before using it; do not resume it blindly.
-
-The public merge limit is 30 capture inputs. The draft's 17 retained captures
-plus 10 mandatory cold captures leave only three rolling-capture slots. Resolve
-this before freezing without dropping raw evidence; the cap was not changed.
-The proposed `release-assessment-12-01/` adapter was not implemented: that folder
-does not exist, and no adapter tests ran. Only read-only design notes exist.
-The adapter still needs real CLI hash bindings, complete cohort checks, explicit
-canceled/200 body-proof qualification and a truthful temporary-Paid-plan assessment.
+Frozen study 12 and its failed reports remain in `capacity-runner-12/`. Frozen
+study 13, including original pending `full131` meter/inventory reports, remains
+in `capacity-runner-13/`. The separately pinned continuation and closure records
+are in `capacity-continuation-13-01/`; it may finish independent staging work
+while pending metadata continues to block production. The assessment source is
+implemented at `release-assessment-13-01/`; offline checks are not an actual
+release assessment. Fresh complete Firebase/account observations and all required
+cohort, CPU, capacity, preservation and inventory gates remain necessary.
 
 ## Decisions that still bind continuation
 
@@ -215,7 +223,7 @@ canceled/200 body-proof qualification and a truthful temporary-Paid-plan assessm
   headroom and 30-day storage growth formulas; never subtract consumed test traffic.
 - Workers Paid is temporary development/testing headroom, canceled effective
   23 November 2026. Normal production must fit Free thereafter. Record the actual
-  Paid plan truthfully; the plan-predicate assessment is unfinished.
+  Paid plan truthfully; the final actual-plan assessment remains pending.
 - Keep the provider/community diagnostic report local. No public support message
   was authorized. No new timeout, privacy, preservation or backup/restore waiver exists.
 - Keep prior artifacts separate. In particular, earlier `6add` and current `E87`
@@ -225,9 +233,10 @@ canceled/200 body-proof qualification and a truthful temporary-Paid-plan assessm
 ## Four remaining release stages
 
 1. Complete fresh staging financial, authentication, browser/performance, native
-   CPU and whole-account Free-capacity checks for one pinned artifact. Finish
-   the assessment adapter, retaining original strict reports and exact CLI/input
-   hash dependencies. Obtain fresh complete Firebase usage, quotas and plan evidence.
+   CPU and whole-account Free-capacity checks for one pinned artifact. Retain
+   `full131`'s original pending meter/inventory results and every strict report.
+   Run the separate assessment only against complete actual evidence and exact
+   CLI/input hashes. Obtain fresh complete Firebase usage, quotas and plan evidence.
 2. Capture production's 13 current tables, adopt only the exactly verified
    baseline, pause saves with the household revision guard, recapture all raw
    values/ordinals/identities/snapshots and prove restoration into empty local D1.

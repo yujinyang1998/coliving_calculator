@@ -108,7 +108,7 @@ and retained drafts. Local/native results do not replace genuine hosted sign-in.
    household disappears. The resident profile must remain signed in. Sign the
    owner back in and check the unfinished form and saved revision.
 5. Test the former client endpoint from an already authenticated staging test
-   runner: a request to `/api/v2/session` must return HTTP 426 without household
+   runner: a request to `/api/v2/session` must return HTTP 404 without household
    data. An unauthenticated request must fail authentication first. Do not paste
    bearer credentials into a console command or evidence report.
 

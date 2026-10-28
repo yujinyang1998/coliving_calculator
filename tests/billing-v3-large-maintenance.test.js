@@ -6,7 +6,7 @@ import { modelInsert } from '../packages/billing-v3/repository.js';
 import { importedModel } from './helpers/billing-v3.js';
 import { MAINTENANCE_TARGETS, BILLING_V3_CAPTURE_SQL, MAINTENANCE_CAPTURE_SQL, SCHEMA_SQL,
   BASE_MIGRATIONS, CLEANUP_MIGRATION, MIGRATIONS_TABLE_SQL, collectionNames, schemaStatements,
-  encodeModel, decodeBillingV3Capture, hash, readRemoteInspection, createV3Backup,
+  encodeModel, decodeBillingV3Capture, hash, readBillingV3Capture, readRemoteInspection, createV3Backup,
   adoptionStatements, maintenanceStatements, restoreIntoEmptyLocalD1 } from '../tools/migration/billing-v3-maintenance.js';
 
 const D1_VALUE_BYTES = 2_000_000, target = MAINTENANCE_TARGETS['v3-staging'];
@@ -94,6 +94,16 @@ test('large current inspection uses bounded row values and preserves the existin
   assert.equal(inspection.billing.tables.commandHistory[0].ordinal, 5);
   assert.match(inspection.billing.tables.commandHistory.at(-1).before_json, /\n/);
   assert.deepEqual(inspection.billing, backup.capture);
+  const captureBatches = [];
+  assert.deepEqual(await readBillingV3Capture(target, 'fictional-bearer', sqliteQuery(db, captureBatches)), inspection.billing);
+  assert.equal(captureBatches.length, 1); assert.equal(captureBatches[0].length, collectionNames.length);
+});
+
+test('shared remote capture rejects missing, extra, failed and malformed table results', async () => {
+  const valid = collectionNames.map(() => ({ success: true, results: [] }));
+  for (const results of [null, valid.slice(1), [...valid, valid[0]], valid.map((row, index) => index === 2 ? { ...row, success: false } : row), valid.map((row, index) => index === 2 ? { success: true } : row)]) {
+    await assert.rejects(readBillingV3Capture(target, 'fictional-bearer', async () => results), /Incomplete current v3 row capture/);
+  }
 });
 
 test('large exact guard remains one bounded statement and rejects raw JSON, ordinal, null and row-count drift', async t => {

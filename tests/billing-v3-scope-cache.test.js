@@ -23,8 +23,54 @@ async function fixture(t, extend = () => {}) {
   return { db, model, repository, sessions };
 }
 
-const collectionReads = (db, table = 'bv3_billing_periods') => db.batches.flat().filter(row => row.sql.startsWith(`SELECT * FROM ${table} `));
+const collectionReads = (db, table = 'bv3_billing_periods') => db.batches.flat().filter(row => row.sql.startsWith('SELECT ') && row.sql.includes(` FROM ${table} WHERE `));
 const forbidden = error => error.status === 403 && error.code === 'FORBIDDEN';
+
+test('trusted field projections preserve false, zero and raw order without borrowing full cached rows', async t => {
+  const { db, repository, sessions } = await fixture(t, model => {
+    model.attendance = [
+      { id: 'later-id', memberId: 'A', mode: 'calendar', date: '2024-01-01', present: false, status: 'confirmed', sourceEvidence: { private: true } },
+      { id: 'earlier-id', memberId: 'A', mode: 'count', periodId: model.billingPeriods[0].id, days: 0, status: 'confirmed' },
+    ];
+  });
+  const selection = [{ collection: 'attendance', fields: ['present', 'days', 'status'] }];
+  await repository.readScope(sessions.A, [{ collection: 'attendance' }], { cache: true });
+  const first = await repository.readScope(sessions.A, selection, { cache: true });
+  assert.deepEqual(first.state.attendance, [{ id: 'later-id', present: false, status: 'confirmed' }, { id: 'earlier-id', days: 0, status: 'confirmed' }]);
+  const reads = db.batches.length;
+  assert.deepEqual((await repository.readScope(sessions.A, selection, { cache: true })).state, first.state);
+  assert.equal(db.batches.length, reads + 1, 'projected hits still check the current authorized metadata');
+  assert.equal((await repository.readScope(sessions.A, [{ collection: 'attendance' }], { cache: true })).state.attendance[0].sourceEvidence.private, true);
+  for (const fields of [[], ['status', 'status'], ['unknown'], ['status; DROP TABLE bv3_attendance'], 'status']) {
+    await assert.rejects(repository.readScope(sessions.A, [{ collection: 'attendance', fields }]), /scope fields/i);
+  }
+  await assert.rejects(repository.readScope(sessions.A, [{ collection: 'attendance', fields: ['status'] }, { collection: 'attendance' }]), /consistent scope fields/i);
+  await assert.rejects(repository.readScope(sessions.A, [{ collection: 'members', fields: ['id'] }]), /member/i);
+});
+
+test('projected and detached before states cannot plan or replay a command, while full partial scopes remain writable', async t => {
+  const command = { householdId: 'fictional-home', commandId: 'already-saved', expectedRevision: 0, type: 'setExpectedBills', categories: ['internet'] };
+  const { db, repository, sessions } = await fixture(t, model => {
+    model.household.revision = 1;
+    model.commandHistory = [{ id: 'saved-receipt', kind: 'command', commandId: command.commandId, actorId: 'A', type: command.type,
+      revision: 1, requestJson: command, resultJson: { saved: true } }];
+  });
+  assert.equal((await repository.receipt(sessions.A, command)).replayed, true, 'a genuine matching receipt exists');
+  const projected = (await repository.readScope(sessions.A, [{ collection: 'billingPeriods', fields: ['id', 'label'] }])).state;
+  const full = (await repository.readScope(sessions.A, periods)).state;
+  const prepare = db.prepare.bind(db); let storageAccesses = 0;
+  db.prepare = sql => { storageAccesses++; return prepare(sql); };
+  for (const before of [projected, structuredClone(projected), structuredClone(full)]) {
+    const next = structuredClone(before); next.household.revision++;
+    assert.throws(() => planModelChanges(before, next), error => error.code === 'READ_ONLY_SCOPE');
+    const accesses = storageAccesses;
+    await assert.rejects(repository.commitScope(sessions.A, command, before, next), error => error.code === 'READ_ONLY_SCOPE');
+    assert.equal(storageAccesses, accesses, 'refusal precedes even a successful receipt lookup');
+  }
+  const next = structuredClone(full); next.household.revision++;
+  next.billingPeriods[0].label = 'Full fields remain editable';
+  assert.ok(planModelChanges(full, next).some(row => row.sql.startsWith('INSERT INTO bv3_billing_periods')));
+});
 
 test('opted-in repeated scope reads reuse collection rows while preserving actual SQLite results', async t => {
   const { db, repository, sessions } = await fixture(t);

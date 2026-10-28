@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir, open } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODEL_CONTRACT } from '../../packages/billing-v3/storage-schema.js';
-import { MAINTENANCE_TARGETS, BILLING_V3_CAPTURE_SQL, canonicalJSON, canonicalSchemaSQL, hash, quote, collectionNames, fields, decodeBillingV3Capture,
+import { MAINTENANCE_TARGETS, BILLING_V3_CAPTURE_SQL, canonicalJSON, canonicalSchemaSQL, hash, quote, collectionNames, fields, decodeBillingV3Capture, rowCaptureStatements, captureFromRowResults,
   assertMaintenanceTarget, operatorToken, queryMaintenance, privateOutput } from './billing-v3-operator.js';
 export * from './billing-v3-operator.js';
 
@@ -60,15 +60,6 @@ export function verifyInspection(inspection, options) {
   if (names.some(name => ![...CURRENT_MIGRATIONS, ...LEGACY_MIGRATIONS].includes(name)) || new Set(names).size !== names.length) throw new Error('Unknown migration receipt; no adoption or cleanup is allowed.');
   if (names.includes(CLEANUP_MIGRATION) && (result.legacyTables || LEGACY_MIGRATIONS.some(name => names.includes(name)))) throw new Error('Cleanup receipt contradicts retained legacy storage.');
   return result;
-}
-const rowCaptureStatements = () => collectionNames.map(name => ({
-  sql: `SELECT ${fields(name).join(',')} FROM ${MODEL_CONTRACT[name].table} ORDER BY ${name === 'household' ? 'id' : 'household_id,ordinal,id'}`,
-  params: [],
-}));
-function captureFromRowResults(results) {
-  if (!Array.isArray(results) || results.length !== collectionNames.length || results.some(result => result?.success === false || !Array.isArray(result?.results))) throw new Error('Incomplete current v3 row capture.');
-  return { format: 'coliving-billing-v3-capture', version: 1,
-    tables: Object.fromEntries(collectionNames.map((name, index) => [name, results[index].results.map(row => ({ ...row }))])) };
 }
 export async function readRemoteInspection(target, bearer, query = queryMaintenance) {
   // Keep the thirteen ordered rowsets, schema and FK check in one D1 batch.

@@ -5,7 +5,7 @@ import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { importedModel } from './helpers/billing-v3.js';
 import { modelSchemaSQL } from '../packages/billing-v3/storage-schema.js';
 import { modelInsert } from '../packages/billing-v3/repository.js';
-import { BILLING_V3_TARGET, BILLING_V3_CAPTURE_SQL, encodeModel } from '../tools/migration/billing-v3-operator.js';
+import { BILLING_V3_TARGET, BILLING_V3_CAPTURE_SQL, collectionNames, encodeModel } from '../tools/migration/billing-v3-operator.js';
 import { prepareImportedTestCopy, validateImportedTestPlan, verifyImportedTestCopy, importedTestCopyStatements, applyImportedTestCopy } from '../tools/migration/billing-v3-test-copy.js';
 
 function setup(t, extendModel = () => {}) {
@@ -94,7 +94,7 @@ test('exact baseline checks, stale revision and a late failure atomically reject
 test('operator uses frozen staging config, recovers lost response and never writes duplicate test rows', async t => {
   const { db, capture, plan } = setup(t), files = new Map(); let writes = 0;
   const options = { plan, target: 'v3-staging', env: {}, readText: async () => JSON.stringify(config()), token: async () => 'synthetic-token',
-    query: async () => [{ results: [{ capture: JSON.stringify(capture()) }] }], writePrivate: async (path, value) => { assert.match(path, /\.private/); files.set(path, value); },
+    query: async () => collectionNames.map(name => ({ success: true, results: capture().tables[name] })), writePrivate: async (path, value) => { assert.match(path, /\.private/); files.set(path, value); },
     run: async command => {
       writes++; const pinned = JSON.parse(files.get(command.args[command.args.indexOf('--config') + 1])); assert.equal(pinned.d1_databases[0].database_id, BILLING_V3_TARGET.databaseId);
       transact(db, [files.get(command.args[command.args.indexOf('--file') + 1])]); throw new Error('lost committed response');
@@ -112,7 +112,36 @@ test('wrong production config and changed current baseline stop before an operat
   await assert.rejects(applyImportedTestCopy({ plan, target: 'v3-staging', env: {}, readText: async () => JSON.stringify(wrong), token: async () => { credentials++; } }), /target/); assert.equal(credentials, 0);
   const changed = capture(); changed.tables.household[0].revision++;
   await assert.rejects(applyImportedTestCopy({ plan, target: 'v3-staging', env: {}, readText: async () => JSON.stringify(config()), token: async () => 'synthetic-token',
-    query: async () => [{ results: [{ capture: JSON.stringify(changed) }] }], run: async () => assert.fail('must not write') }), /changed since preparation/);
+    query: async () => collectionNames.map(name => ({ success: true, results: changed.tables[name] })), run: async () => assert.fail('must not write') }), /changed since preparation/);
+});
+
+test('test-copy operator captures more than 2 MB with exact preservation inside its unchanged atomic limits', async t => {
+  const { db, capture, plan } = setup(t, model => {
+    for (let index = 0; index < 16; index++) model.commandHistory.push({ id: `retained-large-${index}`, kind: 'command',
+      actorId: model.household.primaryOwnerId, commandId: `retained-command-${index}`, revision: model.household.revision,
+      beforeJson: { text: 'x'.repeat(75000), index }, afterJson: { text: 'x'.repeat(75000), index, retained: true } });
+  });
+  const before = capture(); assert.ok(Buffer.byteLength(JSON.stringify(before)) > 2_000_000);
+  const sql = importedTestCopyStatements(plan);
+  assert.ok(sql.length <= 40); assert.ok(sql.every(statement => Buffer.byteLength(statement) <= 90000));
+  const batches = [], files = new Map(); let writes = 0;
+  const result = await applyImportedTestCopy({ plan, target: 'v3-staging', env: {}, readText: async () => JSON.stringify(config()), token: async () => 'fictional-token',
+    query: async (_target, _token, statements) => {
+      const batch = typeof statements === 'string' ? [{ sql: statements, params: [] }] : statements;
+      batches.push(batch);
+      return batch.map(({ sql, params = [] }) => {
+        const rows = db.prepare(sql).all(...params).map(row => ({ ...row }));
+        for (const row of rows) for (const value of Object.values(row)) if (typeof value === 'string')
+          assert.ok(Buffer.byteLength(value) <= 2_000_000, 'a remote capture must respect the D1 value limit');
+        return { success: true, results: rows };
+      });
+    },
+    writePrivate: async (path, text) => files.set(path, text),
+    run: async command => { writes++; transact(db, [files.get(command.args[command.args.indexOf('--file') + 1])]); } });
+  assert.equal(result.originalRecordsPreserved, true); assert.equal(result.exactSeed, true); assert.equal(writes, 1);
+  assert.deepEqual(capture().tables.commandHistory.filter(row => row.id.startsWith('retained-large-')), before.tables.commandHistory.filter(row => row.id.startsWith('retained-large-')));
+  assert.equal(batches.length, 2);
+  assert.ok(batches.every(batch => batch.length === collectionNames.length && batch.every(row => row.sql.startsWith('SELECT ') && !row.sql.includes('json_group_array'))));
 });
 
 test('actual workerd D1 executes the complete test-copy transaction with foreign keys and failure rollback', async t => {

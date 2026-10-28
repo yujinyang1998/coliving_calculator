@@ -57,7 +57,7 @@ export async function settleHostedBackgroundScheduling(page) {
 // closing this particular context. Never discard cancellation or parse errors.
 export function observeHostedApiReads({ page, context, origin, role, width, counters, errors, accept,
   onDetailDropped = () => {}, timeoutMs = 60000, closeQuietMs = 1500,
-  settleBackground = () => settleHostedBackgroundScheduling(page) }) {
+  settleBackground = () => settleHostedBackgroundScheduling(page), afterSettle = async () => {} }) {
   const pending = new Set(), records = new WeakMap(), tasks = new Map();
   let sequence = 0, lastActivity = Date.now(), closing = false, closePromise;
   const relevant = request => { const url = new URL(request.url()); return url.origin === origin && url.pathname.startsWith('/api/'); };
@@ -124,7 +124,7 @@ export function observeHostedApiReads({ page, context, origin, role, width, coun
       await Promise.race([settleBackground(), new Promise((_, reject) => {
         timer = setTimeout(() => reject(Object.assign(new Error('Hosted background scheduling did not settle before document disposal.'), { code: 'HOSTED_BACKGROUND_TIMEOUT' })), timeoutMs);
       })]);
-      clearTimeout(timer); await drain(closeQuietMs);
+      clearTimeout(timer); await drain(closeQuietMs); await afterSettle();
     } finally { clearTimeout(timer); }
   }
   return { drain, settle, close() {
@@ -167,6 +167,7 @@ export async function runHostedPerformance(options) {
     async function drain() { for (const observer of observers) await observer.drain(); }
     async function attach(role, width = 1280) {
       const context = await browser.newContext({ viewport: { width, height: width === 1280 ? 900 : 844 }, timezoneId: 'Asia/Singapore', reducedMotion: 'reduce', serviceWorkers: 'block' });
+      const networkObserver = globalThis.__capacityObserveBrowserContext?.(context, { role });
       await context.route(url => url.origin === settings.origin && url.pathname.startsWith('/api/'), route => {
         if (route.request().method() === 'GET') return route.continue();
         report.counters.blockedWrites++; return route.abort('blockedbyclient');
@@ -175,7 +176,10 @@ export async function runHostedPerformance(options) {
       const page = await context.newPage(); page.setDefaultTimeout(60000); page.setDefaultNavigationTimeout(60000);
       page.on('pageerror', () => { report.counters.javascriptErrors++; });
       const observer = observeHostedApiReads({ page, context, origin: settings.origin, role, width,
-        counters: report.counters, errors: report.apiErrorDetails, onDetailDropped: () => { report.apiErrorDetailsDropped++; }, accept(value, authorization) {
+        counters: report.counters, errors: report.apiErrorDetails, onDetailDropped: () => { report.apiErrorDetailsDropped++; },
+        async afterSettle() {
+          if (networkObserver && !(await networkObserver.drain()).complete) throw new Error('Response body evidence did not settle before teardown.');
+        }, accept(value, authorization) {
           if (authorization?.startsWith('Bearer ')) tokens[role] = authorization;
           sessions[role] = value;
           if (role === 'resident' && !residentProjectionIsPrivate(value)) report.counters.privacyFailures++;

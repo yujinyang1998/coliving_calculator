@@ -19,6 +19,13 @@ const table = collection => { if (!Object.hasOwn(MODEL_CONTRACT, collection)) th
 const columns = collection => [...(collection === 'household' ? [] : ['household_id', 'ordinal']), ...Object.keys(MODEL_CONTRACT[collection].fields).map(columnName)];
 const identitySQL = `EXISTS(SELECT 1 FROM bv3_login_identities i JOIN bv3_members m ON m.household_id=i.household_id AND m.id=i.member_id WHERE i.household_id=h.id AND i.id=? AND i.member_id=? AND i.active=1 AND m.active=1 AND i.provider=? AND i.issuer IS ? AND i.subject IS ?)`;
 const identityParams = session => [session.identityId, actorId(session), session.provider, session.issuer ?? null, session.subject ?? null];
+function writableScope(state) {
+  // A projected or detached record must never turn omitted fields into NULLs,
+  // including when a matching command receipt would otherwise replay early.
+  const scope = metadata.get(state);
+  if (!scope?.writable) throw issue('READ_ONLY_SCOPE', 500, 'Only an original full-field storage scope may be committed.');
+  return scope;
+}
 
 /** Values are always bound. The caller is trusted server code, not HTTP input. */
 export function modelInsert(collection, rows, { update = false } = {}) {
@@ -40,8 +47,9 @@ function verifyImmutable(collection, before, next) {
 /** The before scope defines exactly which existing records may change. A new
  * identifier is an INSERT, never an upsert of an unseen record. */
 export function planModelChanges(before, next) {
+  const scope = writableScope(before);
   if (before.modelVersion !== 3 || next.modelVersion !== 3 || before.household.id !== next.household.id || next.household.revision !== before.household.revision + 1) throw conflict();
-  const original = metadata.get(before)?.rows || {}, statements = [];
+  const original = scope.rows, statements = [];
   for (const collection of COLLECTIONS) {
     const prior = new Map(before[collection].map(row => [row.id, row]));
     const after = new Map(next[collection].map(row => [row.id, row]));
@@ -83,12 +91,25 @@ export function createBillingV3Repository(binding, { cacheBinding = binding } = 
   }
   async function readScope(session, selections = [], { cache = false } = {}) {
     if (selections.length > 30) throw issue('QUERY_BUDGET', 500, 'Read exceeds the bounded query budget.');
+    // Only trusted server selections choose columns. Full records remain the
+    // default, and every projected scope is read-only even if it selects all fields.
+    const masks = new Map();
+    for (const { collection, fields } of selections) {
+      if (!COLLECTIONS.includes(collection)) throw new Error('Unknown scope collection');
+      if (fields !== undefined && (!Array.isArray(fields) || !fields.length || new Set(fields).size !== fields.length
+        || fields.some(field => typeof field !== 'string' || !Object.hasOwn(MODEL_CONTRACT[collection].fields, field)))) throw new Error('Invalid trusted scope fields');
+      if (collection === 'members' && fields !== undefined) throw new Error('Authorized members must retain full fields');
+      const mask = fields === undefined ? null : Object.keys(MODEL_CONTRACT[collection].fields).filter(field => field === 'id' || fields.includes(field));
+      if (masks.has(collection) && !same(masks.get(collection), mask)) throw new Error('Use consistent scope fields for each collection');
+      masks.set(collection, mask);
+    }
     const selected = [{ collection: 'members' }, ...selections.filter(item => item.collection !== 'members')];
     const statements = selected.map(({ collection, whereSQL, params = [], orderBy, limit }) => {
       if (!COLLECTIONS.includes(collection)) throw new Error('Unknown scope collection');
       if (whereSQL && /;|--|\/\*/.test(whereSQL) || orderBy && !/^[a-z_,.\s]+$/i.test(orderBy)) throw new Error('Invalid trusted scope SQL');
       if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 1 || limit > 10000)) throw new Error('Invalid scope limit');
-      return { sql: `SELECT * FROM ${table(collection)} WHERE household_id=?${whereSQL ? ` AND (${whereSQL})` : ''}${orderBy ? ` ORDER BY ${orderBy}` : ''}${limit ? ` LIMIT ${limit}` : ''}`, params: [session.householdId, ...params] };
+      const mask = masks.get(collection), fields = mask ? ['household_id', 'ordinal', ...mask.map(columnName)].join(',') : '*';
+      return { sql: `SELECT ${fields} FROM ${table(collection)} WHERE household_id=?${whereSQL ? ` AND (${whereSQL})` : ''}${orderBy ? ` ORDER BY ${orderBy}` : ''}${limit ? ` LIMIT ${limit}` : ''}`, params: [session.householdId, ...params] };
     });
     let result, costs = [];
     let store, key;
@@ -135,7 +156,7 @@ export function createBillingV3Repository(binding, { cacheBinding = binding } = 
       rows[name] = [...new Map([...(rows[name] || []), ...result[index + 1].results].map(row => [row.id, row])).values()].sort((a, b) => a.ordinal - b.ordinal || a.id.localeCompare(b.id));
       state[name] = rows[name].map(row => decodeRecord(name, row));
     }
-    metadata.set(state, { rows });
+    metadata.set(state, { rows, writable: ![...masks.values()].some(mask => mask !== null) });
     return { state, header: household, metrics: { statements: costs.length, rowsRead: costs.reduce((sum, row) => sum + (row.meta?.rows_read || 0), 0), rowsWritten: costs.reduce((sum, row) => sum + (row.meta?.rows_written || 0), 0) } };
   }
   async function load(session) {
@@ -155,6 +176,7 @@ export function createBillingV3Repository(binding, { cacheBinding = binding } = 
     return { result: structuredClone(row.resultJson), revision: row.revision, replayed: true };
   }
   async function commitScope(session, command, before, next) {
+    writableScope(before);
     const replay = await receipt(session, command); if (replay) return replay;
     if (session.householdId !== before.household.id || command.householdId !== undefined && command.householdId !== session.householdId || command.expectedRevision !== before.household.revision) throw conflict();
     if (before.household.writesPaused) throw paused();

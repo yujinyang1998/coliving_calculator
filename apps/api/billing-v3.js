@@ -84,6 +84,7 @@ async function body(request) {
   } catch { throw new ApiError('The submission is not valid JSON.', 400, 'JSON'); }
 }
 const select = (collection, whereSQL, params = []) => ({ collection, ...(whereSQL ? { whereSQL, params } : {}) });
+const viewSelect = (collection, fields, whereSQL, params) => ({ ...select(collection, whereSQL, params), fields });
 function periodSelections(periodId) {
   return [select('billingPeriods', 'id=?', [periodId]), select('bills', 'period_id=?', [periodId]), select('invoices', 'period_id=?', [periodId]),
     // Separate indexed branches form the same union inside one consistent batch.
@@ -117,8 +118,13 @@ function previewSelections(householdId) {
   ]);
 }
 
-const periodIndex = state => [...state.billingPeriods].sort(compareBillingPeriods).map(row => pick(row, ['id', 'label', 'month', 'start', 'end', 'order', 'status']));
+const periodIndexFields = ['id', 'label', 'month', 'start', 'end', 'order', 'status'];
+const periodIndex = state => [...state.billingPeriods].sort(compareBillingPeriods).map(row => pick(row, periodIndexFields));
 const attendanceFields = ['id', 'memberId', 'mode', 'date', 'present', 'start', 'end', 'days', 'periodId', 'sourceBillId', 'status', 'revision'];
+function notificationSelections(actor) {
+  return [select('notifications', 'recipient_id=?', [actor]), viewSelect('payments', ['id', 'status']),
+    viewSelect('settlements', ['id', 'status', 'supersedesId', 'correctsId'])];
+}
 function notificationsData(state) {
   return state.notifications.map(row => {
     const payment = state.payments.find(item => item.id === row.targetPaymentId), settlement = state.settlements.find(item => item.id === row.targetSettlementId);
@@ -128,7 +134,7 @@ function notificationsData(state) {
   });
 }
 function attendanceSelection(memberId, start, end) {
-  return select('attendance', 'member_id=? AND ((mode=\'calendar\' AND date BETWEEN ? AND ?) OR (mode=\'count\' AND start<=? AND end>=?))', [memberId, start, end, end, start]);
+  return viewSelect('attendance', attendanceFields, 'member_id=? AND ((mode=\'calendar\' AND date BETWEEN ? AND ?) OR (mode=\'count\' AND start<=? AND end>=?))', [memberId, start, end, end, start]);
 }
 function startupOptions(url, actor) {
   const section = url.searchParams.get('section') || 'home';
@@ -149,11 +155,14 @@ function startupSelections(options, periodId, householdId) {
   if (['home', 'bills'].includes(options.section)) return periodId ? resolveParams(periodSelections(periodId), householdId) : [];
   if (options.section === 'attendance') {
     const { memberId, start, end } = options.attendance;
-    return [attendanceSelection(memberId, start, end), ...(periodId ? [select('attendance', 'mode=\'count\' AND (period_id=? OR source_bill_id IN (SELECT id FROM bv3_bills WHERE household_id=? AND period_id=?))', [periodId, householdId, periodId]), select('bills', 'period_id=?', [periodId])] : [])];
+    return [attendanceSelection(memberId, start, end), ...(periodId ? [viewSelect('attendance', attendanceFields, 'mode=\'count\' AND (period_id=? OR source_bill_id IN (SELECT id FROM bv3_bills WHERE household_id=? AND period_id=?))', [periodId, householdId, periodId]), viewSelect('bills', ['id'], 'period_id=?', [periodId])] : [])];
   }
-  if (options.section === 'balances') return [select('obligations'), select('payments', "kind<>'provider'"), select('paymentAllocations'), select('settlements'),
-    select('bills', 'id IN (SELECT bill_id FROM bv3_obligations WHERE household_id=?)', [householdId])];
-  if (options.section === 'notifications') return [select('notifications', 'recipient_id=?', [options.actor]), select('payments'), select('settlements')];
+  if (options.section === 'balances') return [
+    viewSelect('obligations', ['id', 'rootId', 'settlementId', 'billId', 'invoiceId', 'fromId', 'toId', 'kind', 'status', 'amountCents', 'originalChargeCents', 'correctedChargeCents']),
+    viewSelect('payments', ['id', 'kind', 'sourceKind', 'status', 'fromId', 'toId', 'amountCents', 'paidOn', 'reference', 'reason', 'history'], "kind<>'provider'"),
+    viewSelect('paymentAllocations', ['id', 'paymentId', 'obligationId', 'amountCents']),
+    viewSelect('bills', ['id', 'category'], 'id IN (SELECT bill_id FROM bv3_obligations WHERE household_id=?)', [householdId])];
+  if (options.section === 'notifications') return notificationSelections(options.actor);
   return [];
 }
 function startupPage(state, options, selectedPeriodId) {
@@ -187,7 +196,7 @@ function startupPage(state, options, selectedPeriodId) {
 async function startupSnapshot(repo, session, url, timing) {
   const options = { ...startupOptions(url, session.actor), actor: session.actor };
   for (let attempt = 0; attempt < 2; attempt++) {
-    const { state: indexState } = await repo.readScope(session, [select('billingPeriods'), ...(options.target ? [select(options.target.collection, 'id=?', [options.target.id])] : [])], { cache: true });
+    const { state: indexState } = await repo.readScope(session, [viewSelect('billingPeriods', periodIndexFields), ...(options.target ? [viewSelect(options.target.collection, ['id', 'periodId'], 'id=?', [options.target.id])] : [])], { cache: true });
     const billingPeriods = timing.sync('projection', () => periodIndex(indexState));
     let selectedPeriodId;
     if (options.target) {
@@ -261,13 +270,13 @@ export function createBillingV3Api({ verifyIdentity, repository = createBillingV
         return reply(timing.sync('projection', () => envelope(state, session, env, 'startup', data)));
       }
       let selections = [];
-      if (scope === 'periods') selections = [select('billingPeriods')];
+      if (scope === 'periods') selections = [viewSelect('billingPeriods', periodIndexFields)];
       else if (scope === 'period') {
         let periodId = url.searchParams.get('periodId');
         if (!periodId) {
           const collection = url.searchParams.has('billId') ? 'bills' : 'invoices';
           const recordId = id(url.searchParams.get(collection === 'bills' ? 'billId' : 'invoiceId'));
-          const { state: resolved } = await repo.readScope(session, [select(collection, 'id=?', [recordId])]);
+          const { state: resolved } = await repo.readScope(session, [viewSelect(collection, ['id', 'periodId'], 'id=?', [recordId])]);
           periodId = resolved[collection][0]?.periodId;
           if (!periodId) throw new ApiError('This bill or invoice was not found in your household.', 404, 'NOT_FOUND');
         }
@@ -276,13 +285,9 @@ export function createBillingV3Api({ verifyIdentity, repository = createBillingV
       else if (scope === 'attendance') {
         const memberId = id(url.searchParams.get('memberId') || session.actor), start = day(url.searchParams.get('start')), end = day(url.searchParams.get('end'));
         if (start > end || (Date.parse(end) - Date.parse(start)) / 86400000 > 366) throw new ApiError('Choose a range no longer than a year.', 422, 'VALIDATION');
-        selections = [select('attendance', 'member_id=? AND ((mode=\'calendar\' AND date BETWEEN ? AND ?) OR (mode=\'count\' AND start<=? AND end>=?))', [memberId, start, end, end, start])];
+        selections = [attendanceSelection(memberId, start, end)];
       } else if (scope === 'balances') selections = [select('obligations'), select('payments', "kind<>'provider'"), select('paymentAllocations'), select('settlements')];
-      else if (scope === 'notifications') selections = [select('notifications', 'recipient_id=?', [session.actor]),
-        // These compact collections resolve current status internally. Fetching
-        // them once avoids repeatedly scanning the larger notification history;
-        // the response below still contains only this recipient's notice DTOs.
-        select('payments'), select('settlements')];
+      else if (scope === 'notifications') selections = notificationSelections(session.actor);
       else if (scope !== 'session') throw new ApiError('Not found.', 404, 'NOT_FOUND');
       const { state } = await repo.readScope(session, selections), isOwner = owner(state, session.actor); let data = {};
       finishProjection = timing.start('projection');

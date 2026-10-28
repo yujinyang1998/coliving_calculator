@@ -11,7 +11,7 @@ Production uses wrangler.billing-v3-production.jsonc; staging uses wrangler.bill
 
 Active web configuration is under .private/firebase/firebase-production.json or firebase-staging.json. Each file contains projectId,apiKey,authDomain,appId,appOrigin and must match its explicit target. COLIVING_FIREBASE_CONFIG may select another matching file. Credentials are separate Git-ignored .env values and never loaded by ordinary local dev or deployed in assets. Firebase owns passwords/reset; D1 contains no passwords. No service-account administrator key is needed for runtime authentication.
 
-Run npm run deploy:staging:check or npm run deploy:check for tests, build and a dry run. npm run deploy:staging and npm run deploy deploy only the selected current target, using the same frozen reviewed config for dry run/upload. Deployment never automatically applies SQL, changes authentication policy, or restores data. It validates anonymous shell/API protection afterwards; authenticated correctness,CPU and complete Free-capacity gates are separate release requirements.
+Run npm run deploy:staging:check or npm run deploy:check for tests, build and a dry run. npm run deploy:staging and npm run deploy deploy only the selected current target, using the same frozen reviewed config for dry run/upload. Deployment never automatically applies SQL, changes authentication policy, or restores data. It validates anonymous shell/API protection afterwards. The approved paid testing release also requires fresh authenticated correctness, browser, native performance and recovery evidence. Free qualification remains separate before 23 November 2026; see the release status for its unresolved findings.
 
 For a read-only genuine staging preflight:
 

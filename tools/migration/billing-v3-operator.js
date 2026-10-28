@@ -40,6 +40,20 @@ function jsonObject(columns) {
   return result;
 }
 export const BILLING_V3_CAPTURE_SQL = `SELECT json_object('format','coliving-billing-v3-capture','version',1,'tables',json_object(${collectionNames.flatMap(name => [quote(name), `(SELECT json_group_array(json(row_json)) FROM (SELECT ${jsonObject(fields(name))} AS row_json FROM ${MODEL_CONTRACT[name].table} ORDER BY ${name === 'household' ? 'id' : 'household_id,ordinal,id'}))`]).join(',')})) AS capture`;
+// Remote captures use ordered rows: a household-sized JSON value can exceed
+// D1's 2 MB value limit even when every individual record is within its limits.
+export const rowCaptureStatements = () => collectionNames.map(name => ({
+  sql: `SELECT ${fields(name).join(',')} FROM ${MODEL_CONTRACT[name].table} ORDER BY ${name === 'household' ? 'id' : 'household_id,ordinal,id'}`,
+  params: [],
+}));
+export function captureFromRowResults(results) {
+  if (!Array.isArray(results) || results.length !== collectionNames.length || results.some(result => result?.success === false || !Array.isArray(result?.results))) throw new Error('Incomplete current v3 row capture.');
+  return { format: 'coliving-billing-v3-capture', version: 1,
+    tables: Object.fromEntries(collectionNames.map((name, index) => [name, results[index].results.map(row => ({ ...row }))])) };
+}
+export async function readBillingV3Capture(target, bearer, query = queryMaintenance) {
+  return captureFromRowResults(await query(target, bearer, rowCaptureStatements()));
+}
 export function decodeBillingV3Capture(capture) {
   if (capture?.format !== 'coliving-billing-v3-capture' || capture.version !== 1 || canonicalJSON(Object.keys(capture.tables || {}).sort()) !== canonicalJSON([...collectionNames].sort()) || capture.tables.household?.length !== 1) throw new Error('Capture must contain one complete thirteen-table household.');
   const model = emptyModel(decodeRecord('household', capture.tables.household[0]));

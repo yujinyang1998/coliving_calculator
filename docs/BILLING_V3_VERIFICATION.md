@@ -1,11 +1,25 @@
 # Billing v3 verification record
 
-Updated 25 October 2026. This records the simplified billing model's evidence;
-the previously released v2 staging and production results are not reused as proof
-for v3. The implementation contract is [Billing v3](BILLING_V3.md); overall rollout
-status remains in [implementation status](IMPLEMENTATION_STATUS.md).
+Current release progress and artifact-bound approval belong in
+[release status](V3_ONLY_RELEASE.md). The 28 October testing release retains
+financial, authentication, browser, native performance and exact recovery gates;
+Free qualification is a separate follow-up before 23 November 2026.
 
-**Current gate: production rollout verified within the scope below.** The reviewed 09
+Use the configured `npm test` and `npm run build:web` commands. Current storage
+checks are in [operator tests](../tests/billing-v3-operator.test.js) and
+[native tests](../tests/billing-v3-native.test.js); current-only captures and
+restoration use [database maintenance](DATABASE.md). Remote financial checks
+must use the explicitly pinned staging target and new private outputs.
+
+## Historical verification through 25 October 2026
+
+The dated evidence below records the previous v3 rollout. Its test counts,
+artifact numbers, retired source paths and Free results are historical; they do
+not approve the changed cleanup artifact. Original source/result evidence stays
+retained privately and in Git history. The implementation contract is
+[Billing v3](BILLING_V3.md).
+
+**Historical 25 October rollout: verified within the scope below.** The reviewed 09
 artifact passed **693 tests**, **142 independent-browser checks**, the
 **623-check / 31-command** financial follow-up, **358 native CPU samples** and the
 complete staging Free-platform gate. That gate has a narrow fivefold D1 reserve;
@@ -53,10 +67,10 @@ The test files linked here contain the specific assertions and synthetic example
 
 | Feature / invariant | Implementation | Passing local or native evidence | Hosted status |
 | --- | --- | --- | --- |
-| Thirteen active tables, typed financial relationships and retained snapshot JSON | [schema](../packages/billing-v3/storage-schema.js), [SQL](../database/billing-v3/0001_model.sql) | [migration tests](../tests/billing-v3-migration.test.js): table count, independent reconstruction, real D1 constraints | Isolated schema verified; production v3 active, original records retained and saving resumed after two independent owner browser reads. |
-| Every old bill, count, payment, allocation, snapshot, identity, audit and retry receipt survives mapping | [mapper](../packages/billing-v3/legacy-migration.js), [repository](../packages/billing-v3/repository.js) | Migration tests compare records independently, including reversed receipts, collision aliases and zero attendance | Fresh source/import equality verified; production backfill, two-browser reads and resume preserve every original row. The subsequent factual save changes only its reviewed evidence/confirmation metadata. |
-| Empty-target import, wrong-target rejection and committed-response-loss recovery | [migration operator](../tools/migration/billing-v3-migration.js) | [operator tests](../tests/billing-v3-operator.test.js): pinned target, parent-first foreign keys, late rollback and exact retry | Isolated import and production schema/pause/backfill/index/activation/read/resume gates passed. No original database reset or staging test-ledger copy. |
-| All 19 periods and 95 corrected categories, signed credits, multipliers and named room/household totals | [calculation adapter](../packages/billing-v3/calculations.js) | [private tests](../tests/billing-v3-private.test.js) compare every period/category/room to the corrected extracts; 23 original private tests and corrected-source verifier also pass | All-period owner/resident API charge transparency passed; exact source comparison is private/local, not a visual audit of every amount |
+| Thirteen active tables, typed financial relationships and retained snapshot JSON | [schema](../packages/billing-v3/storage-schema.js), [SQL](../database/billing-v3/0001_model.sql) | retired migration tests (historical source): table count, independent reconstruction, real D1 constraints | Isolated schema verified; production v3 active, original records retained and saving resumed after two independent owner browser reads. |
+| Every old bill, count, payment, allocation, snapshot, identity, audit and retry receipt survives mapping | retired mapper (Git history), [repository](../packages/billing-v3/repository.js) | Migration tests compare records independently, including reversed receipts, collision aliases and zero attendance | Fresh source/import equality verified; production backfill, two-browser reads and resume preserve every original row. The subsequent factual save changes only its reviewed evidence/confirmation metadata. |
+| Empty-target import, wrong-target rejection and committed-response-loss recovery | retired import operator (Git history) | [operator tests](../tests/billing-v3-operator.test.js): pinned target, parent-first foreign keys, late rollback and exact retry | Isolated import and production schema/pause/backfill/index/activation/read/resume gates passed. No original database reset or staging test-ledger copy. |
+| All 19 periods and 95 corrected categories, signed credits, multipliers and named room/household totals | [calculation adapter](../packages/billing-v3/calculations.js) | retained private-source tests (historical evidence) compare every period/category/room to the corrected extracts; 23 original private tests and corrected-source verifier also pass | All-period owner/resident API charge transparency passed; exact source comparison is private/local, not a visual audit of every amount |
 | Historical source counts and missing service dates never become invented calendar dates or cash entries | Mapper and calculation adapter | Private tests assert no fabricated payments/calendar rows; [workflow tests](../tests/billing-v3-workflow.test.js) distinguish counts from dates | Initial imports and approved factual saves retain zero payments/calendar-date rows. Production factual revision 1→2 preserves all financial records. |
 | Password sign-in, verified email, exact approved UID mapping and future provider-independent member identities | [Firebase verifier](../apps/api/firebase.js), [browser auth](../apps/client/src/firebase-auth.js), [identity operator](../tools/migration/provision-billing-v3-identities.js) | [Firebase tests](../tests/firebase-auth.test.js), [identity tests](../tests/billing-v3-identities.test.js): real signatures, issuer/audience, revoked/disabled/wrong UID rejection, no email-only linking | Genuine independent staging owner/resident logins passed. Production approved-owner password login passed in two independent SDK browser contexts after confirmed Access removal; no staging identity gained production access. |
 | Password reset, email verification and logout | Browser auth | Firebase tests check official SDK calls, generic reset response, approved return origin, verification refresh and local sign-out | Delivered-link verification and independent logout/re-login passed. The later official email/reset API run completed recovery, rejected the old token and restored the same approved owner with revision 98 unchanged; browser login/private clear then passed. Browser reset-form entry remains separate |
@@ -86,7 +100,7 @@ The test files linked here contain the specific assertions and synthetic example
 | Earlier drafts and links survive, with environment/household/member isolation | Composer and client shell | Client tests retain old drafts/IDs, reject mismatched receipts, preserve reviewed retry payload and resolve old bill/invoice/recipient links; local browser checks cover refresh, navigation, stale drafts and lost-response retry | Current 09 navigation/refresh/genuine logout/re-login and independent draft storage passed. Earlier financial stale-draft/save proof is retained separately; the current 09 browser run made no ledger writes. |
 | Desktop, 390px, 320px, keyboard, enlarged text and sticky actions | [client shell](../apps/client/src/BillingV3Shell.vue) | Twenty local synthetic checks include correct invoice opening/focus after save/retry, room-label fallback and disabled pending amendment fields | Current 09 passed 142 read-only checks at 1280/390/320px, keyboard/calendar focus and 200% composer text. Physical devices and every financial action at every viewport remain separate. |
 | Sanitized native gateway/object CPU, v3 storage metadata and separate authentication wall diagnostics | [telemetry](../apps/api/telemetry.js), [CPU tools](../tools/verification/cloud-cpu.js) | Capture/report/enrichment tests refuse missing/fabricated CPU, conflicting records, mixed artifacts, wrong staging targets and leaked inputs | Staging 09 passes 358 samples with all required coverage. Production scoped assessment passes all 70 observed timings and every successful read/facts pair; the original whole capture remains pending for anonymous-request correlation and missing counterparts. |
-| Free-plan workload including the reads performed after each Save | [capacity reporter](../tools/verification/free-capacity.js) | Capacity tests preserve v2 behavior and include v3 initial/detail/preview/attendance/balance/notification reads plus post-save refreshes | Final complete post-cutover gate passes at 5.0171x headroom: 4,986,696/5M after current usage, remaining reserve and fivefold forecast. Only 13,304 reads remain beyond that total; the bounded workload/storage horizon must be monitored. |
+| Free-plan workload including the reads performed after each Save | [capacity reporter](../tools/verification/free-capacity.js) | Current capacity tests cover v3 initial/detail/preview/attendance/balance/notification reads plus post-save refreshes | Final complete post-cutover gate passes at 5.0171x headroom: 4,986,696/5M after current usage, remaining reserve and fivefold forecast. Only 13,304 reads remain beyond that total; the bounded workload/storage horizon must be monitored. |
 | Additive indexes and bounded period reads preserve every projection | [period indexes](../database/billing-v3/0002_read_indexes.sql), [preview index](../database/billing-v3/0003_preview_payment_index.sql), [API](../apps/api/billing-v3.js) | Ten native and 20 affected tests pass. Final private revision-213 comparison preserves 78 DTOs: 30 period pages, 30 ordered previews and 18 amendment/correction previews. Active historical receipts/refund roots and all saved records remain exact. | All five indexes installed in staging and production; exact index/source/row checks and production authenticated reads/resume passed. |
 
 The private room-weight experiment explicitly supplies equal weights only inside

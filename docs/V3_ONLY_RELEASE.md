@@ -1,5 +1,17 @@
 # V3-only release — 28 October 2026 (Singapore)
 
+## Active implementation and release policy
+
+The owner approved a **testing release on the current paid plan**, with fresh financial, authentication, browser, native performance and recovery checks. Large-history read optimization is included before cutover. Free qualification is a separate follow-up before paid access ends on **23 November 2026**; original numerical quotas, consumed use, reserves, fivefold headroom and growth formulas remain unchanged. This decision does not turn the original pending cohorts or blocked assessments into passing reports.
+
+Implementation is in progress on `codex/checkpoint-v3-cleanup-20261028`. All current v3 records, functionality and history, and every original study source/result/timing remain protected. Production cutover, staging retirement and actual purge have not yet been performed by this implementation. Current application checks and hosted evidence must be refreshed after the source changes.
+
+Fresh integrated `npm test` passed **489/489** and `npm run build:web` completed. The fictional large-history native D1 comparison preserves exact owner/resident responses through all six startup sections and a repeated navigation cycle, plus identical thirteen-table raw data and owner backup. Warm rows fell from 53 to 15 for Balances, 45–46 to 15 for Notifications, and 43 to 15 for Attendance; full Home/Bills details remain supported. Every measured read wrote zero rows. Both remaining remote operators pass >2 MB capture regressions. The maintained collector's thirteen new deterministic checks cover independent storage timing, deadline enforcement, retained costs under pending attribution, and closure after evidence-write failure. The actual fictional revision-3 dataset also survived account-picker owner/resident browser checks and a stop/restart with identical raw tables, schema, receipts and backup; resident backup/other-attendance access was denied. Reusable response-proof/network modules now retain the existing 8/16 MiB body bounds and install only for an explicit new private output. These are local results; final-artifact hosted checks remain pending.
+
+The local read-cost diagnosis reproduced aggregate eviction within the shared 16 MiB cache: large startup scopes compete with one another. The repair narrows trusted read-only fields and removes unused startup settlement reads without raising cache limits or deleting history. The collector repair separates timely storage observations, stable raw costs and traffic attribution. Neither establishes a cause for the provider request-count discrepancy.
+
+## Prior completed checkpoint (historical)
+
 Status: v3-only code and maintenance tooling are prepared on `codex/checkpoint-v3-cleanup-20261028`; `cd98bb9` is the public implementation checkpoint, with later documentation commits recording validation progress separately. Fresh application checks pass 441 tests. Revision-755 staging recovery, exact thirteen-table native D1 restoration and the atomic data/schema/receipt guard passed, with zero hosted writes and the unchanged cleanup statement budget.
 
 Study 13's 115 frozen files passed 123 root integration checks. All four workloads completed their operations; the separate continuation closed at 09:42:10.571 UTC without collector errors and with all nine rest captures closed. Original cohort statuses are **pending / pending / passed / passed**:
@@ -21,7 +33,7 @@ Fresh whole-account collection at 09:45:14.816 UTC passed: upper observed use in
 
 Workers Paid is temporary development/testing headroom, with cancellation scheduled for 23 November 2026. Normal production must fit Free thereafter. All Free numerical quotas, account consumption, reserves and fivefold headroom remain required; the actual account plan must never be reported as Free while Paid is active.
 
-The approved release combines v3-only cleanup with startup/loading improvements. Production promotion and deletion require fresh financial, browser, authentication, native CPU and Free-capacity evidence for the same pinned artifact. All thirteen current application tables, raw values, ordering, identities, source evidence and immutable history must survive the guarded cutover exactly.
+The approved release combines v3-only cleanup with startup/loading improvements. Under the updated policy above, production promotion and deletion require fresh financial, browser, authentication, native CPU and recovery evidence for the same pinned artifact. Free qualification remains separate and unresolved. All thirteen current application tables, raw values, ordering, identities, source evidence and immutable history must survive the guarded cutover exactly.
 
 ## Implemented and locally verified
 
@@ -94,7 +106,7 @@ An isolated local comparison of the installed native and external HTTP clients c
 
 ## Remaining release sequence
 
-1. Resolve the two full cohorts' incomplete meter and storage-growth evidence and verify the unchanged Free forecast before production. All four workloads passed operations, and the native and actual-plan assessments have no remaining blockers. Retain original pending/strict reports, previous failures and all timings; keep every quota, consumed-use, reserve, headroom, preservation and readiness requirement unchanged.
+1. Finish large-history read optimization and cleanup; verify the final staging artifact's financial, historical, browser, authentication and native performance evidence under the approved paid testing-release policy. Preserve original pending/strict reports and all timings. Resolve meter/growth evidence and the unchanged Free forecast separately before 23 November 2026.
 2. Capture production, adopt only its verified migration baseline, pause at the reviewed household revision, then capture all thirteen current tables and verify exact restoration into isolated native D1 before deployment/removal. Follow [DATABASE.md](DATABASE.md) for guarded commands and failure handling.
 3. Deploy the verified v3 artifact, validate authenticated reads, remove exactly the thirty-four legacy tables and obsolete receipts transactionally, prove current data/schema unchanged, then resume saves.
 4. Retire original staging's exclusive Worker/DO/D1 resources, apply the classified selective file purge and exact reachable-browser storage cleanup, and publish the final actual environment inventory. Retain the current v3 staging environment, both active Firebase projects and the isolated fictional local dataset.

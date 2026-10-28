@@ -19,7 +19,7 @@ function fixture(options = {}) {
   const context = { async close() { closed = true; options.closing?.(page, request); } };
   const observer = observeHostedApiReads({ page, context, origin: 'https://staging.example.test', role: 'owner', width: 1280,
     counters, errors, accept: (...args) => accepted.push(args), onDetailDropped: () => { dropped++; }, closeQuietMs: 0, timeoutMs: options.timeoutMs || 1000,
-    settleBackground: options.settleBackground || (async () => {}) });
+    settleBackground: options.settleBackground || (async () => {}), afterSettle: options.afterSettle });
   const respond = (json = async () => value, status = 200) => page.emit('response', { request: () => request, status: () => status, json });
   return { page, request, observer, counters, errors, accepted, respond, get closed() { return closed; }, get dropped() { return dropped; } };
 }
@@ -35,6 +35,13 @@ test('context teardown waits for a late response, its full JSON body and asynchr
   await pause(10); assert.equal(h.closed, false, 'network completion does not mean observer header collection has finished');
   headers.resolve({ authorization: 'Bearer private-token' }); await closing;
   assert.equal(h.closed, true); assert.equal(h.accepted.length, 1); assert.equal(h.counters.apiErrors, 0); assert.deepEqual(h.errors, []);
+});
+
+test('context teardown also waits for complete auxiliary response-body evidence', async () => {
+  const proof = deferred(), h = fixture({ afterSettle: () => proof.promise });
+  const closing = h.observer.close();
+  await pause(10); assert.equal(h.closed, false);
+  proof.resolve(); await closing; assert.equal(h.closed, true);
 });
 
 test('JSON and header observer failures retain their exact stage without exposing private content', async () => {

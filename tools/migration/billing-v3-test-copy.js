@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canonicalJSON, privateOutput, operatorToken, runExportProcess, BILLING_V3_TARGET, BILLING_V3_CAPTURE_SQL, assertBillingV3Target, queryBillingV3, decodeBillingV3Capture } from './billing-v3-operator.js';
+import { canonicalJSON, privateOutput, operatorToken, runExportProcess, BILLING_V3_TARGET, readBillingV3Capture, assertBillingV3Target, queryBillingV3, decodeBillingV3Capture } from './billing-v3-operator.js';
 import { MODEL_CONTRACT, COLLECTIONS, columnName, encodeRecord } from '../../packages/billing-v3/storage-schema.js';
 
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -172,13 +172,12 @@ export function importedTestCopyStatements(plan) {
   return statements;
 }
 
-async function remoteCapture(target, bearer, query) { const rows = await query(target, bearer, BILLING_V3_CAPTURE_SQL); if (rows.length !== 1 || rows[0].results?.length !== 1) throw new Error('Incomplete test-copy verification response.'); return JSON.parse(rows[0].results[0].capture); }
 export async function applyImportedTestCopy({ plan, target, root = process.cwd(), env = process.env, readText = path => readFile(path, 'utf8'), run = runExportProcess, token = options => operatorToken(options), query = queryBillingV3,
   writePrivate = async (path, text) => { await mkdir(dirname(path), { recursive: true }); await writeFile(path, text, { flag: 'wx', mode: 0o600 }); } } = {}) {
   targetOnly(target); validateImportedTestPlan(plan);
   const config = JSON.parse(await readText(resolve(root, BILLING_V3_TARGET.config))), pinned = assertBillingV3Target(target, config, env);
   if (config.vars?.BILLING_MODEL !== 'v3' || config.vars?.AUTH_PROVIDER !== 'firebase' || config.vars?.FIREBASE_PROJECT_ID !== 'coliving-auth-staging') throw new Error('Only the isolated Firebase v3 staging deployment may receive a test copy.');
-  const statements = importedTestCopyStatements(plan), bearer = await token({ root, env, run }), before = await remoteCapture(pinned, bearer, query);
+  const statements = importedTestCopyStatements(plan), bearer = await token({ root, env, run }), before = await readBillingV3Capture(pinned, bearer, query);
   if (before.tables.commandHistory.some(row => row.command_id === plan.commandId)) return { ...verifyImportedTestCopy(plan, before, { allowLaterChanges: true }), replayed: true };
   if (hash(before) !== plan.beforeChecksum) throw new Error('Household changed since preparation; no test copy was written. Prepare a new reviewed plan.');
   const prefix = privateOutput(`.private/current-v3/test-copy-operations/${randomUUID()}`, root), sqlPath = `${prefix}.sql`, configPath = `${prefix}.config.json`;
@@ -186,7 +185,7 @@ export async function applyImportedTestCopy({ plan, target, root = process.cwd()
   await writePrivate(sqlPath, ['-- PRIVATE: execute the complete operation atomically. Isolated staging test copy only; originals are retained.', ...statements, ''].join('\n'));
   let recoveredResponse = false;
   try { await run({ command: process.execPath, args: [resolve(root, 'node_modules/wrangler/bin/wrangler.js'), 'd1', 'execute', 'DB', '--remote', '--config', configPath, '--file', sqlPath, '--yes'], cwd: root, env }); } catch { recoveredResponse = true; }
-  const capture = await remoteCapture(pinned, bearer, query), evidence = verifyImportedTestCopy(plan, capture);
+  const capture = await readBillingV3Capture(pinned, bearer, query), evidence = verifyImportedTestCopy(plan, capture);
   await writePrivate(`${prefix}.capture.json`, JSON.stringify(capture)); await writePrivate(`${prefix}.evidence.json`, JSON.stringify({ ...evidence, recoveredResponse, checkedAt: new Date().toISOString() }, null, 2));
   return { ...evidence, recoveredResponse };
 }

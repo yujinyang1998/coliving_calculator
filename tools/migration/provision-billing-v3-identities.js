@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canonicalJSON, privateOutput, operatorToken, runExportProcess, BILLING_V3_TARGET, BILLING_V3_CAPTURE_SQL, assertBillingV3Target, queryBillingV3, decodeBillingV3Capture } from './billing-v3-operator.js';
+import { canonicalJSON, privateOutput, operatorToken, runExportProcess, BILLING_V3_TARGET, readBillingV3Capture, assertBillingV3Target, queryBillingV3, decodeBillingV3Capture } from './billing-v3-operator.js';
 import { encodeRecord, MODEL_CONTRACT, columnName } from '../../packages/billing-v3/storage-schema.js';
 
 const hash = value => createHash('sha256').update(canonicalJSON(value)).digest('hex');
@@ -72,13 +72,12 @@ export function verifyIdentityProvision(plan, capture, { allowLaterChanges = fal
   if (!allowLaterChanges && (state.household.revision !== plan.expectedRevision + 1 || hash(financialRows(capture)) !== plan.financialChecksum || state.loginIdentities.length !== plan.before.tables.loginIdentities.length + plan.newIdentities.length || state.commandHistory.length !== plan.before.tables.commandHistory.length + 1)) throw new Error('Unexpected household changes during identity provisioning. Investigate; never restore over saved work.');
   return { verified: true, revision: receipt.revision, currentRevision: state.household.revision, addedIdentities: plan.newIdentities.length, retainedIdentities: plan.before.tables.loginIdentities.length, financialUnchanged: !allowLaterChanges, commandId: plan.commandId };
 }
-async function captureRemote(target, token, query) { const rows = await query(target, token, BILLING_V3_CAPTURE_SQL); if (rows.length !== 1 || rows[0].results?.length !== 1) throw new Error('Incomplete identity verification response.'); return JSON.parse(rows[0].results[0].capture); }
 export async function applyIdentityProvision({ plan, target, root = process.cwd(), env = process.env, readText = path => readFile(path, 'utf8'), run = runExportProcess, token = options => operatorToken(options), query = queryBillingV3,
   writePrivate = async (path, text) => { await mkdir(dirname(path), { recursive: true }); await writeFile(path, text, { flag: 'wx', mode: 0o600 }); } } = {}) {
   targetOnly(target); validateIdentityProvision(plan);
   const config = JSON.parse(await readText(resolve(root, BILLING_V3_TARGET.config))), pinned = assertBillingV3Target(target, config, env);
   if (config.vars?.FIREBASE_PROJECT_ID !== plan.projectId || config.vars?.AUTH_PROVIDER !== 'firebase' || config.vars?.BILLING_MODEL !== 'v3') throw new Error('Identity issuer must match this staging deployment.');
-  const bearer = await token({ root, env, run }), before = await captureRemote(pinned, bearer, query);
+  const bearer = await token({ root, env, run }), before = await readBillingV3Capture(pinned, bearer, query);
   if (before.tables.commandHistory.some(row => row.command_id === plan.commandId)) return { ...verifyIdentityProvision(plan, before, { allowLaterChanges: true }), replayed: true };
   if (hash(before) !== plan.beforeChecksum) throw new Error('Household changed since review. Prepare a new identity plan; no mapping was written.');
   const prefix = privateOutput(`.private/current-v3/identity-operations/${randomUUID()}`, root), sqlPath = `${prefix}.sql`, configPath = `${prefix}.config.json`;
@@ -87,7 +86,7 @@ export async function applyIdentityProvision({ plan, target, root = process.cwd(
   let lostResponse = false;
   try { await run({ command: process.execPath, args: [resolve(root, 'node_modules/wrangler/bin/wrangler.js'), 'd1', 'execute', 'DB', '--remote', '--config', configPath, '--file', sqlPath, '--yes'], cwd: root, env }); }
   catch { lostResponse = true; }
-  const captured = await captureRemote(pinned, bearer, query), evidence = verifyIdentityProvision(plan, captured);
+  const captured = await readBillingV3Capture(pinned, bearer, query), evidence = verifyIdentityProvision(plan, captured);
   await writePrivate(`${prefix}.capture.json`, JSON.stringify(captured)); await writePrivate(`${prefix}.evidence.json`, JSON.stringify({ ...evidence, checkedAt: new Date().toISOString(), recoveredResponse: lostResponse }, null, 2));
   return { ...evidence, recoveredResponse: lostResponse };
 }

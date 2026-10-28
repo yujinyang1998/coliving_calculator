@@ -45,7 +45,7 @@ npm run deploy:check
 npm run deploy
 ~~~
 
-Deployment uses explicit pinned v3 configurations, tests, a web build and a Wrangler dry run. It does not automatically change the database. Production promotion additionally requires fresh financial, authentication, native CPU and Free-capacity evidence.
+Deployment uses explicit pinned v3 configurations, tests, a web build and a Wrangler dry run. It does not automatically change the database. The approved testing release on the current paid plan requires fresh financial, authentication, browser, native CPU and recovery evidence. Free-capacity qualification remains a separate requirement before paid access ends on 23 November 2026; see the release status for unresolved findings.
 
 Active Firebase web configuration is private under .private/firebase/firebase-production.json and firebase-staging.json. Set COLIVING_FIREBASE_CONFIG to select an explicit matching file. The files contain projectId, apiKey, authDomain, appId and appOrigin; they must match the chosen target. Passwords and approved identity mappings never belong in browser assets or source control. Hosted verification reads authorized credentials from the Git-ignored root .env only after validating its pinned target.
 

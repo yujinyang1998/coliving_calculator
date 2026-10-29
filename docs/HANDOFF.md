@@ -1,75 +1,29 @@
-# Continue after the v3-only production release
+# Continue after the 29 October cleanup deployment
 
-Updated 29 October 2026 (Singapore). Branch: **`codex/checkpoint-v3-cleanup-20261028`**.
-The latest pushed application checkpoint before the release documentation is `8ebf328`; inspect Git HEAD for later commits.
+Updated 29 October 2026 (Singapore). Branch: **`codex/checkpoint-v3-cleanup-20261028`**. Cleanup source commit: **`8d49be3422365dcaf47146addbc3d9dcb622e157`**; inspect Git HEAD for the later release-record commit.
 
-Read [CLINE.md](../CLINE.md), [release status and inventory](V3_ONLY_RELEASE.md),
-[database maintenance](DATABASE.md) and [capacity policy](BILLING_V3_FREE_CAPACITY.md).
-The release record owns current evidence and the historical study timeline.
+Read [CLINE.md](../CLINE.md), [release evidence](V3_ONLY_RELEASE.md), [database maintenance](DATABASE.md) and [capacity policy](BILLING_V3_FREE_CAPACITY.md). Do not replay completed deletion, retirement or purge operations.
 
 ## Current state
 
-The optimized v3 application is live in production at version
-`c997bb3e-5bc4-4015-a674-53967220d73e`. Saves are enabled at household revision
-**2**. All **34 legacy tables** and obsolete receipts were removed transactionally;
-the thirteen current application tables match the initial unpaused capture exactly,
-47 current schema objects are unchanged, four current receipts remain and FK errors
-are zero. Native isolated D1 restoration and the guarded pause/resume sequence passed.
-A contingency resume during evidence review was followed by fresh capture/drill and
-re-pause; no old-model application or data rollback occurred.
+Production is deployed at `ead6fa27-2045-4871-8d4a-31c963ea1249`, saves enabled, revision **3**. V3 staging is `f0d318ec-7aa7-4cd2-a26f-cf7b62125a18`, saves enabled, revision **1039**. Both have the same thirteen current application tables, 47 current schema objects, four current receipts, no legacy tables and zero foreign-key errors. The production raw thirteen-table hash before/after promotion is exactly `a83b127d40d9f31afab9683cea5bb32d26f1f403ee42c3dace1e802379d056fa`; all current records survived the guarded pause, native recovery drill, deployment and resume.
 
-Fresh verification passed 490 application tests and build; staging passed
-376 preflight/authentication, 638 financial, 41 historical and 142 browser checks,
-740 performance measurements and five identical cold deployments. Strict staging
-CPU passed: gateway max/P95 9/2 ms; object 755/391 ms. Production's post-cleanup
-seventy authenticated reads, seventy strict body proofs and strict native checks
-passed. Earlier production strict failures remain failed; a separate exact
-completed-body assessment applies the existing user-approved method with zero
-successful coverage credit for the recorded canceled gateway.
+The cleanup removed unused composer/loaders and completed original-staging deletion tooling, preserving current calculations, drafts, routes and imported history. Fresh checks passed 478 application tests/build; staging 388 auth/preflight, 650 financial, 41 historical, 142 browser checks, 740 performance measurements and five complete identical cold deployments. Native staging eligibility passed under the existing approved method: gateway max/P95 9/2 ms, object 795/342 ms, 2,375 current invocations. Failed cold/raw strict/blocked assessment attempts and every timing/source remain intact. Persisted single-invocation native records recovered live-tail gaps; eight canceled gateways retain zero successful coverage. This is not a claim that the original strict staging reports passed.
 
-Original staging's Worker, exclusively owned Durable Object namespace and D1 were
-confirmed removed. V3 staging and both Firebase projects remain. The exact-file
-purge removed 7,691 files / 456,491,220 bytes, 24 links and 976 empty directories,
-with zero skips; protected and unlisted files remain. The fresh account inventory
-has two Workers, two D1 databases and two Durable Object namespaces. Local browser
-cleanup removed the two legacy databases and preserved current v3 storage. Visible
-inspection found no retired storage names at production, v3 staging or retired
-staging in the reachable in-app profile. Hosted session checks cover the inspected
-tab; suspended/closed sessions, other profiles/devices and hostname aliases remain
-outside demonstrated coverage. Do not claim a global purge.
+Production passed 70 authenticated body-validated reads and strict native verification (140 invocations, gateway/object maxima 3/23 ms). The final genuine browser smoke passed 98 checks / 28 API reads in two independent owner contexts at desktop/mobile widths with identical backups and saves enabled. Its first mobile Household selector failure and exact verifier source are retained. No approved production resident credentials were available; genuine resident coverage is staging-only. No identities were provisioned, credentials reset, billing changed or diagnostic report posted publicly.
 
-Current private evidence: `.private/current-v3/release-20261028-testing-01/`.
-Start with `production-final-closure-01.json`, `testing-native-01-assessment.json`,
-`production-pre02-completed-body-assessment-01.json`, original strict reports,
-retirement `after.json`, `final-environment-inventory-02.json`,
-`local-final-inventory-01.json`, `browser-cleanup-coverage-final-01.json` and
-`private-purge-apply-02.json`. Preserve every original
-attempt, source, timing, recovery packet and its exact hashes. Reinspect live state
-before relying on a historical deployment or replaying any command.
+Current evidence: `.private/current-v3/release-20261029-cleanup-01/`. Start with `release-completion-01.json`, `production-preservation-01.json`, `final-01.json`, `production-ui-prod02.json`, `native-02-assessment.json`, `backfill02-proof.json`, original strict/blocked reports and source catalogues. Exact staging inputs are preserved under `staging-frozen-sources-01/`; verifier source supplements preserve earlier failed-attempt bytes. Cold labels `clean29cold01` (failed) and `clean29cold02` (passed) remain in the existing `release-20261026/capacity-runner-13/` folder. Production tag `cleanup29post01` remains in existing production-check/body-proof folders. Copy the complete current-v3 tree, not just the newest folder.
 
-## Work remaining
+Original staging Worker/D1/Durable Object retirement and the earlier classified purge remain completed. The local fictional dataset is preserved; do not reset it. Earlier browser-purge coverage bounds and original sources/recovery evidence remain as recorded in the release history. No new purge was performed for this deployment.
 
-- The post-release source cleanup is local and not deployed: unused composer/loaders and completed original-staging deletion tooling were removed, with 478 application tests and the web build passing. See the [release record](V3_ONLY_RELEASE.md#post-release-source-cleanup-29-october-local). Inspect the working diff before continuing; retain `c5a8028` and prior evidence for exact deployed-source provenance.
-- Complete **Free qualification before 23 November 2026**. This paid testing
-  release does not establish Free eligibility. The prior Worker-meter discrepancies
-  remain 1,332 versus 1,351 and 1,340 versus 1,355; conditional prior D1 costs exceed
-  the fivefold Free read budget if representative. The storage scheduling fix
-  applies to future collection only. Measure the optimized representative workload,
-  resolve or retain attribution findings, collect timely stable storage and apply
-  unchanged account use/reserves, fivefold headroom and 30-day growth formulas.
-- Use the new private transfer catalogue under
-  `.private/current-v3/checkpoints/20261029-release/`; refresh it after new work.
-  Copy entire listed folders to include evidence created after a catalogue's
-  timestamp. Do not restart the complete Free study solely to approve this
-  completed paid release, or rerun completed deletion/retirement/purge operations.
+## Work remaining and limits
 
-Production is a testing environment on the current paid plan. Gateway CPU maximum
-is 11 ms inclusive and P95 remains below 5 ms; object limits are unchanged. Keep
-financial, authentication, browser, performance, recovery and data-preservation
-checks. A changed artifact needs fresh evidence. Never relabel Paid as Free,
-rewrite original failed/pending reports, post the local diagnostic report publicly,
-change billing or reset/provision identities implicitly.
+- Complete **Free qualification before 23 November 2026**. It remains deferred/unverified: prior meter discrepancies are 1,332 versus 1,351 and 1,340 versus 1,355, and prior conditional read costs exceed the fivefold budget if representative. Measure the optimized workload/growth and retain unchanged account consumption, reserves, fivefold headroom and 30-day formulas. Do not restart the full study merely to approve this completed paid testing release.
+- Future native financial collection must account for the observed live-tail omission. This release used exact persisted native metrics with single-invocation counts and trace/marker/action joins. The connected Cloudflare reader had access; current Wrangler OAuth returned 403 for the query API, while the older connector event view failed schema validation. Do not infer timings or weaken coverage if equivalent read access is unavailable on another PC.
+- Keep genuine production resident and physical-device coverage limits explicit. No production financial test writes were created; all synthetic financial testing remained in staging.
+- Use the newest transfer catalogue under `.private/current-v3/checkpoints/20261029-release/` and refresh with a new label after changes. Preserve original `c5a8028`/earlier Git history and every frozen attempt, source, native timing and recovery packet. Do not rewrite old failed/pending reports or frozen absolute paths.
 
+Gateway CPU maximum remains 11 ms inclusive, P95 below 5 ms; object limits are unchanged. Keep correctness, auth, browser, performance, recovery and preservation checks for changed artifacts. This deployment did not establish Free eligibility.
 ## Another computer and credentials
 
 Use Node.js 24.16.0 for retained harnesses (the app permits Node >=24):

@@ -1,6 +1,26 @@
 # V3-only release — 29 October 2026 (Singapore)
 
-## Current verified release
+## Current verified cleanup deployment
+
+Cleanup commit **`8d49be3422365dcaf47146addbc3d9dcb622e157`** is pushed on `codex/checkpoint-v3-cleanup-20261028` and deployed to both retained environments. Production is version **`ead6fa27-2045-4871-8d4a-31c963ea1249`**, with saves enabled at revision **3**. V3 staging is version **`f0d318ec-7aa7-4cd2-a26f-cf7b62125a18`**, saves enabled at revision **1039**. Both have thirteen current application tables, 47 current schema objects, four current migration receipts, no legacy application tables and zero foreign-key errors.
+
+All thirteen production raw tables are identical before promotion and after resuming saves: SHA-256 `a83b127d40d9f31afab9683cea5bb32d26f1f403ee42c3dace1e802379d056fa`. The current schema remains `c88db6d5255a09795e9caab1504ac733ed99144f21f968a03b4a36a9fc1e43a1`. Revision 3 was captured from the live household before this deployment; the earlier revision-2 release evidence below remains historical. The guarded pause changed only the save flag. Exact native local D1 restoration, authenticated reads on the new build, preservation and guarded resume passed. No adoption, legacy-table deletion, original-staging retirement or private/browser purge was repeated.
+
+Fresh deployment checks passed **478 application tests** and the web build. Staging passed **388 authentication/preflight checks**, **650 financial checks / 48 commands**, **41 historical checks / two commands**, **142 genuine owner/resident browser checks**, **740 performance measurements** and **five complete identical cold deployments**. The first cold cohort failed on its fourth startup gateway cancellation; that failed report and all sixteen observed timings are retained with zero successful coverage.
+
+The accepted staging native assessment contains **2,375 distinct current invocations**: 1,215 gateway and 1,160 object. Gateway maximum/P95 is **9/2 ms**; object maximum/P95 is **795/342 ms**. All retained failed-attempt timings also meet the unchanged limits. The live tail omitted 68 object invocations and one gateway; persisted native single-invocation records and exact request-marker/action joins recovered them without estimating CPU or creating invocation IDs. Deterministic replay binds every original row, provider-query response and source hash.
+
+Original unqualified and public-qualified strict reports remain **failed**, unchanged. Five exact API-response proofs and three existing frozen performance-body qualifications explain eight completed HTTP 200 gateway cancellations solely for the request-error gate; every canceled outcome/timing remains and receives zero successful cold/read/write coverage. The separate assessment applies the previously approved method and requires all remaining numeric, coverage, authorization, body and preservation checks. The earlier blocked `native-01` assessment and its exact source are retained; `native-02-assessment.json` is eligible under these existing rules.
+
+Production passed **70 authenticated reads**, all seventy strict complete-body proofs and **140 matched native invocations**; the unchanged strict production check passed with gateway/object maxima **3/23 ms**, no unmatched invocations and exact current data. The final browser smoke passed **98 checks / 28 API reads**, two independent genuine owner contexts, all six sections at desktop/mobile widths, enabled saves and identical complete owner backups. Its first attempt failed because the verifier looked for Household in the mobile bottom bar; the exact failed verifier/report are retained and the corrected attempt uses the existing header control. No application change or redeployment was needed.
+
+Production browser coverage is owner-only because no approved production resident credentials were available. Genuine resident authorization/privacy and browser journeys passed in staging. Physical-device acceptance remains separate. Live-tail-only financial CPU collection is insufficient on this attempt; persisted native recovery is part of the accepted evidence. The connected Cloudflare reader supplied those records; the current Wrangler OAuth credential returned 403 for that query API, and the older connector event view rejected its newer schema. Do not substitute application timings or broaden credentials implicitly on another computer.
+
+Current private evidence is `.private/current-v3/release-20261029-cleanup-01/`: `native-02-assessment.json`, `backfill02-proof.json`, original strict/source/failed reports, `production-preservation-01.json`, `production-ui-prod02.json` and `final-01.json`. The exact staging build/source bytes are preserved under `staging-frozen-sources-01/`. Cold cohorts retain their original new labels under `release-20261026/capacity-runner-13/`; production read/body evidence retains tag `cleanup29post01` in its existing verifier folders. Copy the whole current-v3 evidence tree.
+
+**Free qualification remains deferred and unverified before 23 November 2026.** This testing release uses the current paid plan. Previous attribution discrepancies, conditional read-cost findings, quotas, reserves, fivefold headroom and growth rules remain unchanged; no complete Free study, billing change or public diagnostic post was performed.
+
+## Initial v3-only release (historical)
 
 The optimized v3 application is deployed to production, saves are enabled, and all **34 legacy tables** are removed. Production remains household revision **2**. Its thirteen current tables exactly match the initial unpaused capture, its **47 current schema objects** are unchanged, four current migration receipts remain, and foreign-key errors are zero. The final raw-table SHA-256 is `9adc71cc5a7250bfb973cd2e9ed31e2617cdab3d6c2b8eb0c8076c64ed5ca555`.
 
@@ -14,7 +34,7 @@ After transactional legacy removal, all paused current data and schema matched e
 
 Evidence is retained under `.private/current-v3/release-20261028-testing-01/`, including `testing-native-01-assessment.json`, `production-final-closure-01.json`, `production-pre02-completed-body-assessment-01.json`, the original strict reports, raw captures and recovery packets. No mixed-schema or legacy-only archive was created.
 
-## Environment and cleanup inventory
+## Initial release inventory (historical)
 
 | Environment | Current application storage | Result |
 | --- | --- | --- |
@@ -47,11 +67,11 @@ The fictional large-history comparison preserved exact owner/resident responses 
 
 The two remote single-value captures now use ordered rowsets and pass >2 MB regressions. Proven obsolete bootstrap, workbook-preview and standalone investigation files were removed, while Vue/UniApp routes, shared controls, financial calculations and historical record support remain. Fictional revision-3 local data survived owner/resident browser checks and restart with identical raw tables, schema, receipts and backup; resident backup and other-attendance access were denied. Hosted builds exclude development authentication. Reusable collectors retain the existing 8/16 MiB body bounds and separate stable raw costs from unresolved traffic attribution.
 
-## Post-release source cleanup (29 October, local)
+## Cleanup implementation
 
 A follow-up audit removed 105 unused application lines: the old invoice composer helpers, two uncalled shell loaders and an unused calculation-method list. Current invoice creation/repetition, service-period suggestions, routes and historical calculations remain. The completed original-staging retirement command and its twelve tests were removed; the deployment CLI now rejects the obsolete `--billing-v3` selector. Exact previous sources remain in Git at `c5a8028` and the original private evidence is unchanged.
 
-Fresh local verification passed all 478 remaining application tests and the web build. These changes have not been deployed and do not inherit the production artifact's hosted acceptance. No database, migration, current local dataset or hosted resource was changed. All four immutable migration files, current capture/restore tools, historical identity aliases and exact-name browser cleanup remain required. The cleanup updated obsolete prospective retirement and credential-migration instructions; it did not rerun or rewrite any hosted study.
+Fresh local verification passed all 478 remaining application tests and the web build. This source-only checkpoint preceded the verified cleanup deployment above. Its later deployment used the established guarded workflow; no migration, current financial data or local fictional dataset was changed. All four immutable migration files, current capture/restore tools, historical identity aliases and exact-name browser cleanup remain required. The cleanup updated obsolete prospective retirement and credential-migration instructions; it did not rerun or rewrite any hosted study.
 
 ## Prior completed checkpoint (historical)
 

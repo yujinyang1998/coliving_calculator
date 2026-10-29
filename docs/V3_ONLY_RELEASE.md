@@ -1,16 +1,55 @@
-# V3-only release — 28 October 2026 (Singapore)
+# V3-only release — 29 October 2026 (Singapore)
 
-## Active implementation and release policy
+## Current verified release
 
-The owner approved a **testing release on the current paid plan**, with fresh financial, authentication, browser, native performance and recovery checks. Large-history read optimization is included before cutover. Free qualification is a separate follow-up before paid access ends on **23 November 2026**; original numerical quotas, consumed use, reserves, fivefold headroom and growth formulas remain unchanged. This decision does not turn the original pending cohorts or blocked assessments into passing reports.
+The optimized v3 application is deployed to production, saves are enabled, and all **34 legacy tables** are removed. Production remains household revision **2**. Its thirteen current tables exactly match the initial unpaused capture, its **47 current schema objects** are unchanged, four current migration receipts remain, and foreign-key errors are zero. The final raw-table SHA-256 is `9adc71cc5a7250bfb973cd2e9ed31e2617cdab3d6c2b8eb0c8076c64ed5ca555`.
 
-Implementation is in progress on `codex/checkpoint-v3-cleanup-20261028`. All current v3 records, functionality and history, and every original study source/result/timing remain protected. Production cutover, staging retirement and actual purge have not yet been performed by this implementation. Current application checks and hosted evidence must be refreshed after the source changes.
+Work is on `codex/checkpoint-v3-cleanup-20261028`. The latest pushed application checkpoint before this release record is `8ebf328`; consult Git HEAD for subsequent documentation commits. Production version is `c997bb3e-5bc4-4015-a674-53967220d73e`. V3 staging's final identical cold-upload version is `bdc7f335-e197-4aeb-acab-d96ab542b718`.
 
-Fresh integrated `npm test` passed **489/489** and `npm run build:web` completed. The fictional large-history native D1 comparison preserves exact owner/resident responses through all six startup sections and a repeated navigation cycle, plus identical thirteen-table raw data and owner backup. Warm rows fell from 53 to 15 for Balances, 45–46 to 15 for Notifications, and 43 to 15 for Attendance; full Home/Bills details remain supported. Every measured read wrote zero rows. Both remaining remote operators pass >2 MB capture regressions. The maintained collector's thirteen new deterministic checks cover independent storage timing, deadline enforcement, retained costs under pending attribution, and closure after evidence-write failure. The actual fictional revision-3 dataset also survived account-picker owner/resident browser checks and a stop/restart with identical raw tables, schema, receipts and backup; resident backup/other-attendance access was denied. Reusable response-proof/network modules now retain the existing 8/16 MiB body bounds and install only for an explicit new private output. These are local results; final-artifact hosted checks remain pending.
+Fresh deployment verification passed **490/490 application tests** and the web build. On the final staging artifact, authentication/preflight passed **376 checks**, financial workflows **638**, historical workflows **41**, genuine browser workflows **142**, and the performance journey completed **740 measurements** with five verified identical cold deployments. Strict native evidence passed with 1,902 distinct invocations: 956 gateway and 946 object. Gateway CPU maximum/P95 was **9/2 ms**; object maximum/P95 was **755/391 ms**, with complete required coverage.
 
-The local read-cost diagnosis reproduced aggregate eviction within the shared 16 MiB cache: large startup scopes compete with one another. The repair narrows trusted read-only fields and removes unused startup settlement reads without raising cache limits or deleting history. The collector repair separates timely storage observations, stable raw costs and traffic attribution. Neither establishes a cause for the provider request-count discrepancy.
+Production adopted its verified migration baseline, paused saves through the revision guard, captured all thirteen current tables, and proved exact restoration into empty isolated native D1. The first two pre-cleanup strict read reports remain **failed** for recorded HTTP 200 gateway cancellations; their outcomes and timings remain intact. The second report has complete strict UTF-8/JSON body evidence and exact authenticated baseline projections for all seventy reads. A separate production-specific assessment qualified that completed-body evidence under the existing user-approved method; its canceled gateway receives **zero successful coverage credit**. A guarded contingency resumed saves while that evidence was reviewed, followed by a fresh capture, recovery drill and guarded re-pause. This was not an application or data rollback.
+
+After transactional legacy removal, all paused current data and schema matched exactly. The post-cleanup report passed **70 authenticated reads**, all seventy strict body proofs and strict native checks, with gateway/object CPU maxima **4/12 ms**. A fresh native recovery drill and guarded resume completed; the final unpaused capture matches the original current data exactly. Production checks used two independent genuine owner sign-ins; no approved production resident was available, and no identity was provisioned to manufacture resident coverage. Genuine owner/resident authorization and privacy coverage passed in staging.
+
+Evidence is retained under `.private/current-v3/release-20261028-testing-01/`, including `testing-native-01-assessment.json`, `production-final-closure-01.json`, `production-pre02-completed-body-assessment-01.json`, the original strict reports, raw captures and recovery packets. No mixed-schema or legacy-only archive was created.
+
+## Environment and cleanup inventory
+
+| Environment | Current application storage | Result |
+| --- | --- | --- |
+| Production `coliving-calculator` | 13 `bv3_` tables; four current migration receipts | Saves enabled, revision 2, no legacy tables |
+| V3 staging `coliving-calculator-v3-staging` | Same 13 application tables and current migration chain | Retained; financial and historical test history preserved |
+| Original staging `coliving-calculator-staging` | Worker, exclusively owned Durable Object namespace and D1 database | All three confirmed absent in retirement `after.json` |
+| Fictional local development | Isolated persistent native D1 dataset | Preserved; frontend `127.0.0.1:5173`, API `5184` |
+
+The final read-only account inventory confirms exactly **two Workers, two D1 databases and two Durable Object namespaces**, with production at revision 2 and v3 staging at revision 989, both accepting saves. Original staging's resource IDs are absent from the account inventories and direct checks. Both active environments have the same thirteen application tables, 47 current schema objects, four current migration names and zero FK errors. A read-only check of the preserved fictional local dataset confirms revision 3, the same application schema and migration names, no legacy tables and zero FK errors. Local servers are stopped; `npm run dev` resumes the persistent fictional dataset.
+
+The thirteen application tables are `bv3_households`, `bv3_members`, `bv3_attendance`, `bv3_billing_periods`, `bv3_invoices`, `bv3_bills`, `bv3_settlements`, `bv3_obligations`, `bv3_payments`, `bv3_payment_allocations`, `bv3_login_identities`, `bv3_notifications` and `bv3_command_history`. Current receipts are `0001_model.sql`, `0002_read_indexes.sql`, `0003_preview_payment_index.sql` and `0004_remove_legacy_storage.sql`. Current `d1_migrations` bookkeeping and Cloudflare platform tables remain.
+
+The reviewed exact-file purge completed: **7,691 files / 456,491,220 bytes**, 24 links and 976 empty directories removed, with zero skips. It excluded 189 entries marked preserve and retained eight unlisted files. The preservation audit finds 182 exact files, six append-only or completed-reservation files retaining their original bytes, and one already-removed temporary cohort lock; there is no unexplained loss. All 183 original source references, seven additional bindings and four original policy proofs resolve exactly, including a separately preserved original UI-verifier Git blob. Original workbooks, active credentials/configuration, both Firebase projects, current v3 drafts/history/recovery data, every original study attempt/source/timing and the fictional local dataset remain protected. Git history and provider-managed retention follow their existing retention.
+
+In the reachable in-app browser profile, exact cleanup removed the two legacy IndexedDB databases at `http://127.0.0.1:5173` while preserving one current v3 draft and both non-target storage values. Visible developer-tools inspection found no retired database or draft-key names at production, v3 staging or retired staging; the current v3 staging draft remains present. Hosted session-storage checks cover the inspected tab session. A suspended/unavailable earlier localhost tab session, closed-tab restoration, other profiles/devices and unobserved hostname aliases are outside demonstrated coverage. This is **not a global browser-purge claim**. Temporary browser tools and the loopback cleanup server were closed, and the original diagram tab was restored.
+
+Final private inventory and scope evidence are `final-environment-inventory-02.json`, `local-final-inventory-01.json`, `browser-cleanup-coverage-final-01.json` and `private-purge-apply-02.json` in the current release directory. Secure continuation guidance and a catalogue without data copies are under `.private/current-v3/checkpoints/20261029-release/`.
+
+## Release policy and remaining Free qualification
+
+This is the owner-approved **testing release on the current paid plan**. Financial, authentication, browser, performance, recovery and data-preservation checks stayed in force. Approved CPU limits remain gateway maximum **11 ms inclusive**, gateway P95 **below 5 ms**, and unchanged object target/hard limits. Every original failed attempt, source and timing remains retained. The diagnostic report remains local; no public post or new billing change was made.
+
+**Free qualification remains deferred and unverified before 23 November 2026.** Original numerical quotas, consumed use, reserves, fivefold headroom and 30-day growth formulas are unchanged. The prior meter discrepancies remain unexplained: 1,332 versus 1,351 observed requests and 1,340 versus 1,355. Prior stable raw D1 costs imply a conditional forecast above the fivefold Free read budget if representative; that is not a completed capacity assessment. The storage scheduling defect is fixed for future collection only: storage begins independently at the fixed window's end and requires two matching readings at least sixty seconds apart within fifteen minutes. Original pending reports were not rewritten. No complete Free study was restarted merely to approve the paid testing release.
+
+## Implemented behavior and local evidence
+
+Trusted repository field selections preserve identity and ordering columns; omitted selections still return full records. Projected and cloned/unrecognized before-states cannot enter mutation planning or commits. Startup and notification reads use compact fields, while detail responses, standalone settlement summaries, commands, previews and backups retain full behavior. Fresh authorization, revision consistency, detached results and the 64-entry / 16 MiB bounds remain enforced. No database migration or public API format change was needed for this optimization.
+
+The fictional large-history comparison preserved exact owner/resident responses through all six startup sections and a repeated navigation cycle, plus identical thirteen-table raw data and owner backup. Warm rows fell from 53 to 15 for Balances, 45–46 to 15 for Notifications, and 43 to 15 for Attendance; every measured read wrote zero rows. Column projection alone does not establish cold-row savings. The local diagnosis reproduced aggregate eviction as large views competed within the shared cache budget.
+
+The two remote single-value captures now use ordered rowsets and pass >2 MB regressions. Proven obsolete bootstrap, workbook-preview and standalone investigation files were removed, while Vue/UniApp routes, shared controls, financial calculations and historical record support remain. Fictional revision-3 local data survived owner/resident browser checks and restart with identical raw tables, schema, receipts and backup; resident backup and other-attendance access were denied. Hosted builds exclude development authentication. Reusable collectors retain the existing 8/16 MiB body bounds and separate stable raw costs from unresolved traffic attribution.
 
 ## Prior completed checkpoint (historical)
+
+The following checkpoint and study timeline records earlier states. Its deployment IDs, pending work and release decisions describe those dates; the verified 29 October release above owns current status. Original failed and pending reports remain unchanged.
 
 Status: v3-only code and maintenance tooling are prepared on `codex/checkpoint-v3-cleanup-20261028`; `cd98bb9` is the public implementation checkpoint, with later documentation commits recording validation progress separately. Fresh application checks pass 441 tests. Revision-755 staging recovery, exact thirteen-table native D1 restoration and the atomic data/schema/receipt guard passed, with zero hosted writes and the unchanged cleanup statement budget.
 
@@ -35,7 +74,7 @@ Workers Paid is temporary development/testing headroom, with cancellation schedu
 
 The approved release combines v3-only cleanup with startup/loading improvements. Under the updated policy above, production promotion and deletion require fresh financial, browser, authentication, native CPU and recovery evidence for the same pinned artifact. Free qualification remains separate and unresolved. All thirteen current application tables, raw values, ordering, identities, source evidence and immutable history must survive the guarded cutover exactly.
 
-## Implemented and locally verified
+## Earlier implementation verification (historical)
 
 The application routes directly to v3, retains its backup contract and current financial/history features, and uses Firebase-only hosted identity. Legacy application modules, Weixin tooling and old browser recovery are removed from the active dependency graph. Fictional local development uses the real v3 API/repository/schema, isolated persistent D1 data and a development-only account picker. Guarded maintenance, native recovery drills, staging retirement and selective private/browser cleanup tools are prepared.
 
@@ -43,7 +82,7 @@ Earlier staging verification passed 413 application tests and the production bui
 
 Existing v3 staging adopted the exact three baseline receipts and forward cleanup migration. Its thirteen application tables and records survived the guarded pause/cleanup/resume unchanged; it had no legacy tables. Production still has thirteen v3 tables, thirty-three old application/provenance tables and `schema_metadata`. No production adoption, pause, deployment or deletion has occurred.
 
-## Pinned hosted studies and retained failures
+## Pinned hosted studies and retained failures (historical)
 
 Private release evidence lives under `.private/current-v3/release-20261026/`. Failed attempts are retained with their source/deployment bindings; prior successes do not certify a changed artifact.
 
@@ -104,11 +143,9 @@ After study 06 stopped, a fresh authenticated staging backup still matched revis
 
 An isolated local comparison of the installed native and external HTTP clients completed twenty request pairs per mode without reproducing the suspected idle-connection race. No transport change or causal claim is adopted. Removing the remaining v2 telemetry/tool branches does not claim to fix the unknown study 05 transport failure.
 
-## Remaining release sequence
+## Remaining follow-up
 
-1. Finish large-history read optimization and cleanup; verify the final staging artifact's financial, historical, browser, authentication and native performance evidence under the approved paid testing-release policy. Preserve original pending/strict reports and all timings. Resolve meter/growth evidence and the unchanged Free forecast separately before 23 November 2026.
-2. Capture production, adopt only its verified migration baseline, pause at the reviewed household revision, then capture all thirteen current tables and verify exact restoration into isolated native D1 before deployment/removal. Follow [DATABASE.md](DATABASE.md) for guarded commands and failure handling.
-3. Deploy the verified v3 artifact, validate authenticated reads, remove exactly the thirty-four legacy tables and obsolete receipts transactionally, prove current data/schema unchanged, then resume saves.
-4. Retire original staging's exclusive Worker/DO/D1 resources, apply the classified selective file purge and exact reachable-browser storage cleanup, and publish the final actual environment inventory. Retain the current v3 staging environment, both active Firebase projects and the isolated fictional local dataset.
+1. Complete Free qualification before **23 November 2026**, including representative optimized read costs, attribution discrepancies, timely stable storage observations, account use/reserves and the unchanged growth/headroom forecast. Preserve all original pending reports and attempts.
+2. Keep continuation guidance and private evidence-transfer catalogues current. Production cutover, legacy deletion, original-staging retirement and the classified file/browser cleanup are completed within the scope above and must not be blindly replayed. Unavailable historical browser sessions are not certified erased.
 
-If a production step fails, stop destructive follow-up work. Resume only after verifying application/database compatibility and satisfying the fresh recovery guards. Never restore an old-model application over current v3 data.
+Use [database maintenance](DATABASE.md) for any future guarded operation. If a production step fails, stop destructive follow-up work; resume only after compatibility and fresh recovery guards pass. Never restore an old-model application over current v3 data.

@@ -21,9 +21,9 @@ function harness(options = {}) {
 
 test('deployment requires exactly one explicit current environment', () => {
   assert.deepEqual(parseArguments(['--staging', '--check']), { check: true, production: false, staging: true, verifyOnly: false });
-  assert.equal(parseArguments(['--production', '--billing-v3']).production, true);
+  assert.equal(parseArguments(['--production']).production, true);
   assert.equal(parseArguments(['--production', '--verify-protection']).verifyOnly, true);
-  for (const args of [[], ['--production', '--staging'], ['--access-protected'], ['--production', '--check', '--verify-protection'], ['--staging', '--staging']]) assert.throws(() => parseArguments(args), /Unknown/);
+  for (const args of [[], ['--production', '--staging'], ['--access-protected'], ['--production', '--billing-v3'], ['--production', '--check', '--verify-protection'], ['--staging', '--staging']]) assert.throws(() => parseArguments(args), /Unknown/);
 });
 
 test('only reviewed Firebase v3 resources are deployable', () => {

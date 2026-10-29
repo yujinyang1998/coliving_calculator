@@ -14,7 +14,7 @@ copying status lists, setup procedures or test counts into multiple documents.
 | [Billing v3](BILLING_V3.md) | Current financial workflow and thirteen application tables |
 | [Database](DATABASE.md) | Current schema graph, migration chain, guarded maintenance and recovery |
 | [V3-only release](V3_ONLY_RELEASE.md) | Combined release gates, live progress and final environment inventory |
-| [Cross-computer handoff](HANDOFF.md) | 28 October checkpoint, resume instructions, private transfer needs and unfinished work |
+| [Cross-computer handoff](HANDOFF.md) | Completed 29 October release, resume instructions, private transfer needs and remaining Free qualification |
 | [MCP setup](MCP_SETUP.md) | Tool purposes, access safeguards and historical installation evidence |
 | [Skills setup](SKILLS_SETUP.md) | Inventory, adaptations, provenance and maintenance |
 

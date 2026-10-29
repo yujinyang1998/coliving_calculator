@@ -13,7 +13,7 @@ const usage = 'Choose --production or --staging, optionally --check or --verify-
 export function parseArguments(args) {
   if (args.length === 1 && args[0] === '--help') return { help: true };
   const has = value => args.includes(value), production = has('--production'), staging = has('--staging');
-  if (args.every(arg => ['--check', '--staging', '--production', '--billing-v3', '--verify-protection'].includes(arg)) && new Set(args).size === args.length
+  if (args.every(arg => ['--check', '--staging', '--production', '--verify-protection'].includes(arg)) && new Set(args).size === args.length
     && production !== staging && !(has('--check') && has('--verify-protection'))) {
     return { check: has('--check'), production, staging, verifyOnly: has('--verify-protection') };
   }

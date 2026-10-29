@@ -21,4 +21,4 @@ node tools/verification/billing-v3-hosted.js --output .private/current-v3/NEW-PR
 
 Financial verification requires the explicit --writes --run-id UNIQUE arguments and is restricted to staging. Production receives read-only owner/resident checks; no synthetic financial transactions are created there.
 
-The original Access-based staging Worker,D1 and exclusively owned Durable Object are retired by the approved cleanup. The guarded tools/retire-original-staging.js inventories exact pinned resources and external references before its separate --apply operation. Shared account resources and both active Firebase projects are retained.
+The original Access-based staging Worker, D1 database and exclusively owned Durable Object were retired and their removal verified on 29 October 2026. See the [release inventory](V3_ONLY_RELEASE.md). The completed one-time retirement command was removed from current tooling; its exact source and tests remain in Git at commit c5a8028. Do not replay that operation. Both current environments and their Firebase projects are retained.

@@ -48,7 +48,9 @@ password manager for routine sign-in; a committed README must never contain a
 working production email/password pair. Preserve unfinished forms and keep the
 other independent session available during an explicitly authorized reset.
 
-Local readiness inspection on October 25 confirmed that the production web
+Historical preparation record (25 October 2026; the production migration and
+cleanup have since completed, as recorded in the [release inventory](V3_ONLY_RELEASE.md)):
+local readiness inspection confirmed that the production web
 configuration names the production Firebase project and exact application origin,
 the private provision record reports a verified owner, and a separate private
 mapping contains one exact Firebase UID for the existing primary owner. The
@@ -56,8 +58,9 @@ environment file and identity mapping are ignored by Git. Offline preparation
 from the revision-1 production-preservation-06 backup preserves all source data
 and the original Access identity, adding only the approved Firebase mapping and
 its attributed migration receipt. This is not a deployed production migration or
-proof of production browser login: take a fresh backup and prepare a fresh bound
-plan again before pausing production writes.
+proof of production browser login at that time. The requirement to take a fresh
+backup and prepare a fresh bound plan before pausing writes applied to that
+completed cutover; it is not an instruction to repeat the migration.
 
 ## Existing local coverage
 

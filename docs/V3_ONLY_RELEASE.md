@@ -47,6 +47,12 @@ The fictional large-history comparison preserved exact owner/resident responses 
 
 The two remote single-value captures now use ordered rowsets and pass >2 MB regressions. Proven obsolete bootstrap, workbook-preview and standalone investigation files were removed, while Vue/UniApp routes, shared controls, financial calculations and historical record support remain. Fictional revision-3 local data survived owner/resident browser checks and restart with identical raw tables, schema, receipts and backup; resident backup and other-attendance access were denied. Hosted builds exclude development authentication. Reusable collectors retain the existing 8/16 MiB body bounds and separate stable raw costs from unresolved traffic attribution.
 
+## Post-release source cleanup (29 October, local)
+
+A follow-up audit removed 105 unused application lines: the old invoice composer helpers, two uncalled shell loaders and an unused calculation-method list. Current invoice creation/repetition, service-period suggestions, routes and historical calculations remain. The completed original-staging retirement command and its twelve tests were removed; the deployment CLI now rejects the obsolete `--billing-v3` selector. Exact previous sources remain in Git at `c5a8028` and the original private evidence is unchanged.
+
+Fresh local verification passed all 478 remaining application tests and the web build. These changes have not been deployed and do not inherit the production artifact's hosted acceptance. No database, migration, current local dataset or hosted resource was changed. All four immutable migration files, current capture/restore tools, historical identity aliases and exact-name browser cleanup remain required. The cleanup updated obsolete prospective retirement and credential-migration instructions; it did not rerun or rewrite any hosted study.
+
 ## Prior completed checkpoint (historical)
 
 The following checkpoint and study timeline records earlier states. Its deployment IDs, pending work and release decisions describe those dates; the verified 29 October release above owns current status. Original failed and pending reports remain unchanged.

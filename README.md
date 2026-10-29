@@ -2,9 +2,9 @@
 
 Household billing with personal attendance, owner-published settlements, directed repayments, and retained financial history. The application uses one v3 model and thirteen Cloudflare D1 application tables. Hosted sign-in uses Firebase email/password and exact approved identity mappings.
 
-To continue the 28 October checkpoint on another computer, start with the
-[handoff guide](docs/HANDOFF.md). It records completed work, unfinished release
-steps and the private files needed for hosted verification.
+To continue after the 29 October release on another computer, start with the
+[handoff guide](docs/HANDOFF.md). It records completed work, remaining Free
+qualification and the private files needed for hosted verification.
 
 ## Local development
 

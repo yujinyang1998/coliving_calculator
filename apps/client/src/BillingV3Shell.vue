@@ -132,10 +132,6 @@ function accept(response) {
   context.value = response;
   return response.data;
 }
-async function loadPeriod(query = { periodId: draft.selectedPeriod }) {
-  if (!draft.selectedPeriod) { current.value = {}; return; }
-  current.value = accept(await client.read('period', query));
-}
 async function refresh({ invoiceId } = {}) {
   await loadView({ section: active.value, ...(invoiceId ? { periodQuery: { invoiceId } } : {}) });
 }
@@ -509,10 +505,6 @@ function applyAttendance(data, fresh) {
     draft.attendance.absentDates = attendance.value.filter(row => row.mode === 'calendar' && row.present === false).map(row => row.date);
     if (fresh) draft.attendance.reviewedRevision = household.value.revision;
   }
-}
-async function openAttendance() {
-  prepareAttendance();
-  applyAttendance(accept(await client.read('attendance', attendanceParameters())), true);
 }
 async function selectAttendanceMember(memberId) {
   prepareAttendance(memberId);

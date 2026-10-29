@@ -49,6 +49,7 @@ before relying on a historical deployment or replaying any command.
 
 ## Work remaining
 
+- The post-release source cleanup is local and not deployed: unused composer/loaders and completed original-staging deletion tooling were removed, with 478 application tests and the web build passing. See the [release record](V3_ONLY_RELEASE.md#post-release-source-cleanup-29-october-local). Inspect the working diff before continuing; retain `c5a8028` and prior evidence for exact deployed-source provenance.
 - Complete **Free qualification before 23 November 2026**. This paid testing
   release does not establish Free eligibility. The prior Worker-meter discrepancies
   remain 1,332 versus 1,351 and 1,340 versus 1,355; conditional prior D1 costs exceed

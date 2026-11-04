@@ -1,0 +1,242 @@
+<div id="owner-mobile-concept" class="viz-dotted-background">
+  <div class="om-stage">
+    <article class="om-phone" aria-label="Owner mobile home proposal">
+      <div class="om-content">
+        <header class="om-header">
+          <button type="button" class="om-icon cursor-interaction" data-open-menu aria-label="Open household menu" aria-expanded="false" aria-controls="om-navigation"><i data-lucide="menu" aria-hidden="true"></i></button>
+          <div class="om-brand"><strong>Household</strong><span>Owner view</span></div>
+          <span class="om-demo">Sample data</span>
+        </header>
+        <main class="om-main">
+          <div class="om-page-heading"><h1>Overview</h1><div class="om-add-bill"><i data-lucide="plus" aria-hidden="true"></i><span>Add bill</span></div></div>
+          <section class="om-history" aria-labelledby="om-history-heading">
+            <div class="om-section-head"><h2 id="om-history-heading">Household bill cost</h2><label class="om-period"><span class="om-sr">Selected billing period</span><select aria-label="Selected billing period" id="om-period"><option value="0">May 2026</option><option value="1">Jun 2026</option><option value="2">Jul 2026</option><option value="3">Aug 2026</option><option value="4">Sep 2026</option><option value="5" selected>Oct 2026</option></select></label></div>
+            <div class="om-total" aria-live="polite" aria-atomic="true"><span class="om-currency">SGD</span> <strong data-total>628.40</strong></div>
+            <p class="om-comparison" data-comparison>+$32.90 (5.5%) from September</p>
+            <div class="om-chart-heading"><span>Cost history</span><span class="om-muted">May–Oct 2026</span></div>
+            <div class="om-chart" aria-label="Six months of household bill costs">
+              <svg class="om-plot" role="img" aria-labelledby="om-chart-title om-chart-desc"><title id="om-chart-title">Monthly household bill costs, SGD</title><desc id="om-chart-desc">Six sample monthly costs. Select a month below to update the cost and breakdown.</desc></svg>
+            </div>
+            <p class="om-cost-basis">Recorded bills · excludes repayments</p>
+          </section>
+          <section class="om-breakdown" aria-labelledby="om-breakdown-heading">
+            <div class="om-section-head"><h2 id="om-breakdown-heading">Cost breakdown</h2><span class="om-muted" data-breakdown-period>October</span></div>
+            <div class="om-stacked" aria-hidden="true"></div>
+            <div class="om-category-list" aria-live="polite"></div>
+          </section>
+          <section class="om-readiness" aria-label="October settlement readiness"><span class="om-state-dot" aria-hidden="true"></span><div><strong>October attendance needs confirmation</strong><span>Confirm attendance before publishing a settlement.</span></div><i data-lucide="chevron-right" aria-hidden="true"></i></section>
+          <div class="om-settlement-action"><i data-lucide="file-check-2" aria-hidden="true"></i><span>Review settlement</span><i data-lucide="arrow-right" aria-hidden="true"></i></div>
+        </main>
+        <nav class="om-bottom-nav" aria-label="Owner primary navigation"><ul>
+          <li class="om-current" aria-current="page"><span class="om-nav-icon"><i data-lucide="layout-dashboard" aria-hidden="true"></i></span><span>Overview</span></li>
+          <li><span class="om-nav-icon"><i data-lucide="receipt-text" aria-hidden="true"></i></span><span>Bills</span></li>
+          <li><span class="om-nav-icon"><i data-lucide="calendar-check-2" aria-hidden="true"></i></span><span>Attendance</span></li>
+          <li><span class="om-nav-icon"><i data-lucide="arrow-left-right" aria-hidden="true"></i></span><span>Payments</span></li>
+        </ul></nav>
+      </div>
+      <div class="om-menu-layer" hidden>
+        <button class="om-scrim cursor-interaction" type="button" aria-label="Close navigation"></button>
+        <aside id="om-navigation" class="om-drawer" role="dialog" aria-modal="true" aria-label="Household menu">
+          <div class="om-drawer-head"><div><strong>Household</strong><span>Owner view</span></div><button type="button" class="om-icon cursor-interaction" data-close-menu aria-label="Close navigation"><i data-lucide="x" aria-hidden="true"></i></button></div>
+          <nav aria-label="Household administration"><ul>
+            <li><i data-lucide="users-round" aria-hidden="true"></i><span>People &amp; rooms</span></li>
+            <li><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span>Household rules</span></li>
+            <li><i data-lucide="settings-2" aria-hidden="true"></i><span>Settings</span></li>
+          </ul></nav>
+          <div class="om-drawer-utilities"><div><i data-lucide="bell" aria-hidden="true"></i><span>Notifications</span></div><div><i data-lucide="circle-user-round" aria-hidden="true"></i><span>Account</span></div><div><i data-lucide="log-out" aria-hidden="true"></i><span>Sign out</span></div></div>
+        </aside>
+      </div>
+    </article>
+  </div>
+</div>
+<style>
+#owner-mobile-concept { --om-bg:light-dark(#f5f7f3,#141d19); --om-paper:light-dark(#ffffff,#1b2821); --om-ink:light-dark(#20372d,#edf3ee); --om-muted:light-dark(#5e7065,#b0beb4); --om-line:light-dark(#dfe7df,#3c4d41); --om-accent:light-dark(#205d47,#b3dcc4); --om-on-accent:light-dark(#ffffff,#163c2c); --om-soft:light-dark(#eaf2ec,#294333); --om-warn:light-dark(#97681f,#e2bd78); --om-warn-bg:light-dark(#faf4e7,#30291e); --om-scrim:light-dark(#182e2366,#00000088); --om-shadow:light-dark(#17352815,#00000035); --om-c1:light-dark(#357454,#87b899); --om-c2:light-dark(#698fba,#97b8dc); --om-c3:light-dark(#bf8b51,#d2ac7e); --om-c4:light-dark(#9182ad,#b8a8d4); --om-c5:light-dark(#7a8f87,#a7b7b0); color:var(--om-ink); font:400 16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+#owner-mobile-concept * { box-sizing:border-box; }
+#owner-mobile-concept [hidden] { display:none !important; }
+#owner-mobile-concept .om-stage { padding:28px 12px; }
+#owner-mobile-concept .om-phone { position:relative; width:100%; max-width:408px; margin:0 auto; background:var(--om-bg); border:1px solid var(--om-line); border-radius:22px; overflow:clip; box-shadow:0 12px 42px var(--om-shadow); }
+#owner-mobile-concept .om-header { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--om-line); background:var(--om-paper); }
+#owner-mobile-concept button, #owner-mobile-concept select { font:inherit; color:var(--om-ink); }
+#owner-mobile-concept .om-icon { display:flex; align-items:center; justify-content:center; width:48px; min-height:48px; flex-shrink:0; border:0; background:transparent; border-radius:12px; }
+#owner-mobile-concept .om-icon:hover { background:var(--om-soft); }
+#owner-mobile-concept i, #owner-mobile-concept .lucide { width:21px; height:21px; flex-shrink:0; }
+#owner-mobile-concept .om-brand { display:flex; flex-direction:column; flex:1; }
+#owner-mobile-concept strong { font-weight:500; }
+#owner-mobile-concept .om-brand strong { font-size:17px; letter-spacing:-.3px; }
+#owner-mobile-concept .om-brand span { font-size:12px; color:var(--om-muted); }
+#owner-mobile-concept .om-demo { font-size:11px; color:var(--om-muted); border:1px solid var(--om-line); padding:4px 7px; border-radius:20px; white-space:nowrap; }
+#owner-mobile-concept .om-main { padding:16px 20px 20px; }
+#owner-mobile-concept .om-page-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+#owner-mobile-concept .om-add-bill { display:flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:8px 12px; border-radius:10px; background:var(--om-accent); color:var(--om-on-accent); font-size:13px; }
+#owner-mobile-concept .om-add-bill .lucide { width:16px; height:16px; }
+#owner-mobile-concept h1 { margin:0; font-size:28px; line-height:1.2; letter-spacing:-1px; font-weight:500; }
+#owner-mobile-concept h2 { margin:0; font-size:15px; line-height:1.3; font-weight:500; }
+#owner-mobile-concept .om-section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#owner-mobile-concept .om-period select { min-height:48px; max-width:136px; padding:8px; border:1px solid var(--om-line); border-radius:9px; background:var(--om-paper); font-size:16px; }
+#owner-mobile-concept .om-total { margin-top:12px; display:flex; align-items:baseline; gap:7px; font-variant-numeric:tabular-nums; }
+#owner-mobile-concept .om-currency { font-size:14px; color:var(--om-muted); }
+#owner-mobile-concept .om-total strong { font-size:40px; letter-spacing:-1.5px; line-height:1.15; }
+#owner-mobile-concept .om-comparison { margin:8px 0 20px; font-size:12px; color:var(--om-muted); }
+#owner-mobile-concept .om-chart-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12px; }
+#owner-mobile-concept .om-muted { color:var(--om-muted); font-size:12px; }
+#owner-mobile-concept .om-chart { margin:12px 0 0; height:156px; }
+#owner-mobile-concept .om-plot { display:block; width:100%; height:100%; overflow:visible; touch-action:pan-y; }
+#owner-mobile-concept .om-plot text { font-family:inherit; font-size:11px; fill:var(--om-muted); }
+#owner-mobile-concept .om-plot .om-grid { stroke:var(--om-line); stroke-width:1; }
+#owner-mobile-concept .om-plot .om-trend { fill:none; stroke:var(--om-accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+#owner-mobile-concept .om-plot .om-area { fill:var(--om-soft); }
+#owner-mobile-concept .om-plot .om-point { fill:var(--om-paper); stroke:var(--om-accent); stroke-width:2; }
+#owner-mobile-concept .om-plot .om-point-selected { fill:var(--om-accent); }
+#owner-mobile-concept .om-plot .om-guide { stroke:var(--om-accent); stroke-width:1; stroke-dasharray:3 4; opacity:.45; }
+#owner-mobile-concept .om-plot .om-month-selected { fill:var(--om-accent); font-weight:500; }
+#owner-mobile-concept .om-cost-basis { font-size:11px; color:var(--om-muted); margin:9px 0 0; }
+#owner-mobile-concept .om-breakdown { margin-top:20px; padding-top:20px; border-top:1px solid var(--om-line); }
+#owner-mobile-concept .om-stacked { display:flex; height:8px; gap:3px; overflow:clip; border-radius:4px; margin:14px 0; }
+#owner-mobile-concept .om-stacked span { display:block; height:100%; }
+#owner-mobile-concept .om-category { display:grid; grid-template-columns:8px minmax(0,1fr) auto 34px; align-items:center; gap:10px; padding:8px 0; font-size:14px; }
+#owner-mobile-concept .om-category-name { min-width:0; }
+#owner-mobile-concept .om-category-swatch { width:7px; height:7px; border-radius:50%; }
+#owner-mobile-concept .om-category strong { font-variant-numeric:tabular-nums; }
+#owner-mobile-concept .om-category-percentage { font-size:11px; color:var(--om-muted); text-align:right; font-variant-numeric:tabular-nums; }
+#owner-mobile-concept .om-readiness { display:flex; align-items:center; gap:10px; padding:13px 12px; margin-top:18px; border-radius:12px; background:var(--om-warn-bg); }
+#owner-mobile-concept .om-state-dot { width:7px; height:7px; border-radius:50%; background:var(--om-warn); flex-shrink:0; }
+#owner-mobile-concept .om-readiness div { display:flex; flex-direction:column; gap:3px; flex:1; }
+#owner-mobile-concept .om-readiness strong { font-size:12px; }
+#owner-mobile-concept .om-readiness div span { font-size:11px; color:var(--om-muted); }
+#owner-mobile-concept .om-readiness .lucide { width:16px; height:16px; }
+#owner-mobile-concept .om-settlement-action { display:flex; align-items:center; gap:10px; min-height:48px; margin-top:12px; padding:12px; font-size:14px; border:1px solid var(--om-line); border-radius:10px; background:var(--om-paper); color:var(--om-accent); }
+#owner-mobile-concept .om-settlement-action span { flex:1; }
+#owner-mobile-concept .om-settlement-action .lucide { width:18px; height:18px; }
+#owner-mobile-concept .om-bottom-nav { position:sticky; bottom:0; background:var(--om-paper); border-top:1px solid var(--om-line); padding:8px 6px 12px; }
+#owner-mobile-concept .om-bottom-nav ul { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; }
+#owner-mobile-concept .om-bottom-nav li { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:54px; color:var(--om-muted); font-size:11px; }
+#owner-mobile-concept .om-bottom-nav .om-nav-icon { display:flex; align-items:center; justify-content:center; width:52px; height:28px; border-radius:18px; }
+#owner-mobile-concept .om-bottom-nav .om-current { color:var(--om-accent); font-weight:500; }
+#owner-mobile-concept .om-bottom-nav .om-current .om-nav-icon { background:var(--om-soft); }
+#owner-mobile-concept .om-menu-layer { position:absolute; inset:0; z-index:10; }
+#owner-mobile-concept .om-scrim { position:absolute; inset:0; border:0; padding:0; background:var(--om-scrim); width:100%; height:100%; }
+#owner-mobile-concept .om-drawer { position:relative; min-height:100%; width:min(84%,310px); padding:16px 14px 22px; background:var(--om-paper); box-shadow:8px 0 24px var(--om-shadow); animation:om-slide .2s ease-out; }
+#owner-mobile-concept .om-drawer-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 0 20px 10px; }
+#owner-mobile-concept .om-drawer-head>div { display:flex; flex-direction:column; }
+#owner-mobile-concept .om-drawer-head strong { font-size:19px; }
+#owner-mobile-concept .om-drawer-head span { font-size:12px; color:var(--om-muted); }
+#owner-mobile-concept .om-drawer ul { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px; }
+#owner-mobile-concept .om-drawer li { display:flex; align-items:center; gap:14px; min-height:52px; padding:12px 14px; font-size:15px; border-radius:11px; }
+#owner-mobile-concept .om-drawer-utilities { border-top:1px solid var(--om-line); margin:20px 0 0; padding-top:12px; }
+#owner-mobile-concept .om-drawer-utilities>div { display:flex; align-items:center; gap:14px; min-height:48px; padding:10px 14px; font-size:14px; color:var(--om-muted); }
+#owner-mobile-concept .om-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@keyframes om-slide { from { transform:translateX(-100%); } to { transform:translateX(0); } }
+@media(prefers-reduced-motion:reduce) { #owner-mobile-concept .om-drawer { animation:none; } }
+@media(max-width:380px) { #owner-mobile-concept .om-stage { padding:16px 0; } #owner-mobile-concept .om-main { padding:20px 16px; } #owner-mobile-concept .om-header { padding:10px; gap:6px; } #owner-mobile-concept .om-demo { padding:4px 6px; } #owner-mobile-concept h2 { font-size:14px; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('owner-mobile-concept');
+  const months = [
+    {short:'May',name:'May',values:[358.4,84.7,39.6,10.8,49.9]},
+    {short:'Jun',name:'June',values:[391.6,90.3,42.2,10.8,49.9]},
+    {short:'Jul',name:'July',values:[445.2,95.6,44.7,10.8,49.9]},
+    {short:'Aug',name:'August',values:[401.8,88.4,40.5,10.8,49.9]},
+    {short:'Sep',name:'September',values:[408.4,86.1,40.3,10.8,49.9]},
+    {short:'Oct',name:'October',values:[431.6,91.8,44.3,10.8,49.9]}
+  ];
+  const categories = ['Electricity','Water','Gas','Refuse','Internet'];
+  const total = month => Math.round(month.values.reduce((sum,value) => sum + value,0)*100)/100;
+  const money = value => value.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const select = root.querySelector('#om-period');
+  const chart = root.querySelector('.om-plot');
+  const content = root.querySelector('.om-content');
+  const layer = root.querySelector('.om-menu-layer');
+  const menu = root.querySelector('[data-open-menu]');
+  const closer = root.querySelector('[data-close-menu]');
+  let selected = 5;
+  const initial = window.openai?.widgetState?.modelContent;
+  if (Number.isInteger(initial?.selectedMonth) && initial.selectedMonth >= 0 && initial.selectedMonth < months.length) selected = initial.selectedMonth;
+  const design = {chart:initial?.chartStyle === 'Stacked costs'?'Stacked costs':'Total trend',corners:22};
+  function drawChart() {
+    const width = chart.getBoundingClientRect().width;
+    if (!width) return;
+    const height = 156, left = 35, right = width - 14, top = 12, bottom = 124;
+    const maximum = Math.ceil(Math.max(...months.map(total))/200)*200;
+    const x = index => left + (right-left)*index/(months.length-1);
+    const y = value => bottom-(bottom-top)*value/maximum;
+    const points = months.map((month,index) => [x(index),y(total(month))]);
+    const trend = points.map((point,index) => `${index?'L':'M'}${point[0]},${point[1]}`).join(' ');
+    const ticks = [0,maximum/2,maximum];
+    let markup = '<title id="om-chart-title">Monthly household bill costs, SGD</title><desc id="om-chart-desc">Sample data. '+months.map(month => month.name+' SGD '+money(total(month))).join('; ')+'. Select a period to update the total and breakdown.</desc>';
+    markup += ticks.map(value => `<line class="om-grid" x1="${left}" x2="${right}" y1="${y(value)}" y2="${y(value)}"/><text x="${left-8}" y="${y(value)+4}" text-anchor="end">${value}</text>`).join('');
+    if(design.chart === 'Stacked costs') {
+      const barWidth = Math.min(28,(right-left)/months.length*.72);
+      markup += months.map((month,index) => {
+        let accumulated = 0;
+        return month.values.map((value,category) => {
+          accumulated += value;
+          return `<rect x="${x(index)-barWidth/2}" y="${y(accumulated)}" width="${barWidth}" height="${(bottom-top)*value/maximum}" fill="var(--om-c${category+1})" opacity="${index===selected?1:.55}"/>`;
+        }).join('');
+      }).join('');
+    } else {
+      markup += `<path class="om-area" d="${trend} L${right},${bottom} L${left},${bottom} Z"/><path class="om-trend" d="${trend}"/><line class="om-guide" x1="${x(selected)}" x2="${x(selected)}" y1="${top}" y2="${bottom}"/>`;
+      markup += points.map((point,index) => `<circle class="om-point ${index===selected?'om-point-selected':''}" cx="${point[0]}" cy="${point[1]}" r="${index===selected?5:3.5}"/>`).join('');
+    }
+    markup += months.map((month,index) => `<text class="${index===selected?'om-month-selected':''}" x="${x(index)}" y="147" text-anchor="middle">${month.short}</text>`).join('');
+    markup += '<rect class="cursor-interaction" x="0" y="0" width="'+width+'" height="156" fill="transparent" aria-hidden="true"/>';
+    chart.setAttribute('viewBox',`0 0 ${width} ${height}`);
+    chart.innerHTML = markup;
+  }
+  function render() {
+    const month = months[selected], amount = total(month);
+    select.value = String(selected);
+    root.querySelector('[data-total]').textContent = money(amount);
+    const comparison = root.querySelector('[data-comparison]');
+    if (selected > 0) {
+      const previous = total(months[selected-1]);
+      const delta = Math.round((amount-previous)*100)/100;
+      comparison.textContent = `${delta>=0?'+':'−'}$${money(Math.abs(delta))} (${Math.abs(delta/previous*100).toFixed(1)}%) from ${months[selected-1].name}`;
+    } else comparison.textContent = 'First recorded month';
+    root.querySelector('[data-breakdown-period]').textContent = month.name;
+    root.querySelector('.om-category-list').innerHTML = month.values.map((value,index) => `<div class="om-category"><span class="om-category-swatch" style="background:var(--om-c${index+1})" aria-hidden="true"></span><span class="om-category-name">${categories[index]}</span><strong>$${money(value)}</strong><span class="om-category-percentage">${Math.round(value/amount*100)}%</span></div>`).join('');
+    root.querySelector('.om-stacked').innerHTML = month.values.map((value,index) => `<span style="width:${value/amount*100}%;background:var(--om-c${index+1})"></span>`).join('');
+    root.querySelector('.om-phone').style.borderRadius = design.corners+'px';
+    drawChart();
+  }
+  function remember() {
+    window.openai?.setWidgetState?.({modelContent:{selectedMonth:selected,costBasis:'Total household bill costs',chartStyle:design.chart},privateContent:{}})?.catch(() => {});
+  }
+  function toggleMenu(open) {
+    layer.hidden = !open;
+    content.inert = open;
+    menu.setAttribute('aria-expanded',String(open));
+    (open?closer:menu).focus({preventScroll:true});
+  }
+  menu.addEventListener('click',() => toggleMenu(true));
+  closer.addEventListener('click',() => toggleMenu(false));
+  root.querySelector('.om-scrim').addEventListener('click',() => toggleMenu(false));
+  layer.addEventListener('keydown',event => {
+    if (event.key === 'Escape') { event.preventDefault(); toggleMenu(false); }
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      (document.activeElement===closer?root.querySelector('.om-scrim'):closer).focus();
+    }
+  });
+  let startX;
+  root.querySelector('.om-drawer').addEventListener('pointerdown',event => {startX = event.clientX;});
+  root.querySelector('.om-drawer').addEventListener('pointerup',event => {if(startX !== undefined && event.clientX-startX < -65) toggleMenu(false); startX = undefined;});
+  select.addEventListener('change',() => {selected = Number(select.value);render();remember();});
+  chart.addEventListener('click',event => {
+    const bounds = chart.getBoundingClientRect();
+    selected = Math.min(5,Math.max(0,Math.round((event.clientX-bounds.left-35)/(bounds.width-49)*5)));
+    render();remember();
+  });
+  window.addEventListener('openai:set_globals',event => {
+    const next = event.detail?.globals?.widgetState?.modelContent?.selectedMonth;
+    if (Number.isInteger(next) && next >= 0 && next < 6) {selected = next;render();}
+  });
+  new ResizeObserver(drawChart).observe(root.querySelector('.om-chart'));
+  render();
+  if (globalThis.Tweak) {
+    const tweak = new Tweak({container:root.querySelector('.om-phone'),onChange:() => {render();remember();}});
+    tweak.addSelect(design,'chart',{label:'History chart',options:['Total trend','Stacked costs']});
+    tweak.addSlider(design,'corners',{label:'Corner radius',min:8,max:28,unit:'px'});
+  }
+})();
+</script>

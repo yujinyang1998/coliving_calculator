@@ -1,0 +1,41 @@
+<script>
+(() => {
+ const clone=value=>value==null?null:structuredClone(value);
+ const initial=window.openai?.widgetState?.modelContent||{};
+ const mainPart=model=>{if(!model||typeof model!=='object')return null;const {householdContexts,householdRegistry,recipientJoin,...main}=model;return Object.keys(main).length?main:null;};
+ const contexts={...clone(initial.householdContexts||{}),main:clone(mainPart(initial))};
+ let registry=clone(initial.householdRegistry),recipientJoin=clone(initial.recipientJoin),ready=false;
+ const events=new WeakMap();
+ function eventModels(event){
+  if(events.has(event))return events.get(event);
+  const model=event.detail?.globals?.widgetState?.modelContent,changed={main:null,fern:null};
+  if(model){
+   const incoming={...model.householdContexts,main:mainPart(model)};
+   for(const id of Object.keys(incoming))if(incoming[id]&&JSON.stringify(incoming[id])!==JSON.stringify(contexts[id])){contexts[id]=clone(incoming[id]);changed[id]=clone(incoming[id]);}
+   if(Object.hasOwn(model,'householdRegistry'))registry=clone(model.householdRegistry);
+   if(Object.hasOwn(model,'recipientJoin'))recipientJoin=clone(model.recipientJoin);
+  }
+  events.set(event,changed);return changed;
+ }
+ function modelContent(){const {main,...others}=contexts;return {...clone(main||{}),householdContexts:clone(others),householdRegistry:clone(registry),recipientJoin:clone(recipientJoin)};}
+ function persist(){
+  if(!ready)return;
+  const model=modelContent();
+  // ponytail: large sample sessions stay in memory beyond the inline host's 16 KiB ceiling.
+  if(new TextEncoder().encode(JSON.stringify(model)).length>16000)return;
+  window.openai?.setWidgetState?.({modelContent:model,privateContent:{}})?.catch(()=>{});
+ }
+ window.addEventListener('openai:set_globals',eventModels);
+ window.ownerMobileHouseholdStore={
+  getContext:id=>clone(contexts[id]),
+  eventContext:(event,id)=>clone(eventModels(event)[id]),
+  saveContext(id,model){if(!/^[a-z][a-z0-9-]*$/.test(id))return;contexts[id]=clone(model);persist();},
+  getRegistry:()=>clone(registry),
+  saveRegistry(value){registry=clone(value);persist();},
+  getJoinState:()=>clone(recipientJoin),
+  saveJoinState(value){recipientJoin=clone(value);persist();},
+  ready(){ready=true;},
+  inspect:()=>({contexts:clone(contexts),registry:clone(registry),bytes:new TextEncoder().encode(JSON.stringify(modelContent())).length})
+ };
+})();
+</script>

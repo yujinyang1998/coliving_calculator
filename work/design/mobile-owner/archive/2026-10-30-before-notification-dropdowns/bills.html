@@ -1,0 +1,580 @@
+<div id="owner-bills-proposal" class="viz-dotted-background">
+  <div class="bp-stage">
+    <article class="bp-phone" aria-label="Owner mobile Bills design">
+      <div class="bp-content">
+        <header class="bp-header">
+          <button type="button" class="bp-icon cursor-interaction" data-action="menu" aria-label="Open household menu" aria-expanded="false" aria-controls="bp-drawer"><i data-lucide="menu" aria-hidden="true"></i></button>
+          <div class="bp-brand"><strong>Household</strong><span>Owner · Sample data</span></div><button type="button" class="bp-icon cursor-interaction" data-action="notifications" aria-label="Open notifications"><i data-lucide="bell" aria-hidden="true"></i></button>
+        </header>
+        <main class="bp-main"></main>
+        <nav class="bp-bottom" aria-label="Owner primary navigation"><ul>
+          <li><button type="button" class="cursor-interaction" data-action="owner-page" data-page="overview"><span><i data-lucide="layout-dashboard" aria-hidden="true"></i></span>Overview</button></li>
+          <li aria-current="page"><button type="button" class="cursor-interaction" data-action="owner-page" data-page="bills"><span><i data-lucide="receipt-text" aria-hidden="true"></i></span>Bills</button></li>
+          <li><button type="button" class="cursor-interaction" data-action="owner-page" data-page="attendance"><span><i data-lucide="calendar-check-2" aria-hidden="true"></i></span>Attendance</button></li>
+          <li><button type="button" class="cursor-interaction" data-action="owner-page" data-page="payments"><span><i data-lucide="arrow-left-right" aria-hidden="true"></i></span>Payments</button></li>
+        </ul></nav>
+      </div>
+      <div class="bp-menu" hidden><button type="button" class="bp-scrim cursor-interaction" data-action="close-menu" aria-label="Close household menu"></button><aside id="bp-drawer" class="bp-drawer" role="dialog" aria-modal="true" aria-label="Household menu"><div class="bp-drawer-head"><div><strong>Household</strong><small>Owner view</small></div><button type="button" class="bp-icon cursor-interaction" data-action="close-menu" aria-label="Close menu"><i data-lucide="x" aria-hidden="true"></i></button></div><ul><li><i data-lucide="users-round" aria-hidden="true"></i>People &amp; rooms</li><li><i data-lucide="sliders-horizontal" aria-hidden="true"></i>Household rules</li><li><i data-lucide="settings-2" aria-hidden="true"></i>Settings</li></ul><hr><ul><li><i data-lucide="bell" aria-hidden="true"></i>Notifications</li><li><i data-lucide="circle-user-round" aria-hidden="true"></i>Account</li><li><i data-lucide="log-out" aria-hidden="true"></i>Sign out</li></ul></aside></div>
+    </article>
+  </div>
+</div>
+<style>
+#owner-bills-proposal { --bp-bg:light-dark(#f5f7f3,#141d19); --bp-paper:light-dark(#fff,#1b2821); --bp-ink:light-dark(#20372d,#edf3ee); --bp-muted:light-dark(#5e7065,#b0beb4); --bp-line:light-dark(#dfe7df,#3c4d41); --bp-accent:light-dark(#205d47,#b3dcc4); --bp-on:light-dark(#fff,#163c2c); --bp-soft:light-dark(#eaf2ec,#294333); --bp-warn:light-dark(#815a18,#e2bd78); --bp-warn-bg:light-dark(#faf1df,#30291e); --bp-danger:light-dark(#a22f2f,#f5a3a3); --bp-scrim:light-dark(#182e2366,#00000088); --bp-shadow:light-dark(#17352815,#00000035); font:400 16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--bp-ink); }
+#owner-bills-proposal * { box-sizing:border-box; }
+#owner-bills-proposal [hidden] { display:none !important; }
+#owner-bills-proposal .bp-stage { padding:28px 12px; }
+#owner-bills-proposal .bp-phone { position:relative; max-width:408px; width:100%; margin:auto; background:var(--bp-bg); border:1px solid var(--bp-line); border-radius:22px; overflow:clip; box-shadow:0 12px 42px var(--bp-shadow); }
+#owner-bills-proposal .bp-header { display:flex; align-items:center; gap:10px; padding:12px 14px; background:var(--bp-paper); border-bottom:1px solid var(--bp-line); }
+#owner-bills-proposal .bp-brand { display:flex; flex-direction:column; flex:1; }
+#owner-bills-proposal .bp-brand strong { font-size:17px; letter-spacing:-.3px; }
+#owner-bills-proposal strong,#owner-bills-proposal b { font-weight:500; }
+#owner-bills-proposal .bp-brand span,#owner-bills-proposal .bp-drawer small { font-size:12px; color:var(--bp-muted); }
+#owner-bills-proposal .bp-demo { font-size:11px; color:var(--bp-muted); padding:4px 7px; border:1px solid var(--bp-line); border-radius:20px; white-space:nowrap; }
+#owner-bills-proposal button,#owner-bills-proposal input,#owner-bills-proposal select,#owner-bills-proposal textarea { font:inherit; color:var(--bp-ink); }
+#owner-bills-proposal button { max-width:100%; }
+#owner-bills-proposal i,#owner-bills-proposal .lucide { width:20px; height:20px; flex-shrink:0; }
+#owner-bills-proposal .bp-icon { width:48px; min-height:48px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--bp-line); border-radius:12px; background:var(--bp-paper); flex-shrink:0; }
+#owner-bills-proposal .bp-icon:hover { background:var(--bp-soft); }
+#owner-bills-proposal .bp-main { padding:20px 18px 22px; min-height:500px; }
+#owner-bills-proposal h1 { margin:0; font-size:28px; line-height:1.2; letter-spacing:-.7px; font-weight:500; }
+#owner-bills-proposal h2 { margin:0; font-size:16px; line-height:1.35; font-weight:500; }
+#owner-bills-proposal h3 { margin:0; font-size:15px; line-height:1.4; font-weight:500; }
+#owner-bills-proposal p { margin:8px 0; }
+#owner-bills-proposal .bp-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; }
+#owner-bills-proposal .bp-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:48px; padding:10px 13px; border:1px solid var(--bp-line); border-radius:10px; background:var(--bp-paper); color:var(--bp-accent); font-size:14px; text-align:center; }
+#owner-bills-proposal .bp-button .lucide { width:17px; height:17px; }
+#owner-bills-proposal .bp-primary { background:var(--bp-accent); color:var(--bp-on); border-color:var(--bp-accent); }
+#owner-bills-proposal .bp-button:disabled { opacity:.48; }
+#owner-bills-proposal .bp-full { width:100%; }
+#owner-bills-proposal .bp-text { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:48px; min-width:48px; border:1px solid var(--bp-line); border-radius:10px; padding:10px 12px; background:var(--bp-paper); color:var(--bp-accent); font-size:14px; }
+#owner-bills-proposal .bp-back { margin:-6px 0 10px; }
+#owner-bills-proposal .bp-back .lucide { width:17px; height:17px; }
+#owner-bills-proposal .bp-muted { color:var(--bp-muted); font-size:13px; }
+#owner-bills-proposal .bp-small { font-size:12px; }
+#owner-bills-proposal .bp-period { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; }
+#owner-bills-proposal .bp-period label { font-size:12px; color:var(--bp-muted); }
+#owner-bills-proposal .bp-period select { display:block; min-height:48px; font-size:16px; background:var(--bp-paper); border:1px solid var(--bp-line); border-radius:9px; padding:8px 10px; margin-top:5px; }
+#owner-bills-proposal .bp-content { min-height:1060px; display:flex; flex-direction:column; }
+#owner-bills-proposal .bp-main { flex:1; }
+#owner-bills-proposal .bp-period-navigation { position:relative; }
+#owner-bills-proposal .bp-period-strip { width:100%; min-width:0; }
+#owner-bills-proposal .bp-arrow-group { display:flex; flex-shrink:0; background:var(--bp-paper); border:1px solid var(--bp-line); border-radius:10px; overflow:clip; }
+#owner-bills-proposal .bp-arrow-group .bp-icon { width:44px; min-height:46px; border:0; border-radius:0; background:transparent; }
+#owner-bills-proposal .bp-arrow-group .bp-icon+.bp-icon { border-left:1px solid var(--bp-line); }
+#owner-bills-proposal .bp-period-navigation button:disabled { opacity:.4; }
+#owner-bills-proposal .bp-period-caption { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:0 0 23px; }
+#owner-bills-proposal .bp-period-exact { text-align:left; margin:0; color:var(--bp-muted); font-size:13px; }
+#owner-bills-proposal .bp-new-period { flex-shrink:0; min-height:44px; padding:8px 10px; font-size:12px; }
+#owner-bills-proposal .bp-create { margin-top:22px; }
+#owner-bills-proposal .bp-create-label { color:var(--bp-muted); font-size:13px; margin:0 0 5px; }
+#owner-bills-proposal .bp-create-title { display:flex; align-items:baseline; flex-wrap:wrap; gap:9px; margin:0 0 8px; }
+#owner-bills-proposal .bp-create-title h2 { font-size:28px; letter-spacing:-.6px; }
+#owner-bills-proposal .bp-create-title span { color:var(--bp-muted); font-size:15px; }
+#owner-bills-proposal .bp-create form { margin-top:24px; }
+#owner-bills-proposal .bp-create .bp-fields { margin-bottom:6px; }
+#owner-bills-proposal .bp-create-source { display:flex; align-items:flex-start; gap:8px; padding:13px 0 20px; color:var(--bp-muted); font-size:13px; }
+#owner-bills-proposal .bp-create-source .lucide { width:17px; height:17px; margin-top:2px; }
+#owner-bills-proposal .bp-create .bp-button { margin-top:8px; }
+#owner-bills-proposal .bp-create .bp-quiet { background:transparent; }
+#owner-bills-proposal .bp-period-layer { position:absolute; inset:0; z-index:8; display:flex; align-items:flex-start; justify-content:center; padding:142px 12px 24px; }
+#owner-bills-proposal .bp-period-scrim { position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--bp-scrim); }
+#owner-bills-proposal .bp-period-sheet { position:relative; width:100%; padding:24px 20px 22px; border-radius:18px; background:var(--bp-paper); box-shadow:0 16px 42px var(--bp-shadow); }
+#owner-bills-proposal .bp-period-sheet .bp-create { margin:0; }
+#owner-bills-proposal .bp-period-sheet .bp-create-title { padding-right:32px; }
+#owner-bills-proposal .bp-sheet-close { position:absolute; top:10px; right:10px; border:0; background:transparent; }
+#owner-bills-proposal .bp-picker-options { display:grid; gap:8px; margin:16px 0; }
+#owner-bills-proposal .bp-picker-options button { display:flex; align-items:center; justify-content:space-between; width:100%; }
+#owner-bills-proposal .bp-picker-options [aria-current] { background:var(--bp-soft); border-color:var(--bp-accent); }
+#owner-bills-proposal .bp-context { margin:0 0 14px; color:var(--bp-muted); font-size:14px; }
+#owner-bills-proposal .bp-empty { margin:18px 0; padding:20px 12px; background:var(--bp-paper); border:1px solid var(--bp-line); border-radius:12px; text-align:center; }
+#owner-bills-proposal .bp-state { display:inline-flex; align-items:center; gap:5px; color:var(--bp-accent); background:var(--bp-soft); font-size:11px; padding:4px 8px; border-radius:20px; }
+#owner-bills-proposal .bp-total { display:flex; align-items:baseline; gap:6px; margin:8px 0 3px; font-variant-numeric:tabular-nums; }
+#owner-bills-proposal .bp-total span { font-size:13px; color:var(--bp-muted); }
+#owner-bills-proposal .bp-total strong { font-size:34px; line-height:1.2; letter-spacing:-1px; }
+#owner-bills-proposal .bp-attention { margin:20px 0; padding:14px; background:var(--bp-warn-bg); border-radius:12px; }
+#owner-bills-proposal .bp-attention-head { display:flex; align-items:center; gap:8px; color:var(--bp-warn); font-size:13px; margin-bottom:10px; }
+#owner-bills-proposal .bp-attention-head .lucide { width:16px; height:16px; }
+#owner-bills-proposal .bp-missing-row { display:flex; align-items:center; gap:10px; justify-content:space-between; }
+#owner-bills-proposal .bp-missing-row>div:first-child { min-width:0; }
+#owner-bills-proposal .bp-missing-row p { margin:3px 0 0; font-size:12px; color:var(--bp-muted); }
+#owner-bills-proposal .bp-attention .bp-actions { margin-top:9px; }
+#owner-bills-proposal .bp-attention>.bp-text { margin:8px 0; }
+#owner-bills-proposal .bp-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+#owner-bills-proposal .bp-actions>* { flex:1; }
+#owner-bills-proposal .bp-section-title { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:20px 0 12px; }
+#owner-bills-proposal .bp-invoice { background:var(--bp-paper); border:1px solid var(--bp-line); border-radius:12px; margin-bottom:10px; overflow:clip; }
+#owner-bills-proposal .bp-open-invoice { display:block; width:100%; padding:14px; border:0; background:transparent; text-align:left; }
+#owner-bills-proposal .bp-invoice-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+#owner-bills-proposal .bp-invoice-title { min-width:0; font-size:15px; font-weight:500; }
+#owner-bills-proposal .bp-invoice-amount { font-size:16px; font-weight:500; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#owner-bills-proposal .bp-invoice-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; color:var(--bp-muted); font-size:12px; }
+#owner-bills-proposal .bp-invoice-bottom .lucide { width:16px; height:16px; }
+#owner-bills-proposal .bp-invoice-service { display:block; color:var(--bp-muted); font-size:12px; margin-top:5px; }
+#owner-bills-proposal .bp-charge-dates { display:block; color:var(--bp-muted); font-size:12px; margin-top:4px; }
+#owner-bills-proposal .bp-form-exit { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; }
+#owner-bills-proposal .bp-form-exit .bp-back { margin:0; }
+#owner-bills-proposal .bp-discard { color:var(--bp-danger); border-color:var(--bp-danger); }
+#owner-bills-proposal .bp-inline-charges { padding:0 14px 10px; }
+#owner-bills-proposal .bp-inline-charges .bp-charge { font-size:13px; }
+#owner-bills-proposal .bp-charge { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--bp-line); font-size:14px; }
+#owner-bills-proposal .bp-charge>div { min-width:0; }
+#owner-bills-proposal .bp-charge:last-child { border-bottom:0; }
+#owner-bills-proposal .bp-charge .bp-text { margin-left:8px; }
+#owner-bills-proposal .bp-charge-amount { font-variant-numeric:tabular-nums; white-space:nowrap; }
+#owner-bills-proposal .bp-invoice-footer { margin-top:18px; padding-top:16px; border-top:1px solid var(--bp-line); }
+#owner-bills-proposal .bp-invoice-footer>.bp-button { width:100%; }
+#owner-bills-proposal .bp-invoice-footer .bp-muted { margin-top:8px; font-size:12px; }
+#owner-bills-proposal .bp-note { padding:12px; border-radius:10px; background:var(--bp-soft); font-size:13px; margin:14px 0; }
+#owner-bills-proposal .bp-note p { margin:4px 0; }
+#owner-bills-proposal .bp-facts { margin:18px 0; }
+#owner-bills-proposal .bp-facts div { display:flex; justify-content:space-between; align-items:baseline; gap:14px; padding:9px 0; font-size:13px; }
+#owner-bills-proposal .bp-facts dt { color:var(--bp-muted); }
+#owner-bills-proposal .bp-facts dd { margin:0; text-align:right; }
+#owner-bills-proposal .bp-field { display:block; font-size:14px; margin:16px 0; }
+#owner-bills-proposal .bp-field input,#owner-bills-proposal .bp-field select,#owner-bills-proposal .bp-field textarea { display:block; width:100%; max-width:100%; min-width:0; min-height:48px; padding:10px; font-size:16px; background:var(--bp-paper); border:1px solid var(--bp-line); border-radius:8px; margin-top:6px; }
+#owner-bills-proposal .bp-field textarea { min-height:80px; resize:vertical; }
+#owner-bills-proposal .bp-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:0 10px; }
+#owner-bills-proposal .bp-fields .bp-field { margin:8px 0; }
+#owner-bills-proposal .bp-entry-charge { padding:12px; background:var(--bp-paper); border:1px solid var(--bp-line); border-radius:10px; margin:12px 0; }
+#owner-bills-proposal .bp-entry-charge .bp-field { margin:8px 0; }
+#owner-bills-proposal .bp-entry-charge>.bp-text { display:flex; width:100%; min-height:48px; margin-top:8px; }
+#owner-bills-proposal .bp-gst { border:0; padding:0; margin:14px 0 4px; min-width:0; }
+#owner-bills-proposal .bp-gst legend { padding:0; font-size:14px; margin-bottom:8px; }
+#owner-bills-proposal .bp-gst-switch { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:52px; padding:10px 12px; border:1px solid var(--bp-line); border-radius:10px; background:var(--bp-paper); text-align:left; }
+#owner-bills-proposal .bp-switch-copy { display:flex; flex-direction:column; gap:3px; font-size:14px; }
+#owner-bills-proposal .bp-switch-copy small { font-size:12px; color:var(--bp-muted); }
+#owner-bills-proposal .bp-switch-track { display:flex; align-items:center; flex-shrink:0; width:48px; height:28px; padding:3px; border-radius:20px; background:var(--bp-line); }
+#owner-bills-proposal .bp-switch-track>span { width:22px; height:22px; border-radius:50%; background:var(--bp-paper); box-shadow:0 1px 4px var(--bp-shadow); }
+#owner-bills-proposal .bp-gst-switch[aria-checked="true"] .bp-switch-track { background:var(--bp-accent); justify-content:flex-end; }
+#owner-bills-proposal .bp-gst-detail { color:var(--bp-muted); font-size:12px; margin:8px 0; }
+#owner-bills-proposal .bp-charge-meta { display:block; color:var(--bp-muted); font-size:12px; margin-top:4px; }
+#owner-bills-proposal .bp-bill-period { border:0; min-width:0; padding:0; margin:16px 0 4px; }
+#owner-bills-proposal .bp-bill-period legend { padding:0; margin-bottom:4px; font-size:14px; font-weight:500; }
+#owner-bills-proposal .bp-date-source { font-size:12px; color:var(--bp-muted); }
+#owner-bills-proposal .bp-date-source .bp-button { display:flex; width:100%; margin:8px 0; }
+#owner-bills-proposal .bp-duplicate { background:var(--bp-warn-bg); border-radius:9px; padding:12px; margin-top:12px; font-size:13px; }
+#owner-bills-proposal .bp-duplicate strong { color:var(--bp-warn); }
+#owner-bills-proposal .bp-duplicate p { margin:5px 0; }
+#owner-bills-proposal .bp-duplicate .bp-button { margin-top:6px; }
+#owner-bills-proposal .bp-edit-total { display:flex; justify-content:space-between; gap:10px; padding:12px 0; font-size:15px; }
+#owner-bills-proposal .bp-details { margin:12px 0; border-top:1px solid var(--bp-line); }
+#owner-bills-proposal summary { min-height:48px; padding:12px; border:1px solid var(--bp-line); border-radius:10px; background:var(--bp-paper); color:var(--bp-accent); font-size:13px; }
+#owner-bills-proposal .bp-check { display:flex; align-items:center; gap:9px; min-height:48px; font-size:14px; }
+#owner-bills-proposal .bp-check input { width:18px; height:18px; accent-color:var(--bp-accent); }
+#owner-bills-proposal .bp-save { display:flex; align-items:center; justify-content:space-between; gap:10px; position:sticky; bottom:0; padding:12px 0 4px; margin-top:20px; background:var(--bp-bg); border-top:1px solid var(--bp-line); }
+#owner-bills-proposal .bp-save strong { font-size:20px; font-variant-numeric:tabular-nums; }
+#owner-bills-proposal .bp-save>button { flex-shrink:0; }
+#owner-bills-proposal .bp-error { color:var(--bp-danger); font-size:13px; margin:10px 0; }
+#owner-bills-proposal .bp-blocker { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--bp-line); font-size:14px; }
+#owner-bills-proposal .bp-blocker .bp-button { flex-shrink:0; }
+#owner-bills-proposal .bp-allocation { padding:8px 0; display:flex; justify-content:space-between; gap:12px; font-size:14px; }
+#owner-bills-proposal .bp-allocation strong { font-variant-numeric:tabular-nums; }
+#owner-bills-proposal .bp-bottom { position:sticky; bottom:0; background:var(--bp-paper); border-top:1px solid var(--bp-line); padding:8px 6px 12px; }
+#owner-bills-proposal .bp-bottom ul { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; }
+#owner-bills-proposal .bp-bottom li { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:54px; font-size:11px; color:var(--bp-muted); }
+#owner-bills-proposal .bp-bottom li>span { display:flex; align-items:center; justify-content:center; width:52px; height:28px; border-radius:18px; }
+#owner-bills-proposal .bp-bottom [aria-current] { color:var(--bp-accent); font-weight:500; }
+#owner-bills-proposal .bp-bottom [aria-current]>span { background:var(--bp-soft); }
+#owner-bills-proposal .bp-bottom button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:54px; padding:0; border:0; background:transparent; font-size:11px; color:inherit; }
+#owner-bills-proposal .bp-bottom button>span { display:flex; align-items:center; justify-content:center; width:52px; height:28px; border-radius:18px; }
+#owner-bills-proposal .bp-bottom [aria-current] button>span { background:var(--bp-soft); }
+#owner-bills-proposal .bp-attendance-line { margin:9px 0 0; color:var(--bp-warn); font-size:13px; }
+#owner-bills-proposal .bp-attendance-row { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:57px; padding:10px 0; border-bottom:1px solid var(--bp-line); }
+#owner-bills-proposal .bp-attendance-row .bp-button { flex-shrink:0; }
+#owner-bills-proposal .bp-attendance-row strong { display:block; font-size:14px; }
+#owner-bills-proposal .bp-attendance-row small { display:block; margin-top:3px; font-size:12px; color:var(--bp-muted); }
+#owner-bills-proposal .bp-menu { position:absolute; inset:0; z-index:10; }
+#owner-bills-proposal .bp-scrim { position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--bp-scrim); }
+#owner-bills-proposal .bp-drawer { position:relative; min-height:100%; width:min(84%,310px); padding:16px 14px; background:var(--bp-paper); box-shadow:8px 0 24px var(--bp-shadow); animation:bp-slide .2s ease-out; }
+#owner-bills-proposal .bp-drawer-head { display:flex; align-items:center; justify-content:space-between; padding:0 0 20px 10px; gap:8px; }
+#owner-bills-proposal .bp-drawer-head>div { display:flex; flex-direction:column; }
+#owner-bills-proposal .bp-drawer-head strong { font-size:19px; }
+#owner-bills-proposal .bp-drawer ul { padding:0; margin:0; list-style:none; }
+#owner-bills-proposal .bp-drawer li { display:flex; align-items:center; gap:14px; min-height:52px; padding:12px; font-size:15px; }
+#owner-bills-proposal .bp-drawer hr { border:0; border-top:1px solid var(--bp-line); margin:20px 0 12px; }
+@keyframes bp-slide { from {transform:translateX(-100%);} to {transform:translateX(0);} }
+@media(prefers-reduced-motion:reduce) { #owner-bills-proposal .bp-drawer { animation:none; } }
+@media(max-width:380px) { #owner-bills-proposal .bp-stage {padding:16px 0;} #owner-bills-proposal .bp-main {padding:18px 14px;} #owner-bills-proposal .bp-header {padding:10px;gap:6px;} #owner-bills-proposal .bp-button {padding:10px;font-size:13px;} }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('owner-bills-proposal');
+  const layout = 'compact';
+  root.querySelector('.bp-phone').dataset.layout=layout;
+  root.querySelector('.bp-drawer').id='bp-drawer-'+layout;
+  root.querySelector('[data-action="menu"]').setAttribute('aria-controls','bp-drawer-'+layout);
+  const main = root.querySelector('.bp-main');
+  const bottom = root.querySelector('.bp-bottom');
+  let periodStrip=null;
+  const categories = ['Electricity','Water','Gas','Refuse','Internet'];
+  const people = ['Alex (you)','Maya','Jay','Lin'];
+  const monthLabels = {'2026-10':'October 2026','2026-09':'September 2026'};
+  const monthNames = {'2026-10':'October','2026-09':'September'};
+  const billingPeriods = {
+    '2026-10':{label:'16 Sep – 15 Oct 2026',start:'2026-09-16',end:'2026-10-15'},
+    '2026-09':{label:'16 Aug – 15 Sep 2026',start:'2026-08-16',end:'2026-09-15'}
+  };
+  const samples = {
+    '2026-10':{published:false,notDue:{},invoices:[
+      {id:'oct-utilities',rows:[{category:'Electricity',cents:43160},{category:'Water',cents:9180}],payer:0,paidOn:'2026-10-27',start:'2026-10-01',end:'2026-10-31',tax:'inclusive',participants:[0,1,2,3],reference:'UTL-1026'},
+      {id:'oct-internet',rows:[{category:'Internet',cents:4990}],payer:1,paidOn:'2026-10-28',start:'2026-10-01',end:'2026-10-31',tax:'inclusive',participants:[0,1,2,3],reference:'NET-1026'},
+      {id:'oct-refuse',rows:[{category:'Refuse',cents:1080}],payer:0,paidOn:'2026-10-29',start:'2026-10-01',end:'2026-10-31',tax:'inclusive',participants:[0,1,2,3],reference:''}
+    ]},
+    '2026-09':{published:true,notDue:{},invoices:[
+      {id:'sep-utilities',rows:[{category:'Electricity',cents:40840},{category:'Water',cents:8610}],payer:0,paidOn:'2026-10-05',start:'2026-09-01',end:'2026-09-30',tax:'inclusive',participants:[0,1,2,3],reference:'UTL-0926'},
+      {id:'sep-internet',rows:[{category:'Internet',cents:4990}],payer:1,paidOn:'2026-10-05',start:'2026-09-01',end:'2026-09-30',tax:'inclusive',participants:[0,1,2,3],reference:'NET-0926'},
+      {id:'sep-gas',rows:[{category:'Gas',cents:4030}],payer:0,paidOn:'2026-10-06',start:'2026-09-01',end:'2026-09-30',tax:'inclusive',participants:[0,1,2,3],reference:''},
+      {id:'sep-refuse',rows:[{category:'Refuse',cents:1080}],payer:0,paidOn:'2026-10-06',start:'2026-09-01',end:'2026-09-30',tax:'inclusive',participants:[0,1,2,3],reference:''}
+    ]}
+  };
+  const historicalSamples=[
+    {key:'sample-2026-03',closing:3,amounts:[36520,7650,3320,1080,4990]},
+    {key:'sample-2026-04',closing:4,amounts:[37840,7910,3510,1080,4990]},
+    {key:'sample-2026-05',closing:5,amounts:[38860,8030,3690,1080,4990]},
+    {key:'sample-2026-06',closing:6,amounts:[40670,8190,3800,1080,4990]},
+    {key:'sample-2026-07',closing:7,amounts:[42810,8360,3980,1080,4990]},
+    {key:'sample-2026-08',closing:8,amounts:[39810,8120,4000,1080,4990]}
+  ];
+  const fixtureMonths=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for(const fixture of historicalSamples){
+    const start='2026-'+String(fixture.closing-1).padStart(2,'0')+'-16',end='2026-'+String(fixture.closing).padStart(2,'0')+'-15';
+    billingPeriods[fixture.key]={start,end,label:'16 '+fixtureMonths[fixture.closing-2]+' – 15 '+fixtureMonths[fixture.closing-1]+' 2026'};
+    samples[fixture.key]={published:true,notDue:{},invoices:categories.map((category,index)=>({id:fixture.key+'-'+category.toLowerCase(),rows:[{category,cents:fixture.amounts[index]}],payer:0,paidOn:null,start,end,tax:'inclusive',participants:[0,1,2]}))};
+  }
+  for(const [key,period] of Object.entries(samples)) {
+    for(const invoice of period.invoices) {
+      invoice.start=billingPeriods[key].start;invoice.end=billingPeriods[key].end;
+      for(const row of invoice.rows) {row.inputCents=row.cents;row.taxBasis=invoice.tax||'inclusive';row.paidCents=row.cents;row.payer=invoice.payer;row.paidOn=invoice.paidOn;row.start=invoice.start;row.end=invoice.end;}
+      invoice.paymentCents=invoice.rows.reduce((sum,row)=>sum+row.paidCents,0);
+    }
+    period.version=period.published?1:0;
+    period.history=period.published?[{version:1,invoices:structuredClone(period.invoices)}]:[];
+    period.changed=false;
+    period.audit=[];
+  }
+  let month='2026-10',view='list',invoiceId='',invoiceBack='list',rowIndex=0,missingCategory='Gas',draft=null,editDraft=null,discardedDraft=null,notice='',error='',returnView='list',afterResolve='list',reviewThrough=null,newPeriodDraft=null,expandedMissing=false;
+  const draftsByPeriod=new Map();
+  const design={chargeVisibility:'On invoice open'};
+  const saved = window.openai?.widgetState?.modelContent?.bills || window.openai?.widgetState?.modelContent;
+  if(saved?.stateVersion===3&&allowedPeriod(saved.selectedMonth)) month=saved.selectedMonth;
+  if(saved?.chargeVisibility==='Always visible') design.chargeVisibility=saved.chargeVisibility;
+  const money = cents => '$'+(cents/100).toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const text = value => String(value ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+  const button = (label,action,extra='',primary=false) => `<button type="button" class="bp-button cursor-interaction ${primary?'bp-primary':''}" data-action="${action}" ${extra}>${label}</button>`;
+  const period = () => samples[month];
+  const invoice = () => period().invoices.find(item=>item.id===invoiceId);
+  const invoiceTotal = item => item.rows.reduce((sum,row)=>sum+row.cents,0);
+  const total = () => period().invoices.reduce((sum,item)=>sum+invoiceTotal(item),0);
+  const missing = (key=month) => categories.filter(category=>!samples[key].invoices.some(item=>item.rows.some(row=>row.category===category))&&!samples[key].notDue[category]);
+  const mismatches = (key=month) => samples[key].invoices.filter(item=>item.rows.some(row=>row.paidCents!==row.cents));
+  const payerLabel = item => new Set(item.rows.map(row=>row.payer)).size===1 ? people[item.rows[0].payer] : 'Multiple payers';
+  const centsFrom = value => /^\d{1,7}(\.\d{1,2})?$/.test(String(value)) && Number(value)>0 ? Math.round(Number(value)*100) : null;
+  const grossCents = (amount,basis='inclusive') => {const base=centsFrom(amount);return base===null?null:basis==='exclusive'?Number((BigInt(base)*109n+50n)/100n):base;};
+  const draftTotal = () => draft.rows.reduce((sum,row)=>sum+(grossCents(row.amount,row.taxBasis)||0),0);
+  const gstDetail = (amount,basis) => {const base=centsFrom(amount),gross=grossCents(amount,basis);return base===null?(basis==='exclusive'?'GST will be added to the entered amount.':'The entered amount already includes GST.'):basis==='exclusive'?'GST 9%: '+money(gross-base)+' · Bill total '+money(gross):'Bill total '+money(gross)+' · GST already included';};
+  function gstControls(amount,basis,mode,index=0) {return `<fieldset class="bp-gst" aria-label="${mode==='add'?'GST for charge '+(index+1):'GST for bill'}"><button type="button" role="switch" class="bp-gst-switch cursor-interaction" aria-label="Amount includes GST" aria-checked="${basis==='inclusive'}" data-action="gst-${mode}" data-row="${index}" data-basis="${basis==='inclusive'?'exclusive':'inclusive'}"><span class="bp-switch-copy"><span>Amount includes GST</span><small aria-hidden="true">${basis==='inclusive'?'Included':'Excluded'}</small></span><span class="bp-switch-track" aria-hidden="true"><span></span></span></button><p class="bp-gst-detail" data-gst-detail="${mode}-${index}" aria-live="polite">${gstDetail(amount,basis)}</p></fieldset>`;}
+  const prettyDate = value => new Intl.DateTimeFormat('en-SG',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Singapore'}).format(new Date(value+'T12:00:00Z'));
+  const dateRange = (start,end) => (start.slice(0,4)===end.slice(0,4)?prettyDate(start).replace(/ \d{4}$/,''):prettyDate(start))+' – '+prettyDate(end);
+  const serviceLabel = item => new Set(item.rows.map(row=>row.start+':'+row.end)).size===1?dateRange(item.rows[0].start,item.rows[0].end):'Different service periods · see charges';
+  const shortDates = (from,through) => {if(!from||!through)return 'Next period';const names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],start=names[Number(from.slice(5,7))-1],end=names[Number(through.slice(5,7))-1];return start===end?start:start+'–'+end;};
+  const shortPeriod = key => shortDates(billingPeriods[key].start,billingPeriods[key].end);
+  const periodKeys = () => Object.keys(billingPeriods).sort((a,b)=>billingPeriods[a].start.localeCompare(billingPeriods[b].start));
+  function allowedPeriod(key) {return !!samples[key]&&billingPeriods[key].end.slice(0,7)<=window.ownerMobilePeriodStrip.bounds().maxMonth;}
+  const visiblePeriodKeys = () => periodKeys().filter(allowedPeriod);
+  if(!allowedPeriod(month))month=visiblePeriodKeys().at(-1)||month;
+  const reviewScope = () => {const end=reviewThrough||month,keys=periodKeys();return samples[end].published?(samples[end].reviewKeys||[end]):keys.slice(0,keys.indexOf(end)+1).filter(key=>!samples[key].published);};
+  const attendanceScopes = keys => keys.filter(key=>!samples[key].published||samples[key].changed).flatMap(key=>samples[key].invoices.flatMap(item=>item.rows.filter(row=>row.category!=='Internet').map(row=>({start:row.start,end:row.end,participants:[...item.participants]}))));
+  const attendanceBlockers = (keys=reviewScope()) => window.ownerMobilePreview?.getAttendanceBlockers?.(attendanceScopes(keys))||[];
+  const listScope = () => period().published?[month]:periodKeys().slice(0,periodKeys().indexOf(month)+1).filter(key=>!samples[key].published);
+  const reviewBlockers = () => reviewScope().reduce((count,key)=>count+missing(key).length+mismatches(key).length,0)+attendanceBlockers().length;
+  function attendanceDateLabel(values) {const groups=[];for(const value of [...new Set(values)].sort()){const prior=groups.at(-1),next=prior?new Date(prior.end+'T12:00:00Z'):null;if(next)next.setUTCDate(next.getUTCDate()+1);if(prior&&next.toISOString().slice(0,10)===value)prior.end=value;else groups.push({start:value,end:value});}return groups.map(group=>group.start===group.end?prettyDate(group.start):dateRange(group.start,group.end)).join(', ');}
+  function attendanceRows(items) {return items.map(item=>`<div class="bp-attendance-row"><div><strong>${text(item.label)}</strong><small>${text(attendanceDateLabel(item.missing))} · ${item.missing.length} ${item.missing.length===1?'day':'days'} missing</small></div>${button('Fill dates','open-attendance',`data-person="${text(item.id)}" data-first-date="${item.missing[0]}"`)}</div>`).join('');}
+  function getSummary() {return {selectedMonth:month,view,periods:visiblePeriodKeys().map(key=>({key,label:shortPeriod(key),start:billingPeriods[key].start,end:billingPeriods[key].end,published:samples[key].published,changed:samples[key].changed,version:samples[key].version,amounts:categories.map(category=>samples[key].invoices.reduce((sum,item)=>sum+item.rows.filter(row=>row.category===category).reduce((subtotal,row)=>subtotal+row.cents,0),0)),notDue:Object.keys(samples[key].notDue),missing:missing(key)}))};}
+  function markPublishedChange() {if(period().published){const owner=period().settlementOwner||month;for(const key of samples[owner].reviewKeys||[month])samples[key].changed=true;}}
+  function validBillRange(start,end) {return !!start&&!!end&&Number.isFinite(Date.parse(start))&&Number.isFinite(Date.parse(end))&&start<=end&&(Date.parse(end)-Date.parse(start))/86400000+1<=366;}
+  function nextCategoryRange(source,key) {
+    if(!validBillRange(source.start,source.end))return null;
+    const last=new Date(source.end+'T12:00:00Z'),nextStart=new Date(last);nextStart.setUTCDate(nextStart.getUTCDate()+1);
+    const target=new Date(billingPeriods[key].end+'T12:00:00Z'),targetLast=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth()+1,0,12)),sourceLast=new Date(Date.UTC(last.getUTCFullYear(),last.getUTCMonth()+1,0,12)).getUTCDate();
+    const day=last.getUTCDate()===sourceLast?targetLast.getUTCDate():Math.min(last.getUTCDate(),targetLast.getUTCDate()),end=new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth(),day,12));
+    const range={start:nextStart.toISOString().slice(0,10),end:end.toISOString().slice(0,10)};return validBillRange(range.start,range.end)?range:null;
+  }
+  function priorCategorySuggestions(category,key) {
+    const keys=periodKeys(),prior=keys[keys.indexOf(key)-1];if(!prior)return {kind:'none',options:[]};
+    const ranges=new Map();for(const item of samples[prior].invoices)for(const row of item.rows)if(row.category===category&&validBillRange(row.start,row.end))ranges.set(row.start+':'+row.end,row);
+    const options=[...ranges.values()].map(row=>({sourceKey:prior,sourceStart:row.start,sourceEnd:row.end,range:nextCategoryRange(row,key)})).filter(option=>option.range);
+    return {kind:options.length===1?'single':options.length>1?'ambiguous':'none',options};
+  }
+  function applyDateSuggestion(row,key,force=false) {
+    row.dateInfo=priorCategorySuggestions(row.category,key);
+    if(force||!row.dateTouched){const option=row.dateInfo.kind==='single'?row.dateInfo.options[0]:null;row.start=option?.range.start||'';row.end=option?.range.end||'';row.dateOrigin=option?'suggested':'';row.dateTouched=false;}
+  }
+  function dateSourceMarkup(row,index) {
+    const info=row.dateInfo||{kind:'none',options:[]};
+    if(info.kind==='single'){const option=info.options[0];return `<p>${row.dateOrigin==='suggested'?'Suggested from '+shortPeriod(option.sourceKey)+' '+text(row.category)+'. Start follows the previous bill; the closing day is carried forward.':'Your entered dates are kept.'}</p>${row.dateOrigin!=='suggested'?button('Use suggested dates','use-suggested-dates',`data-row="${index}"`):''}`;}
+    if(info.kind==='ambiguous')return `<p>Previous ${text(row.category.toLowerCase())} bills have different ranges. Choose a source or enter dates.</p>${info.options.map((option,choice)=>button(dateRange(option.sourceStart,option.sourceEnd),'choose-date-source',`data-row="${index}" data-source="${choice}"`)).join('')}`;
+    if(row.dateOrigin==='period')return `<p>Using this billing period: ${billingPeriods[draft.month].label}.</p>`;
+    return `<p>No previous ${text(row.category.toLowerCase())} date suggestion. Enter dates or use this billing period.</p>${button('Use period dates','use-period-dates',`data-row="${index}"`)}`;
+  }
+  function duplicateWarning(index) {
+    const row=draft.rows[index],existing=samples[draft.month].invoices.flatMap(item=>item.rows.filter(entry=>entry.category===row.category).map(entry=>({item,row:entry}))),repeated=draft.rows.some((other,otherIndex)=>otherIndex!==index&&other.category===row.category),gross=grossCents(row.amount,row.taxBasis),exact=existing.some(entry=>row.start&&row.end&&entry.row.start===row.start&&entry.row.end===row.end&&gross!==null&&entry.row.cents===gross);
+    if(!existing.length&&!repeated)return '';
+    return `<div class="bp-duplicate"><strong>${exact?'Possible duplicate bill':text(row.category)+(existing.length?' already recorded':' repeated in this invoice')}</strong>${existing.length?`<p>${text(row.category)} is already recorded for ${shortPeriod(draft.month)}.</p>${existing.slice(0,2).map(entry=>`<p class="bp-small">${dateRange(entry.row.start,entry.row.end)} · ${money(entry.row.cents)}</p><button type="button" class="bp-button cursor-interaction" data-action="view-existing" data-id="${entry.item.id}" data-period="${draft.month}">View existing bill</button>`).join('')}`:''}${repeated?`<p>${text(row.category)} also appears elsewhere in this invoice.</p>`:''}${exact?'<p>The category, dates and total match an existing bill.</p>':''}<p class="bp-small">You can still save a separate, intentional bill.</p></div>`;
+  }
+  function remember() {const model={stateVersion:3,selectedMonth:month,view,chargeVisibility:design.chargeVisibility,periodLayout:layout};if(window.ownerMobilePreview?.rememberSection)window.ownerMobilePreview.rememberSection('bills',model);else window.openai?.setWidgetState?.({modelContent:model,privateContent:{}})?.catch(()=>{});}
+  function go(next) {view=next;error='';notice='';render();remember();}
+  const back = label => `<button type="button" class="bp-text bp-back cursor-interaction" data-action="back">${icon('arrow-left')}${label}</button>`;
+  function chargeRows(item,editable) {
+    return item.rows.map((row,index)=>`<div class="bp-charge"><div>${text(row.category)}<span class="bp-charge-meta">${row.taxBasis==='exclusive'?'Entered '+money(row.inputCents)+' · GST excluded':'GST included'}</span>${row.start!==billingPeriods[month].start||row.end!==billingPeriods[month].end?`<span class="bp-charge-dates">${dateRange(row.start,row.end)}</span>`:''}</div><div class="bp-charge-amount"><strong>${money(row.cents)}</strong>${editable?`<button type="button" class="bp-text cursor-interaction" data-action="edit" data-id="${item.id}" data-row="${index}" aria-label="${period().published?'Correct':'Edit'} ${text(row.category)}">${period().published?'Correct':'Edit'}</button>`:''}</div></div>`).join('');
+  }
+  function renderList() {
+    const p=period(), absent=missing(), issues=mismatches(),currentDraft=draftsByPeriod.get(month),attendance=attendanceBlockers(listScope());
+    return `<div class="bp-heading"><h1>Bills</h1>${!p.published?button(icon('plus')+'Add bill','add','',true):`<span class="bp-state">${p.changed?'Amendment draft':'Published'}</span>`}</div>
+      ${periodNavigation()}
+      <div class="bp-total"><span>SGD</span><strong>${money(total()).slice(1)}</strong></div><p class="bp-muted bp-small">${p.invoices.length} invoices · ${p.invoices.reduce((sum,item)=>sum+item.rows.length,0)} charges · ${absent.length?'recorded so far':'recorded bill cost'}</p>
+      ${!p.published?`<span class="bp-state">${p.invoices.length?'Saved bills · Unpublished':'New period · No bills'}</span>`:''}
+      ${currentDraft?`<div class="bp-note"><strong>Unfinished bill</strong><p>${p.published?'This period is published. Your unfinished entry is kept.':'Your entries are kept for '+shortPeriod(month)+'.'}</p><div class="bp-actions">${!p.published?button('Continue draft','resume'):''}${button('Delete draft','discard-draft')}</div></div>`:''}
+      ${p.published?`<div class="bp-note"><strong>Version ${p.version} published</strong><p>${p.changed?'Recorded bill changes need amendment review. The published version is retained.':'Corrections keep the original charges and payment history.'}</p></div>`:''}
+      ${absent.length||issues.length?`<section class="bp-attention" aria-label="Bills needing attention"><div class="bp-attention-head">${icon('circle-alert')}<strong>${absent.length+issues.length} ${absent.length+issues.length===1?'item needs':'items need'} attention</strong></div>${absent.length>2&&!expandedMissing?`<p class="bp-muted bp-small">Expected: ${absent.join(', ')}</p>${button('Show checklist','expand-missing')}`:absent.map(category=>`<div class="bp-missing-row"><div><strong>${category}</strong><p>Expected bill missing</p></div></div><div class="bp-actions">${button('Add paid bill','add',`data-category="${category}"`)}${button('Not due','not-due',`data-category="${category}"`)}</div>`).join('')}${issues.map(item=>`<p class="bp-small">${text(item.rows.map(row=>row.category).join(' + '))}: paid amount differs from bill cost.</p>${button('Fix payment record','payment',`data-id="${item.id}"`)}`).join('')}</section>`:''}
+      <div class="bp-section-title"><h2>Invoices</h2><span class="bp-muted bp-small">Paid to provider</span></div>
+      ${!p.invoices.length?'<div class="bp-empty"><h3>No bills yet</h3><p class="bp-muted">Use Add bill to start this period.</p></div>':''}${p.invoices.map(item=>`<article class="bp-invoice"><button type="button" class="bp-open-invoice cursor-interaction" data-action="invoice" data-id="${item.id}" aria-label="Open ${text(item.rows.map(row=>row.category).join(' and '))} invoice"><div class="bp-invoice-top"><span class="bp-invoice-title">${text(item.rows.map(row=>row.category).join(' + '))}</span><strong class="bp-invoice-amount">${money(invoiceTotal(item))}</strong></div><div class="bp-invoice-bottom"><span>${item.rows.length} ${item.rows.length===1?'charge':'charges'} · Paid by ${text(payerLabel(item).replace('Alex (you)','you'))}</span>${icon('chevron-right')}</div></button>${design.chargeVisibility==='Always visible'?`<div class="bp-inline-charges">${chargeRows(item,true)}</div>`:''}</article>`).join('')}
+      ${Object.keys(p.notDue).length?`<details class="bp-details"><summary>${Object.keys(p.notDue).length} bill marked not due</summary>${Object.entries(p.notDue).map(([category,reason])=>`<p class="bp-muted"><strong>${category}</strong> · ${text(reason)}</p>`).join('')}</details>`:''}
+      <div class="bp-invoice-footer">${button(icon('file-check-2')+(p.published?(p.changed?'Review amendment':'View published settlement'):'Review settlement'),'review')}${attendance.length?`<p class="bp-attendance-line" role="status">Attendance missing for ${attendance.length} ${attendance.length===1?'person':'people'}.</p>`:''}<p class="bp-muted">${p.published?'Retained charges and payment instructions.':'Through '+prettyDate(billingPeriods[month].end)+' · includes earlier unresolved periods'}</p></div>`;
+  }
+  function renderInvoice() {
+    const item=invoice();
+    const previous=period().history.at(-1)?.invoices.find(entry=>entry.id===item.id);
+    return `${back(invoiceBack==='add'?'Back to draft':'Bills')}<div class="bp-heading"><h1>Invoice</h1><span class="bp-state">${period().published?(period().changed?'Amendment draft':'Published'):'Unpublished'}</span></div><h2>${text(item.rows.map(row=>row.category).join(' + '))}</h2><div class="bp-total"><span>SGD</span><strong>${money(invoiceTotal(item)).slice(1)}</strong></div>${period().changed&&previous?`<p class="bp-muted bp-small">Published version ${period().version}: ${money(invoiceTotal(previous))} · retained</p>`:''}
+      <dl class="bp-facts"><div><dt>Billing period</dt><dd>${billingPeriods[month].label}</dd></div><div><dt>Paid by</dt><dd>${text(payerLabel(item))}</dd></div><div><dt>Paid to provider</dt><dd>${money(item.paymentCents)}</dd></div></dl>
+      ${item.rows.some(row=>row.paidCents!==row.cents)?'<div class="bp-attention"><strong>Payment amount needs review</strong><p class="bp-small">A charge differs from its recorded provider payment.</p></div>':''}
+      <div class="bp-section-title"><h2>Charges</h2><span class="bp-muted bp-small">Totals incl. GST</span></div>${chargeRows(item,true)}
+      <details class="bp-details"><summary>Allocation details</summary><p class="bp-muted">${item.participants.length} residents · equal shares in this sample.</p></details>
+      ${item.rows.some(row=>row.paidCents!==row.cents)?button('Fix payment record','payment',`data-id="${item.id}"`):''}
+      ${period().published?`<p class="bp-muted bp-small">A correction is reviewed before new payment instructions are published.</p>${period().changed?button('Review amendment','review'):''}`:''}`;
+  }
+  function startAdd(category,target=month) {
+    afterResolve=view==='review'?'review':'list';
+    if(draft)draftsByPeriod.set(draft.month,draft);
+    month=target;
+    draft=draftsByPeriod.get(target)||null;
+    if(!draft) {const row={category:category||missing(month)[0]||'Electricity',amount:'',taxBasis:'inclusive',start:'',end:'',dateTouched:false,dateOrigin:''};applyDateSuggestion(row,month);draft={month,rows:[row],payer:0,participants:[0,1,2,3]};draftsByPeriod.set(month,draft);discardedDraft=null;}
+    go('add');
+  }
+  function renderAdd() {
+    const d=draft;
+    return `<div class="bp-form-exit">${back('Keep draft')}<button type="button" class="bp-text bp-discard cursor-interaction" data-action="discard-draft">${icon('trash-2')}Delete draft</button></div><div class="bp-heading"><h1>Add paid bill</h1></div><p class="bp-context">${shortPeriod(d.month)} · ${billingPeriods[d.month].end.slice(0,4)}</p><p class="bp-muted">Record an invoice after its provider has been paid.</p><form data-form="add"><input type="hidden" name="billingMonth" value="${d.month}">
+      ${d.rows.map((row,index)=>`<section class="bp-entry-charge" aria-label="Charge ${index+1}"><div class="bp-fields"><label class="bp-field">Category<select name="category-${index}" aria-label="Category" data-draft-category="${index}">${categories.map(category=>`<option ${row.category===category?'selected':''}>${category}</option>`).join('')}</select></label><label class="bp-field">Amount (SGD)<input name="amount-${index}" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${text(row.amount)}" data-draft-amount="${index}" required></label></div><div data-duplicate-warning="${index}" aria-live="polite">${duplicateWarning(index)}</div>${gstControls(row.amount,row.taxBasis,'add',index)}<fieldset class="bp-bill-period" aria-label="Bill period for charge ${index+1}"><legend>Bill period</legend><div class="bp-fields"><label class="bp-field">From<input type="date" name="start-${index}" value="${row.start}" data-date-row="${index}" required></label><label class="bp-field">Through<input type="date" name="end-${index}" value="${row.end}" data-date-row="${index}" required></label></div><div class="bp-date-source" data-date-source="${index}">${dateSourceMarkup(row,index)}</div></fieldset>${d.rows.length>1?`<button type="button" class="bp-text cursor-interaction" data-action="remove-charge" data-row="${index}">Remove charge</button>`:''}</section>`).join('')}
+      <button type="button" class="bp-text cursor-interaction" data-action="add-charge">${icon('plus')}Add another charge</button>
+      <label class="bp-field">Who paid the provider?<select name="payer" aria-label="Who paid the provider?">${people.map((person,index)=>`<option value="${index}" ${index===d.payer?'selected':''}>${person}</option>`).join('')}</select></label>
+      <details class="bp-details"><summary>${d.participants.length} residents · Allocation details</summary><p class="bp-muted bp-small">Equal shares in this sample.</p>${people.map((person,index)=>`<label class="bp-check"><input type="checkbox" name="participant" value="${index}" ${d.participants.includes(index)?'checked':''}>${person}</label>`).join('')}</details>
+      <div class="bp-error" role="alert">${text(error)}</div><div class="bp-save"><strong data-draft-total>${money(draftTotal())}</strong><button type="button" data-action="save" class="bp-button bp-primary cursor-interaction">Save ${d.rows.length>1?'invoice':'bill'}</button></div></form>`;
+  }
+  function renderEdit() {
+    const item=invoice(),row=item.rows[rowIndex],d=editDraft;
+    return `${back('Invoice')}<h1>${period().published?'Correct':'Edit'} ${text(row.category)}</h1><p class="bp-muted">${shortPeriod(month)} · recorded total ${money(row.cents)}</p><form data-form="edit"><label class="bp-field">Amount (SGD)<input name="amount" inputmode="decimal" value="${text(d.amount)}" required></label>${gstControls(d.amount,d.taxBasis,'edit')}<h2>Bill dates</h2><p class="bp-muted bp-small">Dates for this ${text(row.category.toLowerCase())} bill.</p><div class="bp-fields"><label class="bp-field">From<input type="date" name="start" value="${d.start}" required></label><label class="bp-field">Through<input type="date" name="end" value="${d.end}" required></label></div><label class="bp-field">Reason ${period().published?'':'(optional)'}<textarea name="reason" aria-label="${period().published?'Reason':'Reason (optional)'}" ${period().published?'required':''}>${text(d.reason)}</textarea></label><div class="bp-note">${period().published?'Date, GST and amount corrections are reviewed before publishing updated payment instructions. Earlier versions and payment history are retained.':'Review changes before publishing the settlement.'}</div><div class="bp-edit-total"><span>Bill total incl. GST</span><strong data-edit-total>${money(grossCents(d.amount,d.taxBasis)||0)}</strong></div><div class="bp-error" role="alert">${text(error)}</div><button type="button" data-action="save" class="bp-button bp-primary bp-full cursor-interaction">Save ${period().published?'correction':'change'}</button></form>`;
+  }
+  function renderNotDue() {
+    return `${back(afterResolve==='review'?'Settlement review':'Bills')}<h1>${missingCategory} not due</h1><p class="bp-muted">${billingPeriods[month].label}</p><form data-form="not-due"><label class="bp-field">Why is this bill not due?<textarea name="reason" placeholder="For example, billed every two months" required></textarea></label><p class="bp-muted bp-small">A reason closes this checklist item. No zero-value bill is created.</p><div class="bp-error" role="alert">${text(error)}</div><button type="button" data-action="save" class="bp-button bp-primary bp-full cursor-interaction">Save not due</button></form>`;
+  }
+  function renderPayment() {
+    const item=invoice(),row=item.rows[rowIndex];
+    return `${back(returnView==='review'?'Settlement review':'Invoice')}<h1>Fix payment record</h1><p class="bp-muted">${text(row.category)} · ${billingPeriods[month].label}</p><div class="bp-note">Recorded: ${money(row.paidCents)} · Bill cost: ${money(row.cents)}</div><form data-form="payment"><label class="bp-field">Actual payer<select name="payer" aria-label="Actual payer">${people.map((person,index)=>`<option value="${index}" ${row.payer===index?'selected':''}>${person}</option>`).join('')}</select></label><label class="bp-field">Full payment amount (SGD)<input name="amount" value="${(row.paidCents/100).toFixed(2)}" inputmode="decimal" required></label><label class="bp-field">Reason for correction<textarea name="reason" required></textarea></label><p class="bp-muted bp-small">Only correct this record to match what was actually paid.</p><div class="bp-error" role="alert">${text(error)}</div><button type="button" data-action="save" class="bp-button bp-primary bp-full cursor-interaction">Save payment correction</button></form>`;
+  }
+  function suggestNextPeriod() {
+    const last=billingPeriods[periodKeys().at(-1)],end=new Date(last.end+'T12:00:00Z'),start=new Date(end);start.setUTCDate(start.getUTCDate()+1);
+    const priorLast=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,0,12)).getUTCDate(),nextLast=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+2,0,12)),day=end.getUTCDate()===priorLast?nextLast.getUTCDate():Math.min(end.getUTCDate(),nextLast.getUTCDate()),through=new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,day,12));
+    return {start:start.toISOString().slice(0,10),end:through.toISOString().slice(0,10)};
+  }
+  function periodNavigation() {
+    return `<div class="bp-period-navigation" aria-label="Billing period navigation"><div class="bp-period-strip"></div></div><div class="bp-period-caption"><p class="bp-period-exact" aria-live="polite">${billingPeriods[month].label}</p>${canAddNextPeriod()?'<button type="button" class="bp-button bp-new-period cursor-interaction" data-action="new-period">'+icon('plus')+'Add next period</button>':''}</div>`;
+  }
+  function mountPeriodStrip(){
+    const container=main.querySelector('.bp-period-strip');if(!container)return;
+    periodStrip=window.ownerMobilePeriodStrip.mount(container,{
+      items:visiblePeriodKeys().map(key=>({key,label:shortPeriod(key),detail:billingPeriods[key].end.slice(0,4),ariaLabel:shortPeriod(key)+', '+billingPeriods[key].label})),
+      selectedKey:month,label:'Billing periods',
+      onSelect:key=>{if(view!=='list'||key===month)return;const barFocused=container.contains(document.activeElement)&&document.activeElement.matches('input[type="range"]');selectPeriod(key);main.querySelector(barFocused?'.bp-period-strip input[type="range"]':'.bp-period-strip .mp-slot[data-selected="true"] button')?.focus({preventScroll:true});}
+    });
+  }
+  function canAddNextPeriod() {return suggestNextPeriod().end.slice(0,7)<=window.ownerMobilePeriodStrip.bounds().maxMonth;}
+  function focusPeriodControl() {(main.querySelector('[data-action="new-period"]')||main.querySelector('.bp-period-strip input[type="range"]'))?.focus({preventScroll:true});}
+  function startNewPeriod() {
+    if(!canAddNextPeriod())return;
+    if(!newPeriodDraft)newPeriodDraft=suggestNextPeriod();
+    go('new-period');
+    root.querySelector('[name="start"]').focus({preventScroll:true});
+  }
+  function periodCreation(inline=false) {
+    const lastKey=periodKeys().at(-1),d=newPeriodDraft,limit=window.ownerMobilePeriodStrip.bounds().maxDate;
+    return `<section class="bp-create ${inline?'bp-create-inline':''}" aria-label="Add next billing period"><p class="bp-create-label">${inline?'Add next period':'New billing period'}</p><div class="bp-create-title"><${inline?'h2':'h1'} data-next-label>${shortDates(d.start,d.end)}</${inline?'h2':'h1'}><span data-next-year>${d.end.slice(0,4)}</span></div><p class="bp-muted">Continue after ${shortPeriod(lastKey)}.</p><form data-form="new-period"><div class="bp-fields"><label class="bp-field">From<input type="date" name="start" value="${d.start}" max="${limit}" required></label><label class="bp-field">Through<input type="date" name="end" value="${d.end}" max="${limit}" required></label></div><div class="bp-create-source">${icon('calendar-range')}<span>Dates suggested from the previous period. Adjust them if needed.</span></div><p class="bp-muted bp-small">Each bill can still have its own dates.</p><div class="bp-error" role="alert">${text(error)}</div><button type="button" data-action="save" class="bp-button bp-primary bp-full cursor-interaction">Create period</button>${inline?'<button type="button" data-action="cancel-period" class="bp-button bp-full bp-quiet cursor-interaction">Cancel</button>':''}</form></section>`;
+  }
+  function renderNewPeriod() {
+    return renderList();
+  }
+  function selectPeriod(key) {
+    if(!allowedPeriod(key)) return;
+    captureDraft();captureEdit();
+    month=key;reviewThrough=null;expandedMissing=false;go('list');
+  }
+  function allocation(invoices=period().invoices) {
+    const shares=[0,0,0,0],payments=new Map();
+    for(const item of invoices) for(const row of item.rows) {
+      const ids=item.participants;
+      ids.forEach((id,index)=>{
+        const amount=Math.floor(row.cents/ids.length)+(index<row.cents%ids.length?1:0);
+        shares[id]+=amount;
+        if(id!==row.payer) {const key=id+':'+row.payer;payments.set(key,(payments.get(key)||0)+amount);}
+      });
+    }
+    return {shares,payments:[...payments].map(([key,cents])=>{const [from,to]=key.split(':').map(Number);return {from,to,cents};})};
+  }
+  function renderReview() {
+    const end=reviewThrough||month,p=samples[end],scope=reviewScope(),invoices=p.published&&!p.changed?p.history.at(-1).invoices:scope.flatMap(key=>samples[key].invoices),absent=scope.flatMap(key=>missing(key).map(category=>({key,category}))),issues=scope.flatMap(key=>mismatches(key).map(item=>({key,item}))),attendance=attendanceBlockers(scope),billBlocked=absent.length+issues.length+(invoices.length?0:1),blocked=billBlocked+attendance.length,alloc=allocation(invoices);
+    return `${back('Bills')}<div class="bp-heading"><h1>${p.changed?'Review amendment':p.published?'Published settlement':'Review settlement'}</h1></div><p class="bp-muted">Through ${prettyDate(billingPeriods[end].end)}</p><div class="bp-note"><strong>Included ${scope.length===1?'period':'periods'}</strong>${scope.map(key=>`<p>${billingPeriods[key].label}</p>`).join('')}<p>${p.changed?'Original settlement bill set · version '+p.version+' retained':p.published?'Published bill set retained.':scope.length>1?'Earlier unpublished bills are included.':'Earlier periods are already resolved.'}</p><p class="bp-small">Existing unpaid balances carry forward once.</p></div>${!p.published&&scope.some(key=>draftsByPeriod.has(key))?'<div class="bp-note">Unfinished entries are excluded. Only saved bills are included in this review.</div>':''}
+      ${billBlocked?`<section class="bp-attention"><h2>${billBlocked} ${billBlocked===1?'item to resolve':'items to resolve'}</h2>${absent.map(({key,category})=>`<div class="bp-blocker"><span>${category} bill missing${scope.length>1?'<small class="bp-charge-dates">'+shortPeriod(key)+'</small>':''}</span>${button('Add bill','add',`data-category="${category}" data-period="${key}"`)}</div><button type="button" class="bp-text cursor-interaction" data-action="not-due" data-period="${key}" data-category="${category}">Mark ${category.toLowerCase()} not due</button>`).join('')}${issues.map(({key,item})=>`<div class="bp-blocker"><span>${text(item.rows.map(row=>row.category).join(' + '))} payment mismatch</span>${button('Fix payment record','payment',`data-id="${item.id}" data-period="${key}"`)}</div>`).join('')}${!invoices.length?'<p>Add a bill before publishing a settlement.</p>':''}</section>`:!blocked?'<span class="bp-state">Bills, attendance and provider payments checked</span>':''}
+      ${attendance.length?`<section class="bp-attendance-required" aria-label="Required attendance"><h2>Complete attendance to publish</h2>${attendanceRows(attendance)}</section>`:''}
+      <div class="bp-section-title"><h2>New bill costs</h2><strong>${money(invoices.reduce((sum,item)=>sum+invoiceTotal(item),0))}</strong></div>${invoices.map(item=>`<div class="bp-allocation"><span>${text(item.rows.map(row=>row.category).join(' + '))}</span><strong>${money(invoiceTotal(item))}</strong></div>`).join('')}
+      ${scope.flatMap(key=>Object.entries(samples[key].notDue).map(([category,reason])=>`<p class="bp-muted bp-small">${category} · Not due: ${text(reason)}</p>`)).join('')}
+      ${blocked?'<p class="bp-muted">Resident charges appear after the blocking items are resolved.</p>':`<div class="bp-section-title"><h2>Resident charges</h2><span class="bp-muted bp-small">New bills only</span></div>${alloc.shares.map((cents,index)=>`<div class="bp-allocation"><span>${people[index]}</span><strong>${money(cents)}</strong></div>`).join('')}<details class="bp-details" open><summary>Who pays whom</summary>${alloc.payments.map(payment=>`<div class="bp-allocation"><span>${people[payment.from].replace(' (you)','')} → ${people[payment.to].replace(' (you)','')}</span><strong>${money(payment.cents)}</strong></div>`).join('')}</details>`}
+      ${p.published&&!p.changed?`<div class="bp-note"><strong>Version ${p.version} retained</strong><p>Payments and confirmations are tracked in Payments.</p></div>${p.history.length>1?`<details class="bp-details"><summary>Earlier published versions</summary>${p.history.slice(0,-1).map(entry=>`<p class="bp-muted">Version ${entry.version} · bill cost ${money(entry.invoices.reduce((sum,item)=>sum+invoiceTotal(item),0))} · retained</p>`).join('')}</details>`:''}`:`<div class="bp-invoice-footer"><p class="bp-muted">${p.changed?'This sample has no resident repayments. Publishing retains the earlier version as amendment history.':'Publishing saves this calculation and notifies the household who to pay.'}</p><button type="button" class="bp-button bp-primary bp-full cursor-interaction" data-action="publish" ${blocked?'disabled':''}>${p.changed?'Publish amendment':'Publish settlement'}</button>${blocked?'<p class="bp-muted bp-small">Resolve the items above to publish.</p>':''}</div>`}`;
+  }
+  function render() {
+    periodStrip?.destroy();periodStrip=null;
+    root.querySelector('.bp-period-layer')?.remove();
+    main.innerHTML=(notice?`<div class="bp-note" role="status">${text(notice)}${notice==='Draft deleted.'&&discardedDraft?button('Undo','undo-discard'):''}</div>`:'')+({list:renderList,invoice:renderInvoice,add:renderAdd,edit:renderEdit,'not-due':renderNotDue,payment:renderPayment,review:renderReview,'new-period':renderNewPeriod}[view]||renderList)();
+    const creating=view==='new-period',modal=creating;
+    root.querySelector('.bp-phone').dataset.creating=String(creating);
+    root.querySelector('.bp-content').inert=modal;
+    bottom.hidden=!['list','invoice'].includes(view)&&!modal;
+    if(modal){const layer=document.createElement('div');layer.className='bp-period-layer';layer.innerHTML=`<button type="button" class="bp-period-scrim cursor-interaction" data-action="cancel-period" aria-label="Cancel new billing period"></button><section class="bp-period-sheet" role="dialog" aria-modal="true" aria-label="New billing period"><button type="button" class="bp-icon bp-sheet-close cursor-interaction" data-action="cancel-period" aria-label="Close new billing period">${icon('x')}</button>${periodCreation()}</section>`;root.querySelector('.bp-phone').append(layer);}
+    mountPeriodStrip();
+    if(globalThis.lucide) lucide.createIcons({attrs:{width:20,height:20}});
+    window.ownerMobilePreview?.billsChanged?.(getSummary());
+  }
+  function captureDraft() {
+    const form=main.querySelector('[data-form="add"]');
+    if(!form||!draft) return;
+    const data=new FormData(form);
+    draft.month=data.get('billingMonth');draft.payer=Number(data.get('payer'));draft.participants=data.getAll('participant').map(Number);
+    draft.rows.forEach((row,index)=>{row.category=data.get('category-'+index);row.amount=data.get('amount-'+index);row.start=data.get('start-'+index);row.end=data.get('end-'+index);});
+  }
+  function captureEdit() {const form=main.querySelector('[data-form="edit"]');if(!form||!editDraft)return;const data=new FormData(form);editDraft.amount=data.get('amount');editDraft.start=data.get('start');editDraft.end=data.get('end');editDraft.reason=data.get('reason');}
+  function refreshAmountPreviews() {
+    if(view==='add'&&draft) {for(const [index,row]of draft.rows.entries()){const hint=main.querySelector(`[data-gst-detail="add-${index}"]`),warning=main.querySelector(`[data-duplicate-warning="${index}"]`),source=main.querySelector(`[data-date-source="${index}"]`);if(hint)hint.textContent=gstDetail(row.amount,row.taxBasis);const warningMarkup=duplicateWarning(index),sourceMarkup=dateSourceMarkup(row,index);if(warning&&warning.innerHTML!==warningMarkup)warning.innerHTML=warningMarkup;if(source&&source.innerHTML!==sourceMarkup)source.innerHTML=sourceMarkup;}const total=main.querySelector('[data-draft-total]');if(total)total.textContent=money(draftTotal());}
+    if(view==='edit'&&editDraft) {const hint=main.querySelector('[data-gst-detail="edit-0"]'),total=main.querySelector('[data-edit-total]');if(hint)hint.textContent=gstDetail(editDraft.amount,editDraft.taxBasis);if(total)total.textContent=money(grossCents(editDraft.amount,editDraft.taxBasis)||0);}
+  }
+  function toggleMenu(open) {
+    const layer=root.querySelector('.bp-menu'),content=root.querySelector('.bp-content'),opener=root.querySelector('[data-action="menu"]');
+    layer.hidden=!open;content.inert=open;opener.setAttribute('aria-expanded',String(open));
+    (open?root.querySelector('.bp-drawer [data-action="close-menu"]'):opener).focus({preventScroll:true});
+  }
+  root.addEventListener('click',event=>{
+    const control=event.target.closest('[data-action]');if(!control) return;
+    const action=control.dataset.action;
+    if(action==='owner-page') {captureDraft();captureEdit();return window.ownerMobilePreview?.navigate?.(control.dataset.page);}
+    if(action==='open-attendance') {captureDraft();captureEdit();return window.ownerMobilePreview?.openAttendance?.(control.dataset.person,control.dataset.firstDate,{review:true});}
+    if(action==='notifications') {captureDraft();captureEdit();return window.ownerMobilePreview?.openNotifications?.();}
+    if(action==='menu') return toggleMenu(true);
+    if(action==='close-menu') return toggleMenu(false);
+    if(action==='save') return saveForm(control.closest('form'));
+    if(action==='gst-add') {captureDraft();draft.rows[Number(control.dataset.row)].taxBasis=control.dataset.basis;return render();}
+    if(action==='gst-edit') {captureEdit();editDraft.taxBasis=control.dataset.basis;return render();}
+    if(action==='discard-draft') {captureDraft();const target=view==='add'?draft:draftsByPeriod.get(month);if(!target)return;discardedDraft=structuredClone(target);draftsByPeriod.delete(target.month);if(draft?.month===target.month)draft=null;view=view==='add'?afterResolve:'list';if(view==='review')month=reviewThrough;notice='Draft deleted.';render();remember();return;}
+    if(action==='undo-discard'&&discardedDraft) {draft=discardedDraft;month=draft.month;draftsByPeriod.set(month,draft);discardedDraft=null;view='add';notice='Draft restored.';render();remember();return;}
+    if(action==='back') {captureDraft();const target=view==='edit'?'invoice':view==='invoice'?invoiceBack:view==='payment'?returnView:['add','not-due'].includes(view)?afterResolve:'list';if(target==='review')month=reviewThrough;return go(target);}
+    if(action==='add') return startAdd(control.dataset.category,control.dataset.period||month);
+    if(action==='new-period') return startNewPeriod();
+    if(action==='cancel-period') {go('list');focusPeriodControl();return;}
+    if(action==='expand-missing') {expandedMissing=true;return render();}
+    if(action==='resume') {draft=draftsByPeriod.get(month);afterResolve='list';if(draft)return go('add');return;}
+    if(action==='invoice') {invoiceBack='list';invoiceId=control.dataset.id;return go('invoice');}
+    if(action==='view-existing') {captureDraft();invoiceBack='add';month=control.dataset.period;invoiceId=control.dataset.id;return go('invoice');}
+    if(action==='edit') {invoiceId=control.dataset.id;rowIndex=Number(control.dataset.row);const row=invoice().rows[rowIndex];editDraft={amount:(row.inputCents/100).toFixed(2),taxBasis:row.taxBasis,start:row.start,end:row.end,reason:''};return go('edit');}
+    if(action==='not-due') {afterResolve=view==='review'?'review':'list';month=control.dataset.period||month;missingCategory=control.dataset.category;return go('not-due');}
+    if(action==='payment') {returnView=view==='review'?'review':'invoice';month=control.dataset.period||month;invoiceId=control.dataset.id;rowIndex=Math.max(0,invoice().rows.findIndex(row=>row.cents!==row.paidCents));return go('payment');}
+    if(action==='review') {reviewThrough=period().settlementOwner||month;month=reviewThrough;return go('review');}
+    if(action==='add-charge') {captureDraft();const row={category:categories.find(category=>!draft.rows.some(item=>item.category===category))||categories[0],amount:'',taxBasis:'inclusive',start:'',end:'',dateTouched:false,dateOrigin:''};applyDateSuggestion(row,draft.month);draft.rows.push(row);render();}
+    if(action==='use-suggested-dates') {captureDraft();applyDateSuggestion(draft.rows[Number(control.dataset.row)],draft.month,true);return render();}
+    if(action==='choose-date-source') {captureDraft();const row=draft.rows[Number(control.dataset.row)],option=row.dateInfo.options[Number(control.dataset.source)];row.start=option.range.start;row.end=option.range.end;row.dateOrigin='suggested';row.dateTouched=false;return render();}
+    if(action==='use-period-dates') {captureDraft();const row=draft.rows[Number(control.dataset.row)],dates=billingPeriods[draft.month];row.start=dates.start;row.end=dates.end;row.dateTouched=true;row.dateOrigin='period';return render();}
+    if(action==='remove-charge') {captureDraft();draft.rows.splice(Number(control.dataset.row),1);render();}
+    if(action==='publish'&&!reviewBlockers()&&reviewScope().some(key=>samples[key].invoices.length)) {const scope=reviewScope(),end=reviewThrough||month,reviewed=scope.flatMap(key=>samples[key].invoices),required=attendanceScopes(scope),attendanceSnapshot=window.ownerMobilePreview?.getAttendanceSnapshot?.(required);if(required.length&&!attendanceSnapshot){notice='Confirm required attendance before publishing.';render();return;}for(const key of scope){const p=samples[key];p.published=true;p.changed=false;p.version+=1;p.reviewKeys=[...scope];p.settlementOwner=end;p.history.push({version:p.version,invoices:structuredClone(reviewed),attendance:structuredClone(attendanceSnapshot||null)});}month=end;notice='Sample settlement published. Reviewed versions are retained.';render();remember();}
+  });
+  root.addEventListener('change',event=>{
+    if(event.target.closest('[data-form="add"]')) {captureDraft();if(event.target.matches('[data-draft-category]')){applyDateSuggestion(draft.rows[Number(event.target.dataset.draftCategory)],draft.month);render();}else {if(event.target.matches('[data-date-row]')){const row=draft.rows[Number(event.target.dataset.dateRow)];row.dateTouched=true;row.dateOrigin='manual';}refreshAmountPreviews();}}
+    if(event.target.closest('[data-form="edit"]')) captureEdit();
+  });
+  root.addEventListener('input',event=>{
+    if(event.target.closest('[data-form="add"]')) {captureDraft();if(event.target.matches('[data-date-row]')){const row=draft.rows[Number(event.target.dataset.dateRow)];row.dateTouched=true;row.dateOrigin='manual';}refreshAmountPreviews();}
+    if(event.target.closest('[data-form="edit"]')) {captureEdit();refreshAmountPreviews();}
+    if(event.target.closest('[data-form="new-period"]')) {const form=event.target.closest('form');newPeriodDraft={start:form.elements.start.value,end:form.elements.end.value};root.querySelector('[data-next-label]').textContent=shortDates(newPeriodDraft.start,newPeriodDraft.end);root.querySelector('[data-next-year]').textContent=newPeriodDraft.end.slice(0,4);}
+  });
+  root.addEventListener('keydown',event=>{
+    if(view==='new-period'&&event.key==='Escape'){event.preventDefault();go('list');focusPeriodControl();return;}
+    if(view==='new-period'&&event.key==='Tab'){const controls=[...root.querySelectorAll('.bp-period-sheet button,.bp-period-sheet input')],first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
+  });
+  function saveForm(form) {
+    if(!form||!form.reportValidity()) return;
+    const data=new FormData(form),type=form.dataset.form;
+    error='';
+    if(type==='new-period') {
+      const start=String(data.get('start')),end=String(data.get('end')),latest=billingPeriods[periodKeys().at(-1)];
+      if(end<start) error='The end date must follow the start date.';
+      else if(start.slice(0,7)>window.ownerMobilePeriodStrip.bounds().maxMonth||end.slice(0,7)>window.ownerMobilePeriodStrip.bounds().maxMonth) error='Create periods only through '+prettyDate(window.ownerMobilePeriodStrip.bounds().maxDate)+'.';
+      else if(start<=latest.end) error='The next period must start after '+prettyDate(latest.end)+'.';
+      else if((Date.parse(end)-Date.parse(start))/86400000+1>366) error='Choose a period of 366 days or fewer.';
+      if(error){form.querySelector('[role="alert"]').textContent=error;return;}
+      const key='cycle-'+start+'-'+end;billingPeriods[key]={start,end,label:dateRange(start,end)};samples[key]={published:false,notDue:{},invoices:[],version:0,history:[],changed:false,audit:[]};month=key;reviewThrough=null;newPeriodDraft=null;expandedMissing=false;view='list';notice='Billing period created. Add your first bill.';
+    } else if(type==='add') {
+      captureDraft();
+      if(samples[draft.month].published) {main.querySelector('[role="alert"]').textContent='This period is already published. Your unfinished entry is kept.';return;}
+      if(draft.rows.some(row=>centsFrom(row.amount)===null)) error='Enter a positive amount with up to two decimal places.';
+      else if(!draft.participants.length) error='Choose at least one participant.';
+      else if(draft.rows.some(row=>!validBillRange(row.start,row.end))) error='Choose an ordered bill period of 366 days or fewer for every charge.';
+      if(error) {const alert=main.querySelector('[role="alert"]');alert.textContent=error;return;}
+      month=draft.month;const item={id:'added-'+Date.now(),rows:draft.rows.map(row=>({category:row.category,inputCents:centsFrom(row.amount),taxBasis:row.taxBasis,cents:grossCents(row.amount,row.taxBasis),paidCents:grossCents(row.amount,row.taxBasis),payer:draft.payer,paidOn:null,start:row.start,end:row.end})),payer:draft.payer,paidOn:null,start:draft.rows[0].start,end:draft.rows[0].end,participants:[...draft.participants]};
+      for(const row of item.rows) delete period().notDue[row.category];
+      item.paymentCents=invoiceTotal(item);period().invoices.push(item);draftsByPeriod.delete(draft.month);draft=null;view=afterResolve;if(view==='review')month=reviewThrough;notice='Paid bill saved. The matching checklist item is complete.';
+    } else if(type==='edit') {
+      captureEdit();
+      const amount=grossCents(editDraft.amount,editDraft.taxBasis);
+      if(amount===null) {main.querySelector('[role="alert"]').textContent='Enter a positive amount with up to two decimal places.';return;}
+      if(editDraft.start>editDraft.end||(Date.parse(editDraft.end)-Date.parse(editDraft.start))/86400000+1>366) {main.querySelector('[role="alert"]').textContent='Choose an ordered bill date range of 366 days or fewer.';return;}
+      const item=invoice(),row=item.rows[rowIndex],before={inputCents:row.inputCents,taxBasis:row.taxBasis,cents:row.cents,start:row.start,end:row.end},after={inputCents:centsFrom(editDraft.amount),taxBasis:editDraft.taxBasis,cents:amount,start:editDraft.start,end:editDraft.end};period().audit.push({kind:'bill',id:item.id,row:rowIndex,before,after,reason:String(data.get('reason'))});Object.assign(row,after);markPublishedChange();view='invoice';notice=period().published?'Correction saved for review. The published version and payment history are retained.':'Bill updated. Check any changed provider payment before publication.';
+    } else if(type==='not-due') {
+      const reason=String(data.get('reason')).trim();if(!reason) {main.querySelector('[role="alert"]').textContent='Add a reason for marking this bill not due.';return;}
+      period().notDue[missingCategory]=reason;view=afterResolve;if(view==='review')month=reviewThrough;notice=missingCategory+' marked not due with a reason.';
+    } else if(type==='payment') {
+      const item=invoice(),row=item.rows[rowIndex],amount=centsFrom(data.get('amount'));
+      if(amount!==row.cents) {main.querySelector('[role="alert"]').textContent='The actual provider payment must cover the full charge before publication.';return;}
+      period().audit.push({kind:'payment',id:item.id,row:rowIndex,before:row.paidCents,after:amount,reason:String(data.get('reason'))});row.paidCents=amount;row.payer=Number(data.get('payer'));item.paymentCents=item.rows.reduce((sum,charge)=>sum+charge.paidCents,0);markPublishedChange();view=returnView;if(view==='review')month=reviewThrough;notice='Provider payment corrected with its payer and reason.';
+    }
+    render();remember();
+  }
+  root.addEventListener('submit',event=>{event.preventDefault();saveForm(event.target);});
+  root.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.matches('input:not([type="date"]):not([type="checkbox"])')&&event.target.closest('form')) {event.preventDefault();saveForm(event.target.closest('form'));}});
+  root.querySelector('.bp-menu').addEventListener('keydown',event=>{
+    if(event.key==='Escape') {event.preventDefault();toggleMenu(false);}
+    if(event.key==='Tab') {event.preventDefault();const close=root.querySelector('.bp-drawer [data-action="close-menu"]'),scrim=root.querySelector('.bp-scrim');(document.activeElement===close?scrim:close).focus();}
+  });
+  window.addEventListener('openai:set_globals',event=>{
+    const next=event.detail?.globals?.widgetState?.modelContent?.bills || event.detail?.globals?.widgetState?.modelContent;
+    if(next?.periodLayout&&next.periodLayout!==layout)return;
+    let changed=false;
+    if(next?.stateVersion===3&&allowedPeriod(next.selectedMonth)&&next.selectedMonth!==month) {captureDraft();captureEdit();month=next.selectedMonth;view='list';changed=true;}
+    if(['On invoice open','Always visible'].includes(next?.chargeVisibility)&&next.chargeVisibility!==design.chargeVisibility) {captureDraft();design.chargeVisibility=next.chargeVisibility;changed=true;}
+    if(changed) render();
+  });
+  window.ownerMobileBills={
+    show({review=false}={}) {captureDraft();captureEdit();if(review){const target=period().settlementOwner||month;if(!allowedPeriod(target))return;reviewThrough=target;month=reviewThrough;view='review';error='';notice='';}render();},
+    suspend() {captureDraft();captureEdit();periodStrip?.destroy();periodStrip=null;const menu=root.querySelector('.bp-menu');menu.hidden=true;root.querySelector('.bp-content').inert=view==='new-period';},
+    refresh() {captureDraft();captureEdit();render();},
+    getSummary,
+    choosePeriod(key) {selectPeriod(key);},
+    getAttendanceScopes() {return structuredClone(attendanceScopes(reviewScope()));},
+    getPublishedRanges() {const ranges=new Map();for(const p of Object.values(samples))if(p.published)for(const item of p.history.at(-1)?.invoices||[])for(const row of item.rows)if(row.category!=='Internet')ranges.set(row.start+':'+row.end,{start:row.start,end:row.end});return [...ranges.values()];}
+  };
+  render();
+})();
+</script>

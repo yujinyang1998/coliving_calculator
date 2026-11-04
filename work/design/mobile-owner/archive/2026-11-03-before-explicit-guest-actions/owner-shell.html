@@ -1,0 +1,494 @@
+<div id="owner-mobile-simple">
+ <div class="viz-dotted-background" aria-label="Simplified owner mobile design">
+  <section aria-label="Owner mobile preview">
+   <div class="ac-product">
+ <div class="ac-stage">
+  <article class="ac-phone" aria-label="Owner mobile attendance calendar">
+   <div class="ac-content">
+    <header class="ac-header"><button type="button" class="ac-icon cursor-interaction" data-action="menu" aria-label="Open household menu" aria-controls="ac-household-drawer" aria-expanded="false"><i data-lucide="menu" aria-hidden="true"></i></button><div class="ac-brand"><strong>Household</strong><span>Owner · Sample data</span></div><button type="button" class="ac-icon cursor-interaction" data-action="notifications" aria-label="Open notifications"><i data-lucide="bell" aria-hidden="true"></i></button></header>
+    <main class="ac-main"></main>
+    <nav class="ac-bottom" aria-label="Owner primary navigation"><ul><li data-nav-page="overview"><button type="button" data-action="view-page" data-page="overview" class="cursor-interaction"><span><i data-lucide="layout-dashboard" aria-hidden="true"></i></span>Overview</button></li><li data-nav-page="bills"><button type="button" data-action="view-page" data-page="bills" class="cursor-interaction"><span><i data-lucide="receipt-text" aria-hidden="true"></i></span>Bills</button></li><li data-nav-page="attendance"><button type="button" data-action="view-page" data-page="attendance" class="cursor-interaction"><span><i data-lucide="calendar-check-2" aria-hidden="true"></i></span>Attendance</button></li><li data-nav-page="payments"><button type="button" data-action="view-page" data-page="payments" class="cursor-interaction"><span><i data-lucide="arrow-left-right" aria-hidden="true"></i></span>Payments</button></li></ul></nav>
+   </div>
+   <div class="ac-layer" hidden></div>
+  </article>
+ </div>
+   </div>
+  </section>
+ </div>
+</div>
+<style>
+#owner-mobile-simple[hidden],#owner-bills-proposal[hidden] { display:none !important; }
+.ac-product { --ac-bg:light-dark(#f5f7f3,#141d19); --ac-paper:light-dark(#fff,#1b2821); --ac-ink:light-dark(#20372d,#edf3ee); --ac-muted:light-dark(#5e7065,#b0beb4); --ac-line:light-dark(#dfe7df,#3c4d41); --ac-accent:light-dark(#205d47,#b3dcc4); --ac-on:light-dark(#fff,#163c2c); --ac-soft:light-dark(#eaf2ec,#294333); --ac-warn:light-dark(#815a18,#e2bd78); --ac-warn-bg:light-dark(#faf1df,#30291e); --ac-danger:light-dark(#a22f2f,#f5a3a3); --ac-scrim:light-dark(#182e2366,#00000088); --ac-shadow:light-dark(#17352815,#00000035); color:var(--ac-ink); font:400 16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.ac-product * { box-sizing:border-box; }
+.ac-product [hidden] { display:none !important; }
+.ac-product .ac-stage { padding:28px 12px; }
+.ac-product .ac-phone { position:relative; max-width:408px; width:100%; margin:auto; border:1px solid var(--ac-line); border-radius:22px; background:var(--ac-bg); overflow:clip; box-shadow:0 12px 42px var(--ac-shadow); }
+.ac-product .ac-header { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--ac-line); background:var(--ac-paper); }
+.ac-product .ac-brand { display:flex; flex:1; flex-direction:column; }
+.ac-product strong { font-weight:500; }
+.ac-product .ac-brand strong { font-size:17px; letter-spacing:-.3px; }
+.ac-product .ac-brand span { font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-demo { white-space:nowrap; font-size:11px; color:var(--ac-muted); padding:4px 7px; border:1px solid var(--ac-line); border-radius:20px; }
+.ac-product button,.ac-product textarea { font:inherit; color:var(--ac-ink); }
+.ac-product button { max-width:100%; }
+.ac-product .lucide,.ac-product i { width:20px; height:20px; flex-shrink:0; }
+.ac-product .ac-icon { width:48px; min-height:48px; border:1px solid var(--ac-line); border-radius:12px; background:var(--ac-paper); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ac-product .ac-main { padding:20px 18px; }
+.ac-product h1 { margin:0 0 21px; font-size:28px; line-height:1.2; letter-spacing:-.7px; font-weight:500; }
+.ac-product h2 { margin:0; font-size:17px; line-height:1.4; font-weight:500; }
+.ac-product p { margin:7px 0; }
+.ac-product .ac-button { min-height:46px; padding:9px 12px; border:1px solid var(--ac-line); border-radius:10px; background:var(--ac-paper); color:var(--ac-accent); display:inline-flex; justify-content:center; align-items:center; gap:7px; font-size:14px; }
+.ac-product .ac-button .lucide { width:17px; height:17px; }
+.ac-product .ac-primary { background:var(--ac-accent); color:var(--ac-on); border-color:var(--ac-accent); }
+.ac-product button:disabled { opacity:.4; }
+.ac-product .ac-period-nav { position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; touch-action:pan-y; }
+.ac-product .ac-month-select { width:145px; min-width:0; min-height:48px; padding:9px 11px; border:1px solid var(--ac-line); border-radius:10px; color:var(--ac-accent); background:var(--ac-paper); font:inherit; font-size:18px; }
+.ac-product .ac-period-select { min-width:145px; font-size:18px; min-height:48px; justify-content:space-between; }
+.ac-product .ac-arrows { display:flex; border:1px solid var(--ac-line); border-radius:10px; overflow:clip; background:var(--ac-paper); flex-shrink:0; }
+.ac-product .ac-arrows .ac-icon { width:44px; min-height:46px; border:0; border-radius:0; background:transparent; }
+.ac-product .ac-arrows .ac-icon+.ac-icon { border-left:1px solid var(--ac-line); }
+.ac-product .ac-period-exact { color:var(--ac-muted); font-size:13px; margin:8px 0 19px; }
+.ac-product .ac-period-menu { position:absolute; top:calc(100% + 7px); left:0; width:min(100%,290px); z-index:5; padding:6px; border:1px solid var(--ac-line); border-radius:14px; background:var(--ac-paper); box-shadow:0 8px 26px var(--ac-shadow); }
+.ac-product .ac-menu-year { padding:9px 12px 5px; font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-period-menu button { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:48px; padding:11px 12px; border:0; border-radius:8px; background:transparent; font-size:15px; text-align:left; }
+.ac-product .ac-period-menu [aria-checked="true"] { background:var(--ac-soft); }
+.ac-product .ac-roster-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+.ac-product .ac-roster-heading h2 { font-size:14px; }
+.ac-product .ac-roster-heading span { font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-roster { border-top:1px solid var(--ac-line); margin-bottom:21px; min-height:197px; }
+.ac-product .ac-resident { display:flex; align-items:center; gap:8px; width:100%; min-height:49px; padding:9px 8px; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--ac-line); }
+.ac-product .ac-resident[aria-pressed="true"] { background:var(--ac-soft); }
+.ac-product .ac-resident-name { font-size:14px; font-weight:500; }
+.ac-product .ac-resident-room { color:var(--ac-muted); font-size:11px; }
+.ac-product .ac-resident-state { display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-left:auto; font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-resident-state .lucide { width:14px; height:14px; }
+.ac-product .ac-resident-state.ac-missing { color:var(--ac-warn); }
+.ac-product .ac-draft-dot { width:5px; height:5px; border-radius:50%; background:var(--ac-accent); }
+.ac-product .ac-calendar-heading { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:3px; }
+.ac-product .ac-calendar-heading span { color:var(--ac-muted); font-size:12px; }
+.ac-product .ac-counts { color:var(--ac-muted); font-size:12px; margin:4px 0 12px; }
+.ac-product .ac-month-key { display:flex; justify-content:space-between; align-items:center; margin:0 0 8px; font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-month-key strong { font-size:13px; color:var(--ac-ink); }
+.ac-product .ac-calendar { margin:0 -7px; }
+.ac-product .ac-weekdays,.ac-product .ac-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
+.ac-product .ac-days { touch-action:none; user-select:none; }
+.ac-product .ac-weekdays { margin-bottom:5px; }
+.ac-product .ac-weekdays span { text-align:center; font-size:11px; color:var(--ac-muted); padding:3px 0; }
+.ac-product .ac-day { position:relative; min-width:0; min-height:49px; padding:4px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:1px solid var(--ac-line); border-radius:9px; background:var(--ac-paper); }
+.ac-product .ac-day-month { font-size:11px; line-height:13px; height:13px; color:var(--ac-muted); }
+.ac-product .ac-day-number { font-size:16px; line-height:19px; }
+.ac-product .ac-day .ac-day-status { display:flex; height:13px; align-items:center; justify-content:center; color:var(--ac-muted); }
+.ac-product .ac-day-status .lucide { width:12px; height:12px; }
+.ac-product .ac-day[data-state="present"] { background:var(--ac-soft); }
+.ac-product .ac-day[data-state="present"] .ac-day-status { color:var(--ac-accent); }
+.ac-product .ac-day[data-state="away"] { background:var(--ac-warn-bg); }
+.ac-product .ac-day[data-state="away"] .ac-day-status { color:var(--ac-warn); }
+.ac-product .ac-day[data-edited="true"] { box-shadow:inset 0 0 0 2px var(--ac-accent); }
+.ac-product .ac-day:disabled { border-color:transparent; background:transparent; opacity:.4; }
+.ac-product .ac-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:9px 14px; margin:11px 0; font-size:11px; color:var(--ac-muted); }
+.ac-product .ac-legend span { display:inline-flex; align-items:center; gap:4px; }
+.ac-product .ac-legend .lucide { width:13px; height:13px; }
+.ac-product .ac-legend .ac-present-key { color:var(--ac-accent); }
+.ac-product .ac-legend .ac-away-key { color:var(--ac-warn); }
+.ac-product .ac-select-shortcuts { display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 10px; }
+.ac-product .ac-select-shortcuts .ac-button { min-height:44px; font-size:12px; padding:8px 10px; }
+.ac-product .ac-selection-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; font-size:13px; }
+.ac-product .ac-clear { min-height:44px; padding:8px 10px; border:1px solid var(--ac-line); border-radius:9px; background:transparent; color:var(--ac-accent); font-size:12px; }
+.ac-product .ac-mark-toggle { display:grid; grid-template-columns:1fr 1fr; gap:4px; border:1px solid var(--ac-line); border-radius:12px; background:var(--ac-paper); padding:4px; }
+.ac-product .ac-mark-toggle button { min-height:46px; display:flex; justify-content:center; align-items:center; gap:7px; border:0; border-radius:8px; background:transparent; color:var(--ac-ink); font-size:14px; }
+.ac-product .ac-mark-toggle button[aria-pressed="true"] { background:var(--ac-soft); color:var(--ac-accent); }
+.ac-product .ac-mark-toggle button[data-action="away"][aria-pressed="true"] { background:var(--ac-warn-bg); color:var(--ac-warn); }
+.ac-product .ac-mark-toggle .lucide { width:17px; height:17px; }
+.ac-product .ac-mode-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 11px; margin:12px 0 0; border:1px solid var(--ac-line); border-radius:12px; background:var(--ac-paper); }
+.ac-product .ac-mode-caption { font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-mode-options { display:flex; align-items:center; gap:5px; font-size:14px; }
+.ac-product .ac-mode-options>span { color:var(--ac-muted); }
+.ac-product .ac-mode-options>span.ac-active-present { color:var(--ac-accent); font-weight:500; }
+.ac-product .ac-mode-options>span.ac-active-away { color:var(--ac-warn); font-weight:500; }
+.ac-product .ac-switch-hit { min-height:48px; min-width:58px; display:flex; align-items:center; justify-content:center; }
+.ac-product .ac-mode-switch { appearance:none; position:relative; margin:0; width:50px; height:30px; border:1px solid var(--ac-line); border-radius:18px; background:var(--ac-soft); }
+.ac-product .ac-mode-switch::before { content:""; position:absolute; width:22px; height:22px; left:3px; top:3px; border-radius:50%; background:var(--ac-accent); }
+.ac-product .ac-mode-switch:checked { background:var(--ac-warn-bg); }
+.ac-product .ac-mode-switch:checked::before { left:23px; background:var(--ac-warn); }
+.ac-product .ac-mode-help { margin:7px 0 13px; font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-guest-tools { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin:9px 0 0; }
+.ac-product .ac-guest-tools .ac-button { min-height:44px; }
+.ac-product .ac-guest-tools .ac-button[aria-pressed="true"] { background:var(--ac-accent); color:var(--ac-on); border-color:var(--ac-accent); }
+.ac-product .ac-guest-stepper { display:flex; align-items:center; gap:3px; margin-left:auto; }
+.ac-product .ac-guest-stepper button { width:44px; min-height:44px; padding:6px; }
+.ac-product .ac-guest-stepper output { min-width:21px; text-align:center; font-size:15px; font-variant-numeric:tabular-nums; }
+.ac-product .ac-day-meta { display:flex; align-items:center; justify-content:center; gap:2px; min-height:13px; }
+.ac-product .ac-day-guests { font-size:11px; line-height:13px; font-variant-numeric:tabular-nums; color:var(--ac-ink); }
+.ac-product .ac-fill-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0; }
+.ac-product .ac-fill-row .ac-button { min-height:44px; font-size:12px; }
+.ac-product .ac-instruction { font-size:12px; color:var(--ac-muted); margin:8px 0 0; }
+.ac-product .ac-undo-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 8px; font-size:12px; }
+.ac-product .ac-undo-row .ac-button { min-height:44px; font-size:12px; }
+.ac-product .ac-reason { display:block; font-size:13px; margin:14px 0 12px; }
+.ac-product .ac-reason textarea { display:block; width:100%; min-height:66px; margin-top:6px; padding:10px; font-size:16px; border:1px solid var(--ac-line); border-radius:9px; background:var(--ac-paper); resize:vertical; }
+.ac-product .ac-save { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:17px; padding-top:16px; border-top:1px solid var(--ac-line); }
+.ac-product .ac-save small { display:block; font-size:11px; color:var(--ac-muted); margin-top:3px; }
+.ac-product .ac-save strong { font-size:14px; }
+.ac-product .ac-save .ac-button { min-width:125px; }
+.ac-product .ac-error { color:var(--ac-danger); font-size:13px; margin:9px 0; }
+.ac-product .ac-notice { padding:11px 12px; margin-bottom:14px; border-radius:10px; background:var(--ac-soft); font-size:13px; }
+.ac-product .ac-bottom { background:var(--ac-paper); border-top:1px solid var(--ac-line); padding:10px 6px 13px; }
+.ac-product .ac-bottom ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0; padding:0; list-style:none; }
+.ac-product .ac-bottom li { display:flex; flex-direction:column; align-items:center; gap:5px; color:var(--ac-muted); font-size:10px; }
+.ac-product .ac-bottom li>span { width:52px; display:flex; justify-content:center; padding:5px 0; border-radius:18px; }
+.ac-product .ac-bottom .lucide { width:17px; height:17px; }
+.ac-product .ac-bottom [aria-current] { color:var(--ac-accent); }
+.ac-product .ac-bottom [aria-current]>span { background:var(--ac-soft); }
+.ac-product .ac-layer { position:absolute; inset:0; z-index:8; }
+.ac-product .ac-scrim { position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--ac-scrim); }
+.ac-product .ac-dialog { position:relative; min-height:100%; width:min(84%,310px); padding:16px 14px; background:var(--ac-paper); box-shadow:8px 0 24px var(--ac-shadow); animation:ac-drawer-slide .2s ease-out; }
+.ac-product .ac-drawer-head { display:flex; align-items:center; justify-content:space-between; padding:0 0 20px 10px; gap:8px; }
+.ac-product .ac-drawer-head>div { display:flex; flex-direction:column; }
+.ac-product .ac-drawer-head strong { font-size:19px; }
+.ac-product .ac-drawer-head small { color:var(--ac-muted); font-size:12px; }
+.ac-product .ac-dialog-links { display:grid; }
+.ac-product .ac-menu-item { display:flex; align-items:center; gap:14px; min-height:52px; width:100%; padding:12px; font-size:15px; text-align:left; border:0; background:transparent; }
+.ac-product .ac-dialog hr { border:0; border-top:1px solid var(--ac-line); margin:20px 0 12px; }
+@keyframes ac-drawer-slide { from { transform:translateX(-100%); } to { transform:translateX(0); } }
+@media(prefers-reduced-motion:reduce) { .ac-product .ac-dialog { animation:none; } }
+.ac-product .ac-bell { position:relative; }
+.ac-product .ac-bell-count { position:absolute; top:3px; right:3px; min-width:17px; padding:1px 4px; border-radius:9px; background:var(--ac-warn-bg); color:var(--ac-warn); font-size:11px; }
+.ac-product .ac-bottom button { display:flex; flex-direction:column; align-items:center; gap:5px; width:100%; min-height:48px; padding:0; border:0; background:transparent; color:inherit; font-size:10px; }
+.ac-product .ac-bottom button>span { display:flex; justify-content:center; width:52px; padding:5px 0; border-radius:18px; }
+.ac-product .ac-bottom [aria-current] button>span { background:var(--ac-soft); }
+.ac-product .ac-scope { margin:-9px 0 20px; color:var(--ac-muted); font-size:13px; }
+.ac-product .ac-action-card { margin:16px 0 22px; padding:16px; background:var(--ac-warn-bg); border-radius:12px; }
+.ac-product .ac-action-title { display:flex; align-items:flex-start; gap:8px; color:var(--ac-warn); }
+.ac-product .ac-action-title h2 { font-size:17px; }
+.ac-product .ac-action-title .lucide { margin-top:2px; width:18px; height:18px; }
+.ac-product .ac-action-card p { font-size:13px; margin:9px 0 13px; }
+.ac-product .ac-action-buttons { display:flex; flex-wrap:wrap; gap:7px; }
+.ac-product .ac-action-buttons>* { flex:1; }
+.ac-product .ac-action-buttons .ac-button { padding:10px; min-height:48px; }
+.ac-product .ac-action-secondary { width:100%; margin-top:7px; }
+.ac-product .ac-worklist { margin:14px 0 22px; border-top:1px solid var(--ac-line); }
+.ac-product .ac-task-row { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:66px; padding:11px 3px; text-align:left; border:0; border-bottom:1px solid var(--ac-line); background:transparent; }
+.ac-product .ac-task-row strong { display:block; font-size:14px; }
+.ac-product .ac-task-row small { display:block; margin-top:3px; font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-task-row .lucide { width:17px; height:17px; color:var(--ac-warn); }
+.ac-product .ac-check-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 0; border-bottom:1px solid var(--ac-line); font-size:14px; }
+.ac-product .ac-check-row span:last-child { display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--ac-accent); }
+.ac-product .ac-check-row.ac-check-missing span:last-child { color:var(--ac-warn); }
+.ac-product .ac-check-row .lucide { width:15px; height:15px; }
+.ac-product .ac-checklist { margin:15px 0 22px; }
+.ac-product .ac-checklist>h2 { margin-bottom:4px; }
+.ac-product .ac-checklist .ac-worklist { margin:0; }
+.ac-product .ac-checklist-caption { margin:10px 0 0; font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-checklist-warning { margin:7px 0 4px; font-size:13px; color:var(--ac-warn); }
+.ac-product .ac-cost { margin:24px 0 20px; }
+.ac-product .ac-cost-label { font-size:13px; color:var(--ac-muted); }
+.ac-product .ac-cost-value { font-size:34px; letter-spacing:-.8px; margin:3px 0 18px; }
+.ac-product .ac-cost-value small { font-size:13px; color:var(--ac-muted); margin-left:7px; letter-spacing:0; }
+.ac-product .ac-history { display:block; width:100%; height:105px; color:var(--ac-accent); }
+.ac-product .ac-history-labels { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); text-align:center; gap:4px; font-size:11px; color:var(--ac-muted); }
+.ac-product .ac-history-labels strong { display:block; font-size:12px; color:var(--ac-ink); margin-top:3px; }
+.ac-product .ac-cost-period { color:var(--ac-ink); margin-left:6px; }
+.ac-product .ac-cost-comparison { margin:-12px 0 18px; color:var(--ac-muted); font-size:12px; }
+.ac-product .ac-history-viewport { width:100%; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; touch-action:auto; }
+.ac-product .ac-history-viewport::-webkit-scrollbar { display:none; }
+.ac-product .ac-history-chart { position:relative; }
+.ac-product .ac-history-chart .ac-history { pointer-events:none; }
+.ac-product .ac-history-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:20px; }
+.ac-product .ac-history-heading span { color:var(--ac-muted); font-size:12px; }
+.ac-product .ac-history-scrollbar { display:block; appearance:none; width:100%; height:44px; margin:0; padding:0; background:transparent; touch-action:pan-y; }
+.ac-product .ac-history-scrollbar::-webkit-slider-runnable-track { height:4px; border-radius:4px; background:var(--ac-line); }
+.ac-product .ac-history-scrollbar::-moz-range-track { height:4px; border-radius:4px; background:var(--ac-line); }
+.ac-product .ac-history-scrollbar::-webkit-slider-thumb { appearance:none; width:var(--ac-scroll-thumb,44px); height:6px; margin-top:-1px; border:0; border-radius:6px; background:var(--ac-accent); }
+.ac-product .ac-history-scrollbar::-moz-range-thumb { width:var(--ac-scroll-thumb,44px); height:6px; border:0; border-radius:6px; background:var(--ac-accent); }
+.ac-product .ac-history-scrollbar + .ac-breakdown { margin-top:0; }
+.ac-product .ac-history-controls { display:grid; gap:4px; padding-top:5px; }
+.ac-product .ac-history-period { display:flex; align-items:flex-end; width:100%; min-height:48px; padding:0; border:0; background:transparent; font-size:11px; }
+.ac-product .ac-history-caption { display:block; width:100%; min-height:48px; padding:6px 2px; border:1px solid var(--ac-line); border-radius:8px; color:var(--ac-muted); background:var(--ac-paper); text-align:center; }
+.ac-product .ac-history-caption strong { display:block; margin-top:3px; color:var(--ac-ink); font-size:12px; }
+.ac-product .ac-history-period[aria-pressed="true"] .ac-history-caption { background:var(--ac-soft); border-color:var(--ac-accent); }
+.ac-product .ac-breakdown { --ac-electricity:var(--ac-accent); --ac-water:light-dark(#547d93,#8cbace); --ac-gas:light-dark(#b18a55,#d4b279); --ac-refuse:light-dark(#86988b,#aebeb1); --ac-internet:light-dark(#967c91,#c6abc1); margin:24px 0 4px; }
+.ac-product .ac-breakdown-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:13px; }
+.ac-product .ac-breakdown-heading span { color:var(--ac-muted); font-size:12px; }
+.ac-product .ac-breakdown-stack { display:flex; width:100%; height:8px; border-radius:5px; background:var(--ac-soft); overflow:clip; margin-bottom:10px; }
+.ac-product .ac-breakdown-list { margin:0; padding:0; list-style:none; }
+.ac-product .ac-breakdown-row { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:43px; padding:9px 0; border-bottom:1px solid var(--ac-line); font-size:13px; }
+.ac-product .ac-breakdown-category { display:inline-flex; align-items:center; gap:9px; min-width:0; }
+.ac-product .ac-breakdown-dot { width:8px; height:8px; flex-shrink:0; border-radius:50%; }
+.ac-product .ac-breakdown-values { display:flex; align-items:baseline; gap:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ac-product .ac-breakdown-values small { min-width:28px; color:var(--ac-muted); font-size:11px; text-align:right; }
+.ac-product .ac-review-button { width:100%; margin-top:24px; }
+.ac-product .ac-ready { margin:15px 0; padding:14px; background:var(--ac-soft); border-radius:12px; }
+.ac-product .ac-ready h2 { color:var(--ac-accent); font-size:16px; }
+.ac-product .ac-ready p { font-size:13px; }
+.ac-product .ac-review-facts { margin:20px 0; }
+.ac-product .ac-review-facts>div { display:flex; justify-content:space-between; gap:10px; padding:10px 0; font-size:14px; border-bottom:1px solid var(--ac-line); }
+.ac-product .ac-review-note { font-size:12px; color:var(--ac-muted); margin:12px 0; }
+.ac-product .ac-publish { width:100%; margin-top:10px; }
+.ac-product .ac-action-dock { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px; border-top:1px solid var(--ac-line); background:var(--ac-warn-bg); }
+.ac-product .ac-action-dock strong { font-size:14px; display:block; }
+.ac-product .ac-action-dock small { display:block; margin-top:4px; font-size:12px; color:var(--ac-warn); }
+.ac-product .ac-action-dock .ac-button { min-width:80px; }
+.ac-product .ac-main .ac-action-dock { margin:22px -3px 0; border:1px solid var(--ac-line); border-radius:12px; }
+.ac-product .ac-attendance-context { margin:0 0 18px; padding:13px; background:var(--ac-warn-bg); border-radius:11px; }
+.ac-product .ac-attendance-context h2 { font-size:14px; color:var(--ac-warn); }
+.ac-product .ac-attendance-context p { font-size:12px; margin:6px 0 9px; }
+.ac-product .ac-attendance-context .ac-button { min-height:44px; font-size:12px; }
+.ac-product .ac-resolved-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 0; font-size:13px; color:var(--ac-muted); border-bottom:1px solid var(--ac-line); }
+.ac-product .ac-dialog .ac-task-row { min-height:64px; }
+.ac-product .ac-tasks-subtitle { font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-content { min-height:740px; display:flex; flex-direction:column; }
+.ac-product .ac-inline-warning { margin:8px 0 0; color:var(--ac-warn); font-size:13px; }
+.ac-product .ac-back { margin:0 0 18px; }
+.ac-product .ac-review-intro { margin:12px 0; font-size:14px; color:var(--ac-muted); }
+.ac-product .ac-main { flex:1; }
+.ac-product .ac-name-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:9px 0 20px; }
+.ac-product .ac-name-tabs button { min-width:0; min-height:48px; padding:8px 4px; border:1px solid var(--ac-line); border-radius:10px; background:var(--ac-paper); font-size:14px; }
+.ac-product .ac-name-tabs button[aria-pressed="true"] { background:var(--ac-soft); border-color:var(--ac-accent); color:var(--ac-accent); }
+.ac-product .ac-picker-label { display:block; margin:8px 0 6px; }
+.ac-product .ac-resident-select { display:block; width:100%; min-height:49px; padding:10px 12px; border:1px solid var(--ac-line); border-radius:10px; background:var(--ac-paper); color:var(--ac-ink); font:inherit; font-size:16px; }
+.ac-product .ac-focus-room { margin:7px 0 5px; font-size:12px; color:var(--ac-muted); }
+.ac-product [data-layout="focus"] .ac-calendar-heading { display:none; }
+.ac-product .ac-period-nav.ac-flanked { display:grid; grid-template-columns:48px minmax(0,1fr) 48px; gap:8px; }
+.ac-product .ac-flanked .ac-month-select { width:100%; text-align:center; text-align-last:center; }
+.ac-product .ac-period-nav.ac-integrated { background:var(--ac-paper); border:1px solid var(--ac-line); border-radius:12px; gap:0; }
+.ac-product .ac-integrated .ac-month-select { border:0; background:transparent; flex:1; width:auto; }
+.ac-product .ac-integrated .ac-arrows { border:0; border-left:1px solid var(--ac-line); border-radius:0 12px 12px 0; }
+.ac-product .ac-static-month { font-size:16px; font-weight:500; text-align:center; padding:8px 0 10px; }
+.ac-product .ac-bottom-nav { margin-top:10px; margin-bottom:0; }
+.ac-product .ac-attendance-period-strip { margin-top:10px; }
+@media(max-width:380px) { .ac-product .ac-stage { padding:16px 0; } .ac-product .ac-main { padding:19px 12px; } .ac-product .ac-calendar { margin:0 -11px; } .ac-product .ac-header { padding:10px; gap:6px; } .ac-product .ac-resident { padding:9px 5px; gap:5px; } .ac-product .ac-resident-room { display:none; } }
+</style>
+<script>
+(()=>{
+ const collection=document.getElementById('owner-mobile-simple');
+ initialize(collection.querySelector('.ac-product'),'bottom','minimal');
+ function initialize(root,layout,noticeStyle){
+ const app=window.ownerMobileConfig||{},actorId=app.actorId||'alex';
+ const main=root.querySelector('.ac-main'),content=root.querySelector('.ac-content'),layer=root.querySelector('.ac-layer');
+ let historyObserver=null,historyViewport=null,historySettleTimer=null,historyClickTarget=null,historyMouseDrag=null,suppressHistoryClickUntil=0,attendanceMonthStrip=null;
+ root.querySelector('.ac-phone').dataset.layout=layout;
+ const publishedPeriods=app.empty?[]:[{start:'2026-08-16',end:'2026-09-15'}];
+ const people=app.empty?structuredClone(app.rosterPeople||[]).map(p=>({...p,label:p.label||(p.id===actorId?p.name+' (you)':p.name)})):[{id:'alex',name:'Alex',label:'Alex (you)',room:'Room 1',start:'2026-01-01',end:null},{id:'maya',name:'Maya',label:'Maya',room:'Room 2',start:'2026-01-01',end:null},{id:'jay',name:'Jay',label:'Jay',room:'Room 3',start:'2026-01-01',end:null},{id:'lin',name:'Lin',label:'Lin',room:'Room 4',start:'2026-09-25',end:null}];
+ const members=structuredClone(app.empty?(app.members||people):people).map(member=>({...member,participates:member.participates!==false,isResident:member.isResident!==false}));
+ let rosterState=null,attendanceReturn=null;
+ const records=Object.fromEntries(people.map(person=>[person.id,{}])),guests=Object.fromEntries(people.map(person=>[person.id,{}])),drafts=new Map(),audit=[];
+ let calendarMonth=window.ownerMobilePeriodStrip.bounds().currentMonth,selectedPerson=app.empty?(people.find(p=>p.id===actorId)?.id||people[0]?.id||''):'jay',mode='present',notice='',error='',modal=null,suppressClickUntil=0,dateGesture=null,suppressDateClickUntil=0,page='overview',settlementPublished=false,settlementSnapshot=null,historyIndex=7;
+ let marking='attendance',guestCount=1;
+ const costHistory=[{key:'sample-2026-03',label:'Feb–Mar',amounts:[36520,7650,3320,1080,4990]},{key:'sample-2026-04',label:'Mar–Apr',amounts:[37840,7910,3510,1080,4990]},{key:'sample-2026-05',label:'Apr–May',amounts:[38860,8030,3690,1080,4990]},{key:'sample-2026-06',label:'May–Jun',amounts:[40670,8190,3800,1080,4990]},{key:'sample-2026-07',label:'Jun–Jul',amounts:[42810,8360,3980,1080,4990]},{key:'sample-2026-08',label:'Jul–Aug',amounts:[39810,8120,4000,1080,4990]},{key:'2026-09',label:'Aug–Sep',amounts:[40840,8610,4030,1080,4990]},{key:'2026-10',label:'Sep–Oct',amounts:[43160,9180,0,1080,4990],missing:['Gas']}].filter(entry=>entry.key.replace(/^sample-/,'')<=window.ownerMobilePeriodStrip.bounds().maxMonth);
+ historyIndex=Math.max(0,costHistory.length-1);
+ if(app.empty)costHistory.length=0;
+ const costCategories=[{name:'Electricity',color:'--ac-electricity'},{name:'Water',color:'--ac-water'},{name:'Gas',color:'--ac-gas'},{name:'Refuse',color:'--ac-refuse'},{name:'Internet',color:'--ac-internet'}];
+ const historyTotal=index=>costHistory[index].amounts.reduce((sum,value)=>sum+value,0);
+ const money=cents=>'$'+(cents/100).toFixed(2);
+ const date=value=>new Date(value+'T12:00:00Z');
+ const addDay=(value,n)=>{const d=date(value);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+ const days=(start,end)=>{const count=Math.round((date(end)-date(start))/86400000)+1;return count>0&&count<=366?Array.from({length:count},(_,i)=>addDay(start,i)):[];};
+ const validMonth=value=>/^\d{4}-(0[1-9]|1[0-2])$/.test(value||'');
+ const allowedMonth=value=>validMonth(value)&&value<=window.ownerMobilePeriodStrip.bounds().maxMonth;
+ const clampMonth=value=>validMonth(value)?(value>window.ownerMobilePeriodStrip.bounds().maxMonth?window.ownerMobilePeriodStrip.bounds().maxMonth:value):window.ownerMobilePeriodStrip.bounds().currentMonth;
+ const monthBounds=(value=calendarMonth)=>({start:value+'-01',end:new Date(Date.UTC(Number(value.slice(0,4)),Number(value.slice(5,7)),0,12)).toISOString().slice(0,10)});
+ const shiftMonth=(value,n)=>{const d=date(value+'-01');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7);};
+ const monthLabel=value=>new Intl.DateTimeFormat('en-GB',{month:'short',year:'numeric',timeZone:'Asia/Singapore'}).format(date(value+'-01'));
+ const long=value=>new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Singapore'}).format(date(value));
+ const short=value=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Singapore'}).format(date(value));
+ const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+ const button=(label,action,attrs='')=>`<button type="button" class="ac-button cursor-interaction" data-action="${action}" ${attrs}>${label}</button>`;
+ const person=()=>people.find(item=>item.id===selectedPerson);
+ const roomLabel=(member,value=calendarMonth)=>{const limits=monthBounds(value),names=(member?.assignments||[]).filter(a=>a.start<=limits.end&&(!a.end||a.end>=limits.start)).map(a=>a.room||'Room not set').filter((name,index,all)=>index===0||name!==all[index-1]);return names.length?names.join(' → '):member?.room||'Room not set';};
+ const eligible=(value=calendarMonth)=>{const limits=monthBounds(value);return people.filter(member=>member.start<=limits.end&&(!member.end||member.end>=limits.start));};
+ const bounds=member=>{const limits=monthBounds();return {start:member.start>limits.start?member.start:limits.start,end:member.end&&member.end<limits.end?member.end:limits.end};};
+ const permitted=day=>!!person()&&day.slice(0,7)===calendarMonth&&day>=person().start&&(!person().end||day<=person().end);
+ function seed(id,start,end,away=[]){for(const day of days(start,end))records[id][day]=!away.includes(day);}
+ if(!app.empty){for(const id of ['alex','maya','jay'])seed(id,'2026-08-16','2026-09-15',id==='alex'?days('2026-08-25','2026-08-27'):id==='maya'?days('2026-08-21','2026-08-24'):[]);
+ seed('alex','2026-09-16','2026-10-15',days('2026-09-26','2026-09-28'));
+ seed('maya','2026-09-16','2026-10-15',[...days('2026-09-20','2026-09-24'),...days('2026-10-08','2026-10-09')]);
+ seed('jay','2026-09-16','2026-10-05',days('2026-09-30','2026-10-02'));
+ for(const day of days('2026-10-10','2026-10-15'))delete records.alex[day];}
+ const settlement={label:'Sep–Oct',start:'2026-09-16',end:'2026-10-15'};
+ const pendingBills=app.empty?[]:[{category:'Electricity',start:'2026-09-16',end:'2026-10-15',method:'attendance',participants:people.map(member=>member.id)},{category:'Internet',start:'2026-09-16',end:'2026-10-15',method:'fixed',participants:people.map(member=>member.id)}];
+ const initialState=window.openai?.widgetState?.modelContent;
+ const saved=initialState?.attendance||initialState;
+ let restoredResident=saved?.resident||null;
+ const combinedState={ownerMobileDesignVersion:1,page:initialState?.ownerMobileDesignVersion===1?initialState.page:'overview',bills:initialState?.bills||null,attendance:initialState?.attendance||null,settings:initialState?.settings||null,householdRules:initialState?.householdRules||null,peopleRooms:initialState?.peopleRooms||null,householdSetup:initialState?.householdSetup||null};
+ function attendanceRanges(source=records){return Object.fromEntries(Object.entries(source).map(([id,entries])=>{const ranges=[];for(const [day,value] of Object.entries(entries).sort(([a],[b])=>a.localeCompare(b))){const last=ranges.at(-1);if(last&&last[2]===value&&addDay(last[1],1)===day&&Math.round((date(day)-date(last[0]))/86400000)<366)last[1]=day;else ranges.push([day,day,value]);}return [id,ranges];}));}
+ const validGuestCount=value=>Number.isInteger(value)&&value>=0&&value<=99;
+ const validRecordDate=day=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(date(day).getTime())&&date(day).toISOString().slice(0,10)===day;
+ function restoreAttendance(value){
+  if(value?.attendanceCalendarVersion!==2)return false;
+  let changed=false;
+  for(const [target,rangeKey,recordKey,accept]of [[records,'recordRanges','records',v=>typeof v==='boolean'],[guests,'guestRanges','guests',v=>validGuestCount(v)&&v>0]]){
+   const ranges=value[rangeKey],restored=ranges&&typeof ranges==='object'?Object.fromEntries(Object.entries(ranges).map(([id,entries])=>[id,Object.fromEntries((Array.isArray(entries)?entries:[]).filter(range=>Array.isArray(range)&&validRecordDate(range[0])&&validRecordDate(range[1])&&accept(range[2])).flatMap(([start,end,count])=>days(start,end).map(day=>[day,count])))])):value[recordKey];
+   if(restored&&typeof restored==='object')for(const [id,entries]of Object.entries(restored)){if(!entries||typeof entries!=='object'||Array.isArray(entries))continue;const next=Object.fromEntries(Object.entries(entries).filter(([day,count])=>validRecordDate(day)&&accept(count)));if(JSON.stringify(target[id])!==JSON.stringify(next)){target[id]=next;changed=true;}}
+  }
+  if(Array.isArray(value.audit)&&JSON.stringify(audit)!==JSON.stringify(value.audit)){audit.splice(0,audit.length,...structuredClone(value.audit));changed=true;}
+  if(Array.isArray(value.drafts)){
+   const next=value.drafts.filter(entry=>Array.isArray(entry)&&typeof entry[0]==='string'&&entry[1]?.edits&&typeof entry[1].edits==='object').map(([id,entry])=>{
+    const guestEdits=Object.fromEntries(Object.entries(entry.guestEdits||{}).filter(([day,count])=>validRecordDate(day)&&validGuestCount(count))),existing=drafts.get(id),same=existing&&JSON.stringify(existing.edits)===JSON.stringify(entry.edits)&&JSON.stringify(existing.guestEdits||{})===JSON.stringify(guestEdits)&&existing.reason===entry.reason;
+    return [id,{edits:structuredClone(entry.edits),guestEdits,reason:typeof entry.reason==='string'?entry.reason:'',history:same?existing.history:[]}];
+   });
+   if(JSON.stringify([...drafts].filter(([,entry])=>Object.keys(entry.edits).length||Object.keys(entry.guestEdits||{}).length||entry.reason))!==JSON.stringify(next)){drafts.clear();for(const [id,entry]of next)drafts.set(id,entry);changed=true;}
+  }
+  return changed;
+ }
+
+ restoreAttendance(saved);
+ if(saved?.attendanceCalendarVersion===2&&validMonth(saved.month))calendarMonth=clampMonth(saved.month);
+ if([1,2].includes(saved?.attendanceCalendarVersion)&&eligible().some(member=>member.id===saved.resident))selectedPerson=saved.resident;
+ if(saved?.attendanceCalendarVersion===2&&['present','away'].includes(saved.mode))mode=saved.mode;
+ if(saved?.marking==='guests')marking='guests';
+ if(validGuestCount(saved?.guestCount))guestCount=saved.guestCount;
+ if(eligible().length&&!eligible().some(member=>member.id===selectedPerson))selectedPerson=eligible()[0].id;
+ const key=(id=selectedPerson)=>calendarMonth+':'+id;
+ function draft(){if(!drafts.has(key()))drafts.set(key(),{edits:{},guestEdits:{},reason:'',history:[]});return drafts.get(key());}
+ const state=day=>Object.hasOwn(draft().edits,day)?draft().edits[day]:records[selectedPerson][day];
+ const guestState=day=>Object.hasOwn(draft().guestEdits,day)?draft().guestEdits[day]:guests[selectedPerson]?.[day]||0;
+ const changedDates=(entry=draft())=>[...new Set([...Object.keys(entry.edits),...Object.keys(entry.guestEdits||{})])].filter(permitted).sort();
+ const draftSnapshot=entry=>({edits:{...entry.edits},guestEdits:{...entry.guestEdits}});
+ const guestTotal=()=>{const limits=bounds(person());return days(limits.start,limits.end).reduce((sum,day)=>sum+guestState(day),0);};
+ const stateName=value=>value===true?'Present':value===false?'Away':'Unconfirmed';
+ const statusIcon=value=>icon(value===true?'check':value===false?'minus':'circle-dashed');
+ function summary(member,preview=false){const limits=bounds(member),all=days(limits.start,limits.end),read=day=>preview&&member.id===selectedPerson?state(day):records[member.id][day],present=all.filter(day=>read(day)===true).length,away=all.filter(day=>read(day)===false).length;return {present,away,unknown:all.length-present-away,total:all.length};}
+ function captureReason(){const field=main.querySelector('[name="reason"]'),entry=field?drafts.get(field.dataset.attendanceDraft):null;if(entry)entry.reason=field.value;}
+ function remember(){rememberSection('attendance',{attendanceCalendarVersion:2,layout,noticeStyle,page,month:calendarMonth,resident:selectedPerson,mode,marking,guestCount,historyVersion:2,historyIndex,historyPeriodKey:costHistory[historyIndex]?.key||null,changedDays:changedDates(drafts.get(key())||{edits:{},guestEdits:{}}).length,recordRanges:attendanceRanges(),guestRanges:attendanceRanges(guests),audit:structuredClone(audit),drafts:[...drafts].filter(([,entry])=>Object.keys(entry.edits).length||Object.keys(entry.guestEdits||{}).length||entry.reason).map(([id,entry])=>[id,{edits:structuredClone(entry.edits),guestEdits:structuredClone(entry.guestEdits),reason:entry.reason}])});}
+ function rememberSection(name,model,{persist=true}={}){if(name)combinedState[name]=model;if(!persist)return;window.openai?.setWidgetState?.({modelContent:{...combinedState},privateContent:{}})?.catch(()=>{});}
+ function peopleChanged(value){if(value?.version!==1||!Array.isArray(value.people)||!Array.isArray(value.rooms))return false;combinedState.peopleRooms=structuredClone(value);const signature=JSON.stringify({people:value.people,rooms:value.rooms});if(rosterState?.signature===signature)return false;cancelDateGesture(false);captureReason();const roomNames=new Map(value.rooms.map(room=>[room.id,room.name])),todayParts=new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Singapore'}).formatToParts(new Date()),today=['year','month','day'].map(k=>todayParts.find(part=>part.type===k).value).join('-'),next=value.people.map(p=>{const assignments=(p.assignments||[]).map(a=>({...a,room:roomNames.get(a.roomId)||'Room not set'})),assignment=assignments.find(a=>a.start<=today&&(!a.end||a.end>=today))||(p.start>today?assignments[0]:assignments.at(-1));return {...structuredClone(p),label:p.name+(p.id===actorId?' (you)':''),room:assignment?.room||'',assignments,participates:true,isResident:true};});rosterState={signature,state:structuredClone(value)};people.splice(0,people.length,...next);for(const p of people){records[p.id]||={};guests[p.id]||={};const member=members.find(m=>m.id===p.id);if(member)Object.assign(member,structuredClone(p));else members.push(structuredClone(p));}if(!people.some(p=>p.id===actorId)){let actor=members.find(m=>m.id===actorId);if(!actor){actor={id:actorId,name:app.actorName||'Alex',label:(app.actorName||'Alex')+' (you)',room:'',start:null,end:null};members.push(actor);}Object.assign(actor,{participates:false,isResident:false});}window.ownerMobileBills?.rosterChanged?.(structuredClone(members),structuredClone(value));window.ownerMobilePayments?.rosterChanged?.(structuredClone(members),structuredClone(value));const available=eligible();if(restoredResident&&available.some(member=>member.id===restoredResident))selectedPerson=restoredResident;else if(!available.some(member=>member.id===selectedPerson))selectedPerson=available[0]?.id||selectedPerson;restoredResident=null;if(page==='attendance')render();return true;}
+ function attendanceBack(){return attendanceReturn?'<div class="ac-back">'+button(icon('chevron-left')+'Back to settlement review','attendance-review-back')+'</div>':'';}
+ function returnToAttendanceReview(){if(!attendanceReturn)return;cancelDateGesture(false);captureReason();const origin=attendanceReturn;attendanceReturn=null;navigateOwner('bills',{resume:true,silent:true});origin.returnTo();remember();}
+ function toolbar(){return '<div class="ac-attendance-period-strip" data-attendance-period-strip aria-label="Calendar month navigation"></div>';}
+ function mountAttendanceMonths(){const container=main.querySelector('[data-attendance-period-strip]');if(!container)return;const year=Number(calendarMonth.slice(0,4)),shortMonth=value=>new Intl.DateTimeFormat('en-GB',{month:'short',timeZone:'Asia/Singapore'}).format(date(value+'-01')),items=[year-1,year,year+1].flatMap(y=>Array.from({length:12},(_,i)=>{const key=y+'-'+String(i+1).padStart(2,'0');return {key,label:shortMonth(key),detail:String(y),ariaLabel:monthLabel(key)};})).filter(item=>allowedMonth(item.key));attendanceMonthStrip=window.ownerMobilePeriodStrip.mount(container,{items,selectedKey:calendarMonth,label:'Calendar month',onSelect:key=>{if(key!==calendarMonth){const barFocused=container.contains(document.activeElement)&&document.activeElement.matches('input[type="range"]');changeMonth(key,barFocused?'[data-attendance-period-strip] .mp-scrollbar':'[data-attendance-period-strip] .mp-slot[data-selected="true"] button');}}});}
+ function residentControls(){const members=eligible(),complete=members.filter(member=>summary(member).unknown===0).length,heading=`<div class="ac-roster-heading"><h2>${layout==='focus'?'Resident':'Residents'}</h2><span>${monthLabel(calendarMonth)} · ${complete} of ${members.length} confirmed</span></div>`;if(layout==='focus')return heading+`<label class="ac-picker-label"><select class="ac-resident-select cursor-interaction" data-resident-picker aria-label="Resident">${members.map(member=>{const s=summary(member);return `<option value="${member.id}" ${member.id===selectedPerson?'selected':''}>${escape(member.label)} · ${s.unknown?s.unknown+' unconfirmed':'Confirmed'}</option>`;}).join('')}</select></label><p class="ac-focus-room">${escape(roomLabel(person()))}${person().start>monthBounds().start?' · From '+short(person().start):''}</p>`;return heading+`<div class="ac-name-tabs" role="group" aria-label="Choose resident">${members.map(member=>{const s=summary(member);return `<button type="button" class="cursor-interaction" data-action="resident" data-person="${member.id}" aria-pressed="${member.id===selectedPerson}" aria-label="${escape(member.label)}, ${s.unknown?s.unknown+' unconfirmed days':'attendance confirmed'}">${member.id===actorId?'You':escape(member.name)}</button>`;}).join('')}</div>`;}
+ function calendarWorkspace(){return layout==='bottom'?`<div class="ac-static-month">${new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'Asia/Singapore'}).format(date(calendarMonth+'-01'))}</div>${calendar()}${toolbar()}`:toolbar()+calendar();}
+ function roster(){const members=eligible(),complete=members.filter(member=>summary(member).unknown===0).length;return `<div class="ac-roster-heading"><h2>Residents</h2><span>${monthLabel(calendarMonth)} · ${complete} of ${members.length} confirmed</span></div><div class="ac-roster" role="group" aria-label="Choose resident">${members.map(member=>{const s=summary(member),dirty=Object.keys(drafts.get(key(member.id))?.edits||{}).length;return `<button type="button" class="ac-resident cursor-interaction" aria-pressed="${member.id===selectedPerson}" data-action="resident" data-person="${member.id}" aria-label="${escape(member.label)}, ${escape(roomLabel(member))}, ${s.unknown?s.unknown+' unconfirmed days':'attendance confirmed'}${dirty?', unsaved changes':''}"><span class="ac-resident-name">${escape(member.label)}</span><span class="ac-resident-room">${escape(roomLabel(member))}</span><span class="ac-resident-state ${s.unknown?'ac-missing':''}">${dirty?'<span class="ac-draft-dot" aria-hidden="true"></span>':''}${s.unknown?s.unknown+' unconfirmed':icon('check')+'Confirmed'}</span></button>`;}).join('')}</div>`;}
+ function dayLabel(day){const enabled=permitted(day);if(!enabled)return long(day)+', outside '+(day.slice(0,7)!==calendarMonth?'displayed month':'tenancy');const d=draft(),value=state(day),count=guestState(day),edited=Object.hasOwn(d.edits,day)||Object.hasOwn(d.guestEdits,day),action=marking==='guests'?(guestCount===0||count===guestCount?'Remove guests':'Set '+guestCount+' '+(guestCount===1?'guest':'guests')):(value===(mode==='present')?'Clear to unconfirmed':'Mark '+(mode==='away'?'Away':'Present'));return long(day)+', '+stateName(value)+', '+count+' '+(count===1?'guest':'guests')+(edited?', unsaved':'')+'. '+action;}
+ function attendanceCounts(preview=false){const s=summary(person(),true),total=guestTotal();return (preview?'Preview · ':'')+s.present+' present · '+s.away+' away · '+s.unknown+' unconfirmed'+(total?' · '+total+' guest-'+(total===1?'day':'days'):'');}
+ function calendar(){const limits=monthBounds(),first=addDay(limits.start,-((date(limits.start).getUTCDay()+6)%7)),last=layout==='bottom'?addDay(first,41):addDay(limits.end,6-((date(limits.end).getUTCDay()+6)%7)),all=days(first,last),d=draft();return `<div class="ac-calendar"><div class="ac-weekdays" aria-hidden="true">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(label=>'<span>'+label+'</span>').join('')}</div><div class="ac-days" role="group" aria-label="${monthLabel(calendarMonth)} attendance dates">${all.map(day=>{const enabled=permitted(day),value=enabled?state(day):undefined,count=enabled?guestState(day):0,edited=Object.hasOwn(d.edits,day)||Object.hasOwn(d.guestEdits,day);return `<button type="button" class="ac-day cursor-interaction" data-action="date" data-date="${day}" data-state="${value===true?'present':value===false?'away':'unknown'}" data-guests="${count}" data-edited="${edited}" aria-label="${dayLabel(day)}" ${enabled?'':'disabled'}><span class="ac-day-number" aria-hidden="true">${Number(day.slice(-2))}</span><span class="ac-day-meta" aria-hidden="true"><span class="ac-day-status">${enabled?statusIcon(value):''}</span><span class="ac-day-guests">${count?'+'+count:''}</span></span></button>`;}).join('')}</div></div>`;}
+ function renderAttendance(){
+  if(!eligible().length){main.innerHTML=attendanceBack()+'<h1>Attendance</h1>'+toolbar()+'<p class="ac-counts">'+(people.length?'No residents had a tenancy in this month.':'No residents yet.')+'</p>'+(!people.length?button('Add resident','first-resident'):'');if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});return;}
+  const d=draft(),s=summary(person(),true),changed=changedDates(d).length,own=selectedPerson===actorId,guestMode=marking==='guests';
+  main.innerHTML=`${attendanceBack()}${notice?'<div class="ac-notice" role="status">'+escape(notice)+'</div>':''}<h1>Attendance</h1>${residentControls()}<div class="ac-calendar-heading"><h2>${escape(person().label)}</h2><span>${escape(roomLabel(person()))}${person().start>monthBounds().start?' · From '+short(person().start):''}</span></div><p class="ac-counts" aria-live="polite">${attendanceCounts(!!changed)}</p>
+  <div class="ac-mode-row"><span class="ac-mode-caption">${guestMode?'Attendance':'Mark as'}</span><div class="ac-mode-options"><span class="${mode==='present'?'ac-active-present':''}">Present</span><label class="ac-switch-hit cursor-interaction"><input type="checkbox" class="ac-mode-switch cursor-interaction" role="switch" aria-label="Away marking mode" aria-describedby="ac-mode-help-${layout}-${noticeStyle}" ${mode==='away'?'checked':''} data-mode-switch></label><span class="${mode==='away'?'ac-active-away':''}">Away</span></div></div>
+  <div class="ac-guest-tools"><button type="button" class="ac-button cursor-interaction" data-action="guest-mode" aria-pressed="${guestMode}">${icon('user-round-plus')}Guests</button>${guestMode?`<button type="button" class="ac-button cursor-interaction" data-action="guest-clear" aria-pressed="${guestCount===0}">Remove</button><div class="ac-guest-stepper" role="group" aria-label="Guests per date"><button type="button" class="ac-button cursor-interaction" data-action="guest-less" aria-label="Fewer guests" ${guestCount===0?'disabled':''}>${icon('minus')}</button><output aria-live="polite" aria-label="Guest count">${guestCount}</output><button type="button" class="ac-button cursor-interaction" data-action="guest-more" aria-label="More guests" ${guestCount===99?'disabled':''}>${icon('plus')}</button></div>`:''}</div>
+  <p class="ac-mode-help" id="ac-mode-help-${layout}-${noticeStyle}" aria-live="polite">${guestMode?(guestCount?'Tap or drag dates to set '+guestCount+' '+(guestCount===1?'guest':'guests')+'. Tap again to remove.':'Tap or drag dates to remove guests.')+' Overnight stays use the starting date.':'Tap to mark '+(mode==='away'?'Away':'Present')+'; tap again to unselect. Drag to mark or clear a range.'}</p>${calendarWorkspace()}<div class="ac-legend" aria-label="Calendar legend"><span class="ac-present-key">${icon('check')}Present</span><span class="ac-away-key">${icon('minus')}Away</span><span>${icon('circle-dashed')}Unconfirmed</span>${guestMode||guestTotal()?'<span>+N Guests</span>':''}</div>
+  <div class="ac-fill-row"><button type="button" class="ac-button cursor-interaction" data-action="fill-unknown" ${s.unknown&&!guestMode?'':'disabled'}>Fill unconfirmed</button><button type="button" class="ac-button cursor-interaction" data-action="undo" ${d.history.length?'':'disabled'}>${icon('undo-2')}Undo</button></div>${changed&&!own?`<label class="ac-reason">Reason for owner entry<textarea name="reason" data-attendance-draft="${key()}" placeholder="For example, dates checked with ${escape(person().name)}" required>${escape(d.reason)}</textarea></label>`:''}<div class="ac-error" role="alert">${escape(error)}</div><div class="ac-save"><div><strong>${changed?changed+' '+(changed===1?'day':'days')+' changed':'No changes'}</strong><small>${guestMode?'Guest counts keep attendance unchanged':'Earlier blanks fill as Present'}</small></div><button type="button" class="ac-button ac-primary cursor-interaction" data-action="save" ${changed?'':'disabled'}>${changed?'Save '+changed+' '+(changed===1?'day':'days'):'Save attendance'}</button></div>`;
+  if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});
+ }
+ function requiredDates(member){const required=new Set();for(const bill of pendingBills)if(bill.method!=='fixed'&&bill.participants.includes(member.id))for(const day of days(bill.start,bill.end))if(day>=member.start&&(!member.end||day<=member.end))required.add(day);return [...required].sort();}
+ function blockers(){return people.map(member=>({member,missing:requiredDates(member).filter(day=>records[member.id][day]===undefined)})).filter(item=>item.missing.length);}
+ function dateGroups(all){const groups=[];for(const day of [...all].sort()){const last=groups.at(-1);if(last&&addDay(last.end,1)===day)last.end=day;else groups.push({start:day,end:day});}return groups;}
+ function missingLabel(all){return dateGroups(all).map(group=>group.start===group.end?short(group.start):short(group.start)+' – '+short(group.end)).join(', ');}
+ function taskRows(items=blockers()){return items.map(item=>`<button type="button" class="ac-task-row cursor-interaction" data-action="open-attendance" data-person="${item.member.id}" aria-label="Complete ${item.member.label} attendance, ${missingLabel(item.missing)}"><span><strong>${item.member.id===actorId?'Your attendance':item.member.name}</strong><small>${missingLabel(item.missing)} · ${item.missing.length} ${item.missing.length===1?'day':'days'} missing</small></span>${icon('chevron-right')}</button>`).join('');}
+ function historyChart(){return `<div class="ac-history-heading"><h2>Cost history</h2></div><div class="ac-history-viewport" id="ac-history-viewport-${noticeStyle}" aria-label="Swipe cost history"><div class="ac-history-chart"><svg class="ac-history" role="img" aria-label="Sample household cost history"></svg><div class="ac-history-controls" role="group" aria-label="Choose cost period">${costHistory.map((entry,index)=>`<button type="button" class="ac-history-period cursor-interaction" data-action="select-history" data-index="${index}" aria-pressed="${index===historyIndex}" aria-controls="ac-cost-breakdown-${noticeStyle}" aria-label="${entry.label}, ${money(historyTotal(index))}, show cost breakdown" data-tooltip="${entry.label} · ${money(historyTotal(index))}"><span class="ac-history-caption">${entry.label}<strong>${money(historyTotal(index))}</strong></span></button>`).join('')}</div></div></div><input class="ac-history-scrollbar cursor-interaction" type="range" min="0" max="100" step="any" value="100" aria-label="Scroll cost history" aria-controls="ac-history-viewport-${noticeStyle}">`;}
+ function costSummary(){const total=historyTotal(historyIndex),previous=historyIndex?historyTotal(historyIndex-1):null,difference=previous?((total-previous)/previous*100):0;return `<p class="ac-cost-label">Total household costs<span class="ac-cost-period">${costHistory[historyIndex].label}</span></p><div class="ac-cost-value">${money(total)}<small>SGD</small></div><p class="ac-cost-comparison">${previous?`${Math.abs(difference).toFixed(1)}% ${difference>0?'higher':difference<0?'lower':'change'} ${difference===0?'from':'than'} ${costHistory[historyIndex-1].label}`:'First recorded period'}</p>`;}
+ function updateHistoryDetails(){const summary=main.querySelector('[data-cost-summary]'),breakdown=main.querySelector('.ac-breakdown');if(!summary||!breakdown)return;summary.innerHTML=costSummary();breakdown.outerHTML=costBreakdown();for(const button of main.querySelectorAll('.ac-history-period'))button.setAttribute('aria-pressed',String(Number(button.dataset.index)===historyIndex));for(const dot of main.querySelectorAll('[data-history-dot]'))dot.setAttribute('r',Number(dot.dataset.historyDot)===historyIndex?'5':'3.5');}
+ function selectHistory(index){if(!Number.isInteger(index)||index<0||index>=costHistory.length)return;historyIndex=index;historyClickTarget=index;updateHistoryDetails();if(historyViewport){const max=historyViewport.scrollWidth-historyViewport.clientWidth;historyViewport.scrollTo({left:index/Math.max(1,costHistory.length-1)*max,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}remember();}
+ function mountHistory(){historyViewport=main.querySelector('.ac-history-viewport');if(!historyViewport)return;const viewport=historyViewport,track=viewport.querySelector('.ac-history-chart'),svg=viewport.querySelector('.ac-history'),controls=viewport.querySelector('.ac-history-controls'),scrollbar=main.querySelector('.ac-history-scrollbar');let previousWidth=0,historyUserInput=false;
+  const syncScrollbar=()=>{const max=viewport.scrollWidth-viewport.clientWidth;scrollbar.hidden=max<=1;scrollbar.value=max>0?String(Math.max(0,Math.min(100,viewport.scrollLeft/max*100))):'0';scrollbar.style.setProperty('--ac-scroll-thumb',Math.max(32,viewport.clientWidth*viewport.clientWidth/Math.max(1,viewport.scrollWidth))+'px');scrollbar.setAttribute('aria-valuetext',costHistory[historyIndex].label+(historyIndex===costHistory.length-1?', latest period':historyIndex===0?', oldest period':''));};
+  const measure=()=>{const width=viewport.clientWidth;if(!width||width===previousWidth)return;previousWidth=width;const count=costHistory.length,slots=count>4?3.65:Math.min(4,count),cell=(width-4*(Math.ceil(slots)-1))/slots,pitch=cell+4,trackWidth=count*cell+4*(count-1),values=costHistory.map((entry,index)=>historyTotal(index)),low=Math.min(...values),span=Math.max(Math.max(...values)-low,1000),points=values.map((value,index)=>({x:cell/2+pitch*index,y:90-(value-low)/span*65}));track.style.width=trackWidth+'px';controls.style.gridTemplateColumns=`repeat(${count},minmax(0,1fr))`;svg.setAttribute('viewBox',`0 0 ${trackWidth} 105`);svg.innerHTML=`<polyline points="${points.map(point=>point.x+','+point.y).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5"/>${points.map((point,index)=>`<circle data-history-dot="${index}" cx="${point.x}" cy="${point.y}" r="${index===historyIndex?'5':'3.5'}" fill="currentColor"/>`).join('')}`;viewport.scrollLeft=historyIndex/Math.max(1,count-1)*(trackWidth-width);syncScrollbar();};
+  viewport.addEventListener('scroll',()=>{const max=viewport.scrollWidth-viewport.clientWidth,index=historyClickTarget??(max>0?Math.round(viewport.scrollLeft/max*(costHistory.length-1)):historyIndex);if(index!==historyIndex){historyIndex=Math.max(0,Math.min(costHistory.length-1,index));updateHistoryDetails();}syncScrollbar();clearTimeout(historySettleTimer);historySettleTimer=setTimeout(()=>{historyClickTarget=null;if(historyUserInput){historyUserInput=false;remember();}},160);},{passive:true});
+  scrollbar.addEventListener('input',()=>{historyUserInput=true;historyClickTarget=null;viewport.scrollLeft=Number(scrollbar.value)/100*(viewport.scrollWidth-viewport.clientWidth);});
+  scrollbar.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const index=event.key==='Home'?0:event.key==='End'?costHistory.length-1:Math.max(0,Math.min(costHistory.length-1,historyIndex+(event.key==='ArrowLeft'?-1:1)));historyUserInput=true;historyClickTarget=null;scrollbar.value=String(index/Math.max(1,costHistory.length-1)*100);viewport.scrollLeft=Number(scrollbar.value)/100*(viewport.scrollWidth-viewport.clientWidth);});
+  viewport.addEventListener('pointerdown',event=>{historyUserInput=true;historyClickTarget=null;if(event.pointerType==='mouse'&&event.button===0)historyMouseDrag={pointerId:event.pointerId,x:event.clientX,y:event.clientY,scroll:viewport.scrollLeft,moved:false};});
+  viewport.addEventListener('pointermove',event=>{const drag=historyMouseDrag;if(!drag||drag.pointerId!==event.pointerId)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;if(!drag.moved&&Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){drag.moved=true;viewport.setPointerCapture(event.pointerId);}if(drag.moved){event.preventDefault();viewport.scrollLeft=drag.scroll-dx;}});
+  const endDrag=event=>{const drag=historyMouseDrag;if(!drag||drag.pointerId!==event.pointerId)return;if(drag.moved)suppressHistoryClickUntil=performance.now()+650;historyMouseDrag=null;if(viewport.hasPointerCapture(event.pointerId))viewport.releasePointerCapture(event.pointerId);};
+  viewport.addEventListener('wheel',()=>{historyUserInput=true;},{passive:true});viewport.addEventListener('keydown',()=>{historyUserInput=true;});viewport.addEventListener('pointerup',endDrag);viewport.addEventListener('pointercancel',endDrag);measure();historyObserver=new ResizeObserver(measure);historyObserver.observe(viewport);
+ }
+ function costBreakdown(){const entry=costHistory[historyIndex],total=historyTotal(historyIndex),raw=entry.amounts.map(value=>total?value/total*100:0),shares=raw.map(Math.floor),remaining=total?100-shares.reduce((sum,value)=>sum+value,0):0,rank=raw.map((value,index)=>({index,remainder:value-shares[index]})).sort((a,b)=>b.remainder-a.remainder);for(let i=0;i<remaining;i++)shares[rank[i].index]++;return `<section class="ac-breakdown" id="ac-cost-breakdown-${noticeStyle}" aria-label="Cost breakdown for ${entry.label}" aria-live="polite"><div class="ac-breakdown-heading"><h2>Cost breakdown</h2><span>${entry.label}</span></div><div class="ac-breakdown-stack" aria-hidden="true">${costCategories.map((category,index)=>`<span style="width:${raw[index]}%;background:var(${category.color})"></span>`).join('')}</div><ul class="ac-breakdown-list">${costCategories.map((category,index)=>`<li class="ac-breakdown-row" data-category="${category.name}" data-cents="${entry.amounts[index]}"><span class="ac-breakdown-category"><span class="ac-breakdown-dot" style="background:var(${category.color})" aria-hidden="true"></span>${category.name}</span><span class="ac-breakdown-values"><strong>${entry.missing?.includes(category.name)?'Not recorded':entry.notDue?.includes(category.name)?'Not due':money(entry.amounts[index])}</strong><small>${shares[index]}%</small></span></li>`).join('')}</ul></section>`;}
+ function renderOverview(){if(!costHistory.length)return '<h1>Overview</h1><h2>No bills yet</h2><p class="ac-review-intro">Your cost history and breakdown will appear here after you add bills.</p><button type="button" class="ac-button ac-primary ac-review-button cursor-interaction" data-action="first-bill">'+icon('plus')+'Add first bill</button>';return `<h1>Overview</h1><section class="ac-cost"><div data-cost-summary aria-live="polite">${costSummary()}</div>${historyChart()}${costBreakdown()}</section><button type="button" class="ac-button ac-review-button cursor-interaction" data-action="view-page" data-page="review">${icon('file-check-2')}Review settlement</button>`;}
+ function openNotifications(){cancelDateGesture(false);captureReason();window.ownerMobilePayments?.captureDraft?.();if(modal)closeDialog();window.ownerMobileNotifications?.open();}
+ function renderPayments(){return window.ownerMobilePayments?.render()||'<h1>Payments</h1>';}
+ function render(){calendarMonth=clampMonth(calendarMonth);attendanceMonthStrip?.destroy();attendanceMonthStrip=null;historyObserver?.disconnect();historyObserver=null;historyViewport=null;historyMouseDrag=null;historyClickTarget=null;clearTimeout(historySettleTimer);if(page==='attendance'){renderAttendance();mountAttendanceMonths();}else main.innerHTML=page==='payments'?renderPayments():page==='settings'?(window.ownerMobileSettings?.render()||'<h1>Settings</h1>'):page==='rules'?(window.ownerMobileRules?.render()||'<h1>Household rules</h1>'):page==='people'?(window.ownerMobilePeople?.render()||'<h1>People &amp; rooms</h1>'):renderOverview();if(page==='overview')mountHistory();if(page==='payments')window.ownerMobilePayments?.mount(main);if(page==='settings')window.ownerMobileSettings?.mount(main);if(page==='rules')window.ownerMobileRules?.mount(main);if(page==='people')window.ownerMobilePeople?.mount(main);for(const item of root.querySelectorAll('[data-nav-page]')){if(item.dataset.navPage===(page==='review'?'bills':page))item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');}if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});}
+ function goPage(target){if(target==='review')return navigateOwner('bills',{review:true,period:costHistory[historyIndex]?.key});return navigateOwner(target);}
+ function openAttendance(id){cancelDateGesture(false);captureReason();if(modal){layer.hidden=true;content.inert=false;modal=null;}const item=blockers().find(entry=>entry.member.id===id)||blockers()[0];if(item){selectedPerson=item.member.id;calendarMonth=clampMonth(item.missing[0].slice(0,7));}page='attendance';notice='';error='';render();remember();}
+ function renderFocused(selector){render();const target=selector?main.querySelector(selector):null;(target&&!target.disabled?target:main.querySelector('[data-mode-switch]')||main.querySelector('[data-attendance-period-strip] .mp-slot[data-selected="true"] button'))?.focus({preventScroll:true});}
+ function changeMonth(value,focus='[data-attendance-period-strip] .mp-slot[data-selected="true"] button'){if(!allowedMonth(value))return;cancelDateGesture(false);captureReason();calendarMonth=value;const members=eligible();if(members.length&&!members.some(member=>member.id===selectedPerson))selectedPerson=members[0].id;notice='';error='';renderFocused(focus);remember();}
+ function paintPlan(base,targets,value,backfill=true){const editable=[...new Set(targets.filter(permitted))].sort(),next={...base};if(!editable.length)return next;const read=day=>Object.hasOwn(next,day)?next[day]:records[selectedPerson][day],assign=(day,present)=>{if(records[selectedPerson][day]===present)delete next[day];else next[day]=present;};if(backfill)for(const day of days(bounds(person()).start,addDay(editable[0],-1)))if(read(day)===undefined)assign(day,true);for(const day of editable)assign(day,value);return next;}
+ function differentEdits(a,b){return Object.keys({...a,...b}).some(day=>a[day]!==b[day]);}
+ function commitPaint(base,next,focus,field='edits'){const d=draft(),before={...draftSnapshot(d),[field]:{...base}};d[field]=next;if(differentEdits(base,next)){d.history.push(before);if(d.history.length>30)d.history.shift();notice='';error='';}renderFocused(focus);remember();}
+ function paint(targets,focus,backfill=true){captureReason();const base={...draft().edits};commitPaint(base,paintPlan(base,targets,mode==='present',backfill),focus);}
+ function clearDatePlan(base,day){const next={...base};if(records[selectedPerson][day]===undefined)delete next[day];else next[day]=null;return next;}
+ function clearDatesPlan(base,targets){return [...new Set(targets.filter(permitted))].reduce((next,day)=>clearDatePlan(next,day),{...base});}
+ function guestPlan(base,targets,count){const next={...base};for(const day of new Set(targets.filter(permitted))){if((guests[selectedPerson]?.[day]||0)===count)delete next[day];else next[day]=count;}return next;}
+ function tapDate(day){if(!permitted(day))return;captureReason();const field=marking==='guests'?'guestEdits':'edits',base={...draft()[field]},next=marking==='guests'?guestPlan(base,[day],guestState(day)===guestCount?0:guestCount):state(day)===(mode==='present')?clearDatePlan(base,day):paintPlan(base,[day],mode==='present');commitPaint(base,next,'[data-date="'+day+'"]',field);}
+ function hitDate(event){const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest('.ac-day');return cell&&root.contains(cell)&&!cell.disabled&&permitted(cell.dataset.date)?cell.dataset.date:null;}
+ function previewGesture(end){const gesture=dateGesture;if(!gesture)return;gesture.end=end;const from=gesture.start<end?gesture.start:end,through=gesture.start>end?gesture.start:end,targets=days(from,through);gesture.draft[gesture.field]=gesture.field==='guestEdits'?guestPlan(gesture.base,targets,gesture.toggleOff?0:gesture.count):gesture.toggleOff?clearDatesPlan(gesture.base,targets):paintPlan(gesture.base,targets,gesture.present);let iconsChanged=false;for(const cell of main.querySelectorAll('.ac-day:not(:disabled)')){const day=cell.dataset.date,value=state(day),count=guestState(day),name=value===true?'present':value===false?'away':'unknown';if(cell.dataset.state!==name){cell.dataset.state=name;cell.querySelector('.ac-day-status').innerHTML=statusIcon(value);iconsChanged=true;}cell.dataset.guests=String(count);cell.querySelector('.ac-day-guests').textContent=count?'+'+count:'';cell.dataset.edited=String(Object.hasOwn(gesture.draft.edits,day)||Object.hasOwn(gesture.draft.guestEdits,day));cell.setAttribute('aria-label',dayLabel(day));}const summaryNode=main.querySelector('.ac-counts');if(summaryNode)summaryNode.textContent=attendanceCounts(true);if(iconsChanged&&globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});}
+ function releaseDateCapture(gesture){try{if(gesture.grid.hasPointerCapture(gesture.pointerId))gesture.grid.releasePointerCapture(gesture.pointerId);}catch{}}
+ function cancelDateGesture(redraw=true){if(!dateGesture)return;const gesture=dateGesture;dateGesture=null;gesture.draft[gesture.field]=gesture.base;releaseDateCapture(gesture);suppressDateClickUntil=performance.now()+650;if(redraw)renderFocused(marking==='guests'?'[data-action="guest-mode"]':'[data-mode-switch]');}
+ function finishDateGesture(event){if(!dateGesture||event.pointerId!==dateGesture.pointerId)return;const endpoint=hitDate(event);if(endpoint)previewGesture(endpoint);const gesture=dateGesture,next={...gesture.draft[gesture.field]};dateGesture=null;releaseDateCapture(gesture);suppressDateClickUntil=performance.now()+650;commitPaint(gesture.base,next,'[data-date="'+gesture.end+'"]',gesture.field);}
+ function save(){
+  captureReason();const d=draft(),changed=changedDates(d),attendanceChanged=Object.keys(d.edits).filter(permitted).sort(),guestChanged=Object.keys(d.guestEdits).filter(permitted).sort();error='';if(!changed.length)return;
+  if(selectedPerson!==actorId&&!d.reason.trim()){error='Add a reason for saving another resident’s attendance.';renderFocused('[name="reason"]');return;}
+  if(guestChanged.some(day=>!validGuestCount(d.guestEdits[day]))){error='Use a whole guest count from 0 to 99.';render();return;}
+  const amendment=attendanceChanged.some(day=>records[selectedPerson][day]!==undefined)||guestChanged.length>0,affectsPublished=changed.some(day=>publishedPeriods.some(period=>day>=period.start&&day<=period.end)),clearedDates=attendanceChanged.filter(day=>d.edits[day]===null),groups=[];
+  for(const day of attendanceChanged.filter(day=>typeof d.edits[day]==='boolean')){const last=groups.at(-1);if(last&&addDay(last.end,1)===day)last.end=day;else groups.push({start:day,end:day});}
+  for(const group of groups)group.absentDates=days(group.start,group.end).filter(day=>d.edits[day]===false);
+  const guestChanges=guestChanged.map(day=>({date:day,before:guests[selectedPerson]?.[day]||0,after:d.guestEdits[day]}));
+  audit.push({resident:selectedPerson,reason:d.reason,groups,clearedDates,amendment,...(guestChanges.length?{guestChanges}:{})});
+  for(const day of attendanceChanged){if(d.edits[day]===null)delete records[selectedPerson][day];else records[selectedPerson][day]=d.edits[day];delete d.edits[day];}
+  guests[selectedPerson]||={};for(const day of guestChanged){if(d.guestEdits[day]===0)delete guests[selectedPerson][day];else guests[selectedPerson][day]=d.guestEdits[day];delete d.guestEdits[day];}
+  if(!Object.keys(d.edits).length&&!Object.keys(d.guestEdits).length)drafts.delete(key());else d.history=[];
+  notice=changed.length+' '+(changed.length===1?'day':'days')+' saved for '+person().name+'.';if(amendment&&selectedPerson!==actorId)notice+=' '+person().name+' is notified in this sample.';if(affectsPublished)notice+=' Published figures are retained; review financial changes in Bills.';
+  if(guestChanges.length)window.ownerMobileBills?.guestsChanged?.();render();remember();
+ }
+ function dialog(){captureReason();window.ownerMobileNotifications?.close({restoreFocus:false});modal=true;const households=window.ownerMobileHouseholds?.renderDrawer(root.id)||'',row=(label,name,target='')=>`<button type="button" class="ac-menu-item cursor-interaction" data-action="menu-item" data-label="${escape(label)}" ${target?'data-target="'+target+'"':''}>${icon(name)}${escape(label)}</button>`;layer.innerHTML=`<button type="button" class="ac-scrim cursor-interaction" data-action="close-dialog" aria-label="Close household menu"></button><aside class="ac-dialog" id="ac-household-drawer" role="dialog" aria-modal="true" aria-label="Household menu"><div class="ac-drawer-head"><div><strong>${households?'Households':'Household'}</strong><small>Owner view</small></div><button type="button" class="ac-icon ac-close cursor-interaction" data-action="close-dialog" aria-label="Close menu">${icon('x')}</button></div>${households}<nav class="ac-dialog-links" aria-label="Household pages">${row('People & rooms','users-round')}${row('Household rules','sliders-horizontal')}${row('Settings','settings-2')}</nav><hr><div class="ac-dialog-links">${row('Notifications','bell')}${row('Account','circle-user-round')}${!window.ownerMobileHouseholds&&window.ownerMobileSetup?row(window.ownerMobileSetup.entryLabel(),'house-plus','setup'):''}</div><p class="ac-drawer-status" role="status"></p></aside>`;layer.hidden=false;content.inert=true;root.querySelector('[data-action="menu"]').setAttribute('aria-expanded','true');if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});layer.querySelector('.ac-close').focus({preventScroll:true});}
+ function closeDialog(){layer.hidden=true;content.inert=false;modal=null;const opener=root.querySelector('[data-action="menu"]');opener.setAttribute('aria-expanded','false');opener.focus({preventScroll:true});}
+ layer.addEventListener('click',event=>{const household=event.target.closest('[data-hw-action]');if(household){event.stopPropagation();if(household.dataset.hwAction!=='toggle')closeDialog();window.ownerMobileHouseholds?.handleAction(household.dataset.hwAction,household.dataset.hwId,household.dataset.hwContext);return;}const control=event.target.closest('[data-action="menu-item"]');if(control?.dataset.target==='setup'){event.stopPropagation();closeDialog();window.ownerMobileSetup?.open({fromHousehold:true});return;}const target=({'Settings':'settings','Household rules':'rules','People & rooms':'people'})[control?.dataset.label];if(target){event.stopPropagation();navigateOwner(target);}});
+ root.addEventListener('click',event=>{if(performance.now()<suppressClickUntil){event.preventDefault();return;}const control=event.target.closest('[data-action]');if(!control)return;const action=control.dataset.action;if(action==='attendance-review-back')return returnToAttendanceReview();if(action==='first-bill'){navigateOwner('bills');window.ownerMobileBills?.addBill?.();return;}if(action==='first-resident'){navigateOwner('people');main.querySelector('[data-pr-action=add-person]')?.click();return;}if(action==='date'&&((performance.now()<suppressDateClickUntil&&(event.detail>0||event.pointerType))||dateGesture)){event.preventDefault();return;}if(dateGesture&&action!=='date')cancelDateGesture(false);if(action==='select-history'){if(performance.now()<suppressHistoryClickUntil)return;selectHistory(Number(control.dataset.index));return;}if(action==='notifications')return openNotifications();if(action==='view-page')return goPage(control.dataset.page);if(action==='open-attendance')return openAttendance(control.dataset.person);if(action==='next-blocker')return openAttendance(blockers().find(item=>item.member.id===selectedPerson)?.member.id);if(action==='fill-required')return paint(requiredDates(person()).filter(day=>permitted(day)&&state(day)==null),'[data-action="fill-required"]',false);if(action==='publish'){if(blockers().length)return;settlementSnapshot=structuredClone({period:settlement,attendance:Object.fromEntries(people.map(member=>[member.id,Object.fromEntries(requiredDates(member).map(day=>[day,records[member.id][day]]))]))});settlementPublished=true;publishedPeriods.push({start:settlement.start,end:settlement.end});notice='Settlement published in this sample.';render();remember();return;}if(action==='previous-month'||action==='next-month')return changeMonth(shiftMonth(calendarMonth,action==='next-month'?1:-1),'[data-action="'+action+'"]');if(action==='resident'){captureReason();selectedPerson=control.dataset.person;notice='';error='';renderFocused('[data-action="resident"][data-person="'+selectedPerson+'"]');remember();return;}if(action==='date')return tapDate(control.dataset.date);if(['guest-mode','guest-more','guest-less','guest-clear'].includes(action)){captureReason();if(action==='guest-mode')marking=marking==='guests'?'attendance':'guests';else{marking='guests';guestCount=action==='guest-clear'?0:Math.max(0,Math.min(99,guestCount+(action==='guest-more'?1:-1)));}notice='';error='';renderFocused('[data-action="'+action+'"]');remember();return;}if(action==='fill-unknown'){if(marking==='guests')return;const limits=bounds(person());return paint(days(limits.start,limits.end).filter(day=>state(day)==null),'[data-action="fill-unknown"]',false);}if(action==='undo'){captureReason();const d=draft(),previous=d.history.pop();if(previous){d.edits=previous.edits||previous;d.guestEdits=previous.guestEdits||{};error='';notice='';renderFocused('[data-action="undo"]');remember();}return;}if(action==='save')return save();if(action==='menu')return dialog();if(action==='close-dialog')return closeDialog();if(action==='menu-item'){if(control.dataset.label==='Notifications')return openNotifications();layer.querySelector('.ac-drawer-status').textContent=control.dataset.label+' design comes next.';}});
+ root.addEventListener('change',event=>{if(event.target.matches('[data-resident-picker]')){cancelDateGesture(false);captureReason();selectedPerson=event.target.value;notice='';error='';renderFocused('[data-resident-picker]');remember();return;}if(event.target.matches('[data-mode-switch]')){cancelDateGesture(false);captureReason();mode=event.target.checked?'away':'present';marking='attendance';renderFocused('[data-mode-switch]');remember();}});
+ root.addEventListener('input',event=>{if(event.target.matches('[name="reason"]')){const entry=drafts.get(event.target.dataset.attendanceDraft);if(entry)entry.reason=event.target.value;}});
+ root.addEventListener('keydown',event=>{if(dateGesture&&event.key==='Escape'){event.preventDefault();cancelDateGesture();return;}if(modal){if(event.key==='Escape'){event.preventDefault();closeDialog();return;}if(event.key==='Tab'){const buttons=[...layer.querySelector('.ac-dialog').querySelectorAll('button')],first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}return;}if(event.target.matches('.ac-day')&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();const delta=event.key==='ArrowLeft'?-1:event.key==='ArrowRight'?1:event.key==='ArrowUp'?-7:7,target=main.querySelector('[data-date="'+addDay(event.target.dataset.date,delta)+'"]');if(target&&!target.disabled)target.focus({preventScroll:true});}});
+ root.addEventListener('pointerdown',event=>{const cell=event.target.closest('.ac-day');if(cell&&!cell.disabled&&event.isPrimary&&event.button===0){cancelDateGesture(false);captureReason();const grid=cell.closest('.ac-days'),field=marking==='guests'?'guestEdits':'edits';dateGesture={pointerId:event.pointerId,start:cell.dataset.date,end:cell.dataset.date,present:mode==='present',count:guestCount,field,toggleOff:marking==='guests'?(guestCount===0||guestState(cell.dataset.date)===guestCount):state(cell.dataset.date)===(mode==='present'),base:{...draft()[field]},draft:draft(),grid};event.preventDefault();try{grid.setPointerCapture(event.pointerId);}catch{}previewGesture(cell.dataset.date);return;}});
+ root.addEventListener('pointermove',event=>{if(dateGesture&&event.pointerId===dateGesture.pointerId){const endpoint=hitDate(event);if(endpoint&&endpoint!==dateGesture.end)previewGesture(endpoint);}});
+ root.addEventListener('pointerup',event=>{if(dateGesture&&event.pointerId===dateGesture.pointerId)finishDateGesture(event);});
+ root.addEventListener('pointercancel',event=>{if(dateGesture&&event.pointerId===dateGesture.pointerId)cancelDateGesture();});
+ root.addEventListener('lostpointercapture',event=>{if(dateGesture&&event.pointerId===dateGesture.pointerId)cancelDateGesture();});
+ window.addEventListener('openai:set_globals',event=>{const model=event.detail?.globals?.widgetState?.modelContent,next=model?.attendance||model;if(next?.attendanceCalendarVersion!==2||(next.layout&&next.layout!==layout)||(next.noticeStyle&&next.noticeStyle!==noticeStyle))return;const restored=restoreAttendance(next);const targetMonth=validMonth(next.month)?clampMonth(next.month):clampMonth(calendarMonth),members=eligible(targetMonth),targetPerson=members.some(member=>member.id===next.resident)?next.resident:members.some(member=>member.id===selectedPerson)?selectedPerson:members[0]?.id||selectedPerson,targetMode=['present','away'].includes(next.mode)?next.mode:mode,targetMarking=['attendance','guests'].includes(next.marking)?next.marking:marking,targetGuestCount=validGuestCount(next.guestCount)?next.guestCount:guestCount,targetHistory=historyIndex;restoredResident=next.resident&&!members.some(member=>member.id===next.resident)?next.resident:null;if(targetMonth!==calendarMonth||targetPerson!==selectedPerson||targetMode!==mode||targetMarking!==marking||targetGuestCount!==guestCount||targetHistory!==historyIndex||restored){cancelDateGesture(false);captureReason();calendarMonth=targetMonth;selectedPerson=targetPerson;mode=targetMode;marking=targetMarking;guestCount=targetGuestCount;historyIndex=targetHistory;notice='';error='';render();}});
+ function scopedDates(member,scopes){const result=new Set(),memberIndex=members.findIndex(item=>item.id===member.id);for(const scope of scopes||[]){if(!scope.participants?.some(id=>id===memberIndex||id===member.id))continue;for(const day of days(scope.start,scope.end))if(day>=member.start&&(!member.end||day<=member.end))result.add(day);}return [...result].sort();}
+ function scopedBlockers(scopes){return people.map(member=>({id:member.id,label:member.label,missing:scopedDates(member,scopes).filter(day=>records[member.id][day]===undefined)})).filter(item=>item.missing.length);}
+ function navigateOwner(target,options={}){if(window.ownerMobileHouseholds?.isActiveRoot?.(collection.id)===false)return false;if(target==='notifications')return openNotifications();if(!['overview','bills','attendance','payments','settings','rules','people'].includes(target))return;if(target!=='rules'||!options.rulesReview)window.ownerMobileRules?.clearReviewOrigin?.();attendanceReturn=target==='attendance'?(options.attendanceOrigin||null):null;window.ownerMobileNotifications?.close({restoreFocus:false});cancelDateGesture(false);captureReason();window.ownerMobilePayments?.suspend();window.ownerMobileSettings?.suspend();window.ownerMobileRules?.suspend();window.ownerMobilePeople?.suspend();if(modal)closeDialog();window.ownerMobileBills?.suspend();const billsRoot=document.getElementById('owner-bills-proposal');collection.hidden=target==='bills';if(billsRoot)billsRoot.hidden=target!=='bills';combinedState.page=target;if(target==='bills'){if(!options.resume){if(options.period)window.ownerMobileBills?.choosePeriod(options.period);window.ownerMobileBills?.show({review:!!options.review});}}else{page=target;if(page==='overview')historyIndex=costHistory.length-1;notice='';error='';render();}if(!options.silent)remember();}
+ function openScopedAttendance(id,firstDate,options={}){cancelDateGesture(false);captureReason();if(people.some(member=>member.id===id))selectedPerson=id;if(firstDate&&validMonth(firstDate.slice(0,7)))calendarMonth=clampMonth(firstDate.slice(0,7));navigateOwner('attendance',{attendanceOrigin:options.review&&typeof options.returnTo==='function'?{returnTo:options.returnTo}:null});}
+ function openRulesReview(category,options={}){if(!window.ownerMobileRules?.openCategory)return false;const returnTo=typeof options.returnTo==='function'?()=>{navigateOwner('bills',{resume:true,silent:true});options.returnTo();remember();}:null;if(navigateOwner('rules',{rulesReview:true})===false)return false;return window.ownerMobileRules.openCategory(category,{...options,returnTo});}
+ function syncBills(summary){if(!summary?.periods)return;const recorded=app.empty?new Set((window.ownerMobileBills?.getExportData?.()||[]).filter(p=>p.invoices?.length||Object.keys(p.notDue||{}).length).map(p=>p.key)):null;if(recorded)for(let i=costHistory.length-1;i>=0;i--)if(!recorded.has(costHistory[i].key))costHistory.splice(i,1);const selectedKey=costHistory[historyIndex]?.key,maxMonth=window.ownerMobilePeriodStrip.bounds().maxMonth;for(let i=costHistory.length-1;i>=0;i--)if((costHistory[i].end?.slice(0,7)||costHistory[i].key.replace(/^sample-/,''))>maxMonth)costHistory.splice(i,1);for(const period of summary.periods){if(recorded&&!recorded.has(period.key)||period.end.slice(0,7)>maxMonth)continue;let entry=costHistory.find(item=>item.key===period.key);if(!entry){entry={key:period.key};costHistory.push(entry);}Object.assign(entry,{label:period.label,start:period.start,end:period.end,amounts:[...period.amounts],notDue:[...period.notDue],missing:[...period.missing]});}const selected=selectedKey?costHistory.findIndex(item=>item.key===selectedKey):-1;historyIndex=selected>=0?selected:Math.max(0,costHistory.length-1);const ranges=window.ownerMobileBills?.getPublishedRanges?.();if(ranges)publishedPeriods.splice(0,publishedPeriods.length,...ranges);if(!collection.hidden&&page==='overview')render();}
+ window.ownerMobilePreview={
+  navigate:navigateOwner,
+  suspendHousehold(){cancelDateGesture(false);captureReason();window.ownerMobileNotifications?.close({restoreFocus:false});window.ownerMobilePayments?.deactivateHousehold?.();window.ownerMobileSettings?.suspend();window.ownerMobileRules?.suspend();window.ownerMobilePeople?.suspend();window.ownerMobileBills?.suspend();if(modal)closeDialog();},
+  openAttendance:openScopedAttendance,
+  openRulesReview,
+  openNotifications,
+  openPayment(id){navigateOwner('payments');return window.ownerMobilePayments?.openPayment(id);},
+  setAppearance(value){const scheme=['light','dark'].includes(value)?value:'';root.style.colorScheme=scheme;const billsRoot=document.getElementById('owner-bills-proposal');if(billsRoot)billsRoot.style.colorScheme=scheme;},
+  getExportData(){return structuredClone({formatVersion:1,sample:true,household:{name:app.name||'Household',currency:'SGD',timeZone:'Asia/Singapore'},people:members,periods:window.ownerMobileBills?.getExportData?.()||[],attendance:{records,guests,audit},payments:window.ownerMobilePayments?.getExportData?.()||{records:[],context:{periods:[]}},preferences:window.ownerMobileSettings?.getState?.()||null,householdRules:window.ownerMobileRules?.getState?.()||null,peopleRooms:window.ownerMobilePeople?.getState?.()||null});},
+  getAttendanceBlockers:scopedBlockers,
+  getSavedAttendance(){return structuredClone(records);},
+  getSavedGuests(){return structuredClone(guests);},
+  getGuestSnapshot(start,end,ids=people.map(member=>member.id)){const selected=new Set(ids.map(id=>typeof id==='number'?members[id]?.id:id));return Object.fromEntries(people.filter(member=>selected.has(member.id)).map(member=>[member.id,Object.fromEntries(Object.entries(guests[member.id]||{}).filter(([day])=>day>=start&&day<=end&&day>=member.start&&(!member.end||day<=member.end)))]));},
+  getAttendanceSnapshot(scopes){if(scopedBlockers(scopes).length)return null;return {scopes:structuredClone(scopes),people:people.map(member=>({id:member.id,dates:Object.fromEntries(scopedDates(member,scopes).map(day=>[day,records[member.id][day]]))}))};},
+  billsChanged:syncBills,
+  peopleChanged,
+  getRosterMembers(){return structuredClone(members);},
+  getRosterPeople(){return structuredClone(people);},
+  getActorId(){return actorId;},
+  inspectAttendance(){return structuredClone({people,members,records,guests,audit,drafts:[...drafts],resident:selectedPerson,month:calendarMonth,marking,guestCount,hasReviewOrigin:!!attendanceReturn});},
+  rememberSection,
+  getSettingsState(){return structuredClone(combinedState.settings);},
+  getRulesState(){return structuredClone(combinedState.householdRules);},
+  getPeopleState(){return structuredClone(combinedState.peopleRooms);},
+  getSetupState(){return structuredClone(combinedState.householdSetup);},
+  finish(){const currentPeople=window.ownerMobilePeople?.getState?.();if(currentPeople)peopleChanged(currentPeople);syncBills(window.ownerMobileBills.getSummary());navigateOwner('overview',{silent:true});}
+ };
+ collection.hidden=true;
+ render();
+ }
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+

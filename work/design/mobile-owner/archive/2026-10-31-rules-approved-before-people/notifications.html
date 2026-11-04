@@ -1,0 +1,103 @@
+<style>
+.ac-product .np-panel { --np-paper:var(--ac-paper); --np-ink:var(--ac-ink); --np-muted:var(--ac-muted); --np-line:var(--ac-line); --np-accent:var(--ac-accent); --np-soft:var(--ac-soft); --np-warn:var(--ac-warn); --np-warn-bg:var(--ac-warn-bg); --np-shadow:var(--ac-shadow); }
+#owner-bills-proposal .np-panel { --np-paper:var(--bp-paper); --np-ink:var(--bp-ink); --np-muted:var(--bp-muted); --np-line:var(--bp-line); --np-accent:var(--bp-accent); --np-soft:var(--bp-soft); --np-warn:var(--bp-warn); --np-warn-bg:var(--bp-warn-bg); --np-shadow:var(--bp-shadow); }
+:is(.ac-product,#owner-bills-proposal) .np-panel { position:absolute; top:72px; right:12px; z-index:30; width:calc(100% - 24px); max-width:340px; padding:0; border:1px solid var(--np-line); border-radius:15px; background:var(--np-paper); color:var(--np-ink); box-shadow:0 14px 40px var(--np-shadow); }
+:is(.ac-product,#owner-bills-proposal) .np-panel[hidden] { display:none !important; }
+:is(.ac-product,#owner-bills-proposal) .np-panel::before { content:""; position:absolute; top:-5px; right:20px; width:8px; height:8px; background:var(--np-paper); border-left:1px solid var(--np-line); border-top:1px solid var(--np-line); transform:rotate(45deg); }
+:is(.ac-product,#owner-bills-proposal) .np-header { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:58px; padding:6px 8px 6px 16px; border-bottom:1px solid var(--np-line); }
+:is(.ac-product,#owner-bills-proposal) .np-header h2 { margin:0; padding:0; font-size:17px; line-height:1.4; font-weight:500; }
+:is(.ac-product,#owner-bills-proposal) .np-close { width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:9px; background:transparent; color:var(--np-muted); }
+:is(.ac-product,#owner-bills-proposal) .np-close .lucide { width:18px; height:18px; }
+:is(.ac-product,#owner-bills-proposal) .np-list { padding:0; margin:0; list-style:none; }
+:is(.ac-product,#owner-bills-proposal) .np-row { width:100%; min-height:78px; display:grid; grid-template-columns:32px minmax(0,1fr) 14px; align-items:center; gap:10px; padding:13px 14px; border:0; border-bottom:1px solid var(--np-line); background:transparent; color:var(--np-ink); text-align:left; font:inherit; }
+:is(.ac-product,#owner-bills-proposal) .np-list>li:last-child .np-row { border-bottom:0; }
+:is(.ac-product,#owner-bills-proposal) .np-icon { width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:var(--np-soft); color:var(--np-accent); }
+:is(.ac-product,#owner-bills-proposal) .np-icon .lucide { width:17px; height:17px; }
+:is(.ac-product,#owner-bills-proposal) .np-row[data-kind="attendance"]:not([data-resolved="true"]) .np-icon { background:var(--np-warn-bg); color:var(--np-warn); }
+:is(.ac-product,#owner-bills-proposal) .np-copy { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+:is(.ac-product,#owner-bills-proposal) .np-copy strong { font-size:14px; line-height:1.4; font-weight:500; }
+:is(.ac-product,#owner-bills-proposal) .np-copy small { color:var(--np-muted); font-size:12px; line-height:1.45; }
+:is(.ac-product,#owner-bills-proposal) .np-end { display:flex; flex-direction:column; align-items:center; gap:9px; color:var(--np-muted); }
+:is(.ac-product,#owner-bills-proposal) .np-end .lucide { width:14px; height:14px; }
+:is(.ac-product,#owner-bills-proposal) .np-unread { width:6px; height:6px; border-radius:50%; background:var(--np-accent); }
+:is(.ac-product,#owner-bills-proposal) .np-row[data-read="true"] .np-unread { visibility:hidden; }
+:is(.ac-product,#owner-bills-proposal) .np-group-title { margin:14px 15px 5px; font-size:12px; line-height:1.45; color:var(--np-muted); font-weight:500; }
+:is(.ac-product,#owner-bills-proposal) .np-group-title.np-attention-title { color:var(--np-warn); }
+:is(.ac-product,#owner-bills-proposal) .np-panel[data-notification-style="grouped"] { max-width:384px; padding-bottom:9px; }
+:is(.ac-product,#owner-bills-proposal) .np-panel[data-notification-style="grouped"] .np-list { margin:0 10px; }
+:is(.ac-product,#owner-bills-proposal) .np-panel[data-notification-style="grouped"] .np-row { padding:11px 7px; min-height:74px; }
+:is(.ac-product,#owner-bills-proposal) .np-panel[data-notification-style="grouped"] .np-list.np-attention .np-row { padding:13px 10px; background:var(--np-warn-bg); border-radius:10px; border:0; }
+:is(.ac-product,#owner-bills-proposal) .np-panel[data-notification-style="preview"] { max-width:368px; }
+:is(.ac-product,#owner-bills-proposal) .np-panel[data-notification-style="preview"] .np-list { display:grid; gap:9px; padding:12px; }
+:is(.ac-product,#owner-bills-proposal) .np-panel[data-notification-style="preview"] .np-row { min-height:122px; padding:13px 11px; align-items:start; border:1px solid var(--np-line); border-radius:11px; }
+:is(.ac-product,#owner-bills-proposal) .np-preview-note { display:block; margin-top:3px; font-size:12px; line-height:1.45; color:var(--np-muted); }
+:is(.ac-product,#owner-bills-proposal) .np-action-label { display:inline-flex; align-items:center; gap:5px; margin-top:5px; color:var(--np-accent); font-size:12px; font-weight:500; }
+:is(.ac-product,#owner-bills-proposal) .np-action-label .lucide { width:13px; height:13px; }
+:is(.ac-product,#owner-bills-proposal) .np-empty { padding:24px 16px; margin:0; color:var(--np-muted); font-size:13px; }
+</style>
+<script>
+(() => {
+ const style='grouped';
+ const panelId='owner-notifications-panel';
+ const roots=[document.getElementById('owner-mobile-simple'),document.getElementById('owner-bills-proposal')].filter(Boolean);
+ const bells=roots.flatMap(root=>[...root.querySelectorAll('[data-action="notifications"]')]);
+ const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+ const money=value=>'$'+(value/100).toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const shortDate=value=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Singapore'}).format(new Date(value+'T12:00:00Z'));
+ const nextDay=value=>{const date=new Date(value+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+1);return date.toISOString().slice(0,10);};
+ const rangeLabel=(start,end)=>start===end?shortDate(start):start.slice(0,7)===end.slice(0,7)?Number(start.slice(-2))+'–'+shortDate(end):shortDate(start)+'–'+shortDate(end);
+ const missingLabel=values=>{const groups=[];for(const value of [...new Set(values)].sort()){const last=groups.at(-1);if(last&&nextDay(last.end)===value)last.end=value;else groups.push({start:value,end:value});}return groups.map(group=>rangeLabel(group.start,group.end)).join(', ');};
+ const read=new Set();
+ let events=null,panel=null,phone=null,opener=null,opened=false;
+ function context(){return window.ownerMobileBills?.getNotificationContext?.()||null;}
+ function seed(){
+  if(events!==null)return events;
+  const current=context();if(!current)return [];
+  const items=[],blockers=window.ownerMobilePreview?.getAttendanceBlockers?.(current.attendanceScopes||[])||[],attendance=blockers.find(item=>item.id==='jay')||blockers[0];
+  if(attendance?.missing.length){const days=attendance.missing.filter(value=>value.slice(0,7)<=window.ownerMobilePeriodStrip.bounds().maxMonth);if(days.length)items.push({id:'attendance-'+attendance.id,kind:'attendance',title:'Attendance reminder',detail:attendance.label+' · '+missingLabel(days),preview:days.length+' '+(days.length===1?'day was':'days were')+' unconfirmed for this settlement.',actionLabel:'Complete dates',icon:'calendar-check-2',target:{type:'attendance',person:attendance.id,firstDate:days[0]}});}
+  if(current.bill){const bill=current.bill;items.push({id:'bill-'+bill.invoiceId,kind:'bill',title:bill.category+' bill added',detail:bill.periodLabel+' · '+money(bill.cents),preview:'Bill covers '+rangeLabel(bill.start,bill.end)+'.',actionLabel:'Open bill',icon:'receipt-text',target:{type:'bill',periodKey:bill.periodKey,invoiceId:bill.invoiceId,category:bill.category}});}
+  if(current.settlement){const settlement=current.settlement;items.push({id:'settlement-'+settlement.periodKey,kind:'settlement',title:'Settlement published',detail:settlement.periodLabel+' · Version '+settlement.version,preview:'The published figures and payment instructions are ready.',actionLabel:'View settlement',icon:'file-check-2',target:{type:'settlement',periodKey:settlement.periodKey}});}
+  events=items;return events;
+ }
+ function getItems(){
+  const current=context(),blockers=current?window.ownerMobilePreview?.getAttendanceBlockers?.(current.attendanceScopes||[]):null;
+  return seed().map(item=>{const resolved=item.kind==='attendance'&&Array.isArray(blockers)&&!blockers.some(blocker=>blocker.id===item.target.person);return {...item,read:read.has(item.id),resolved,title:resolved?'Attendance completed':item.title,preview:resolved?'The required dates are now confirmed.':item.preview,actionLabel:resolved?'View dates':item.actionLabel,target:{...item.target}};});
+ }
+ function row(item){return `<li><button type="button" class="np-row cursor-interaction" data-notification-id="${escape(item.id)}" data-kind="${item.kind}" data-read="${item.read}" data-resolved="${item.resolved}" aria-label="${item.read?'':'Unread. '}${escape(item.title+'. '+item.detail+'. '+item.actionLabel)}"><span class="np-icon" aria-hidden="true">${icon(item.icon)}</span><span class="np-copy"><strong>${escape(item.title)}</strong><small>${escape(item.detail)}</small>${style==='preview'?`<span class="np-preview-note">${escape(item.preview)}</span><span class="np-action-label">${escape(item.actionLabel)}${icon('arrow-up-right')}</span>`:''}</span><span class="np-end" aria-hidden="true"><span class="np-unread"></span>${style==='preview'?'':icon('chevron-right')}</span></button></li>`;}
+ function render(){
+  if(!panel)return;
+  const items=getItems(),attention=items.filter(item=>item.kind==='attendance'&&!item.resolved),updates=items.filter(item=>item.kind!=='attendance'||item.resolved);
+  panel.innerHTML=`<header class="np-header"><h2>Notifications</h2><button type="button" class="np-close cursor-interaction" data-notification-close aria-label="Close notifications">${icon('x')}</button></header>${!items.length?'<p class="np-empty">No notifications yet.</p>':style==='grouped'?`${attention.length?'<h3 class="np-group-title np-attention-title">Needs attention</h3><ul class="np-list np-attention">'+attention.map(row).join('')+'</ul>':''}${updates.length?'<h3 class="np-group-title">Recent updates</h3><ul class="np-list">'+updates.map(row).join('')+'</ul>':''}`:'<ul class="np-list">'+items.map(row).join('')+'</ul>'}`;
+  if(globalThis.lucide)lucide.createIcons({attrs:{width:16,height:16}});
+ }
+ function activePhone(){const bills=document.getElementById('owner-bills-proposal');return bills&&!bills.hidden?bills.querySelector('.bp-phone'):document.getElementById('owner-mobile-simple')?.querySelector('.ac-phone');}
+ function visible(){return opened&&phone&&phone.getClientRects().length>0;}
+ function setExpanded(value){for(const bell of bells)bell.setAttribute('aria-expanded',String(value&&bell===opener));}
+ function close({restoreFocus=true}={}){if(!opened)return;opened=false;panel.hidden=true;setExpanded(false);if(restoreFocus&&opener?.getClientRects().length)opener.focus({preventScroll:true});}
+ function activate(id){
+  const item=getItems().find(entry=>entry.id===id);if(!item)return;
+  read.add(item.id);close({restoreFocus:false});
+  const target=item.target;
+  if(target.type==='attendance')window.ownerMobilePreview?.openAttendance?.(target.person,target.firstDate);
+  else if(target.type==='bill'){window.ownerMobilePreview?.navigate?.('bills');window.ownerMobileBills?.openInvoice?.({periodKey:target.periodKey,invoiceId:target.invoiceId,category:target.category});}
+  else if(target.type==='settlement'){window.ownerMobilePreview?.navigate?.('bills');window.ownerMobileBills?.openSettlement?.({periodKey:target.periodKey});}
+ }
+ function open({focus=true}={}){
+  const target=activePhone();if(!target)return;
+  if(opened&&phone===target){close({restoreFocus:focus});return;}
+  if(opened)close({restoreFocus:false});
+  phone=target;opener=phone.querySelector('[data-action="notifications"]');
+  if(!panel){panel=document.createElement('section');panel.id=panelId;panel.className='np-panel';panel.dataset.notificationStyle=style;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Notifications');panel.addEventListener('click',event=>{const closeControl=event.target.closest('[data-notification-close]');if(closeControl)return close();const item=event.target.closest('[data-notification-id]');if(item)activate(item.dataset.notificationId);});}
+  phone.append(panel);render();panel.hidden=false;opened=true;setExpanded(true);
+  if(focus)panel.querySelector('[data-notification-close]')?.focus({preventScroll:true});
+ }
+ for(const bell of bells){bell.setAttribute('aria-haspopup','dialog');bell.setAttribute('aria-controls',panelId);bell.setAttribute('aria-expanded','false');}
+ const dismissOutside=event=>{if(!visible()||!phone.contains(event.target)||panel.contains(event.target)||opener?.contains(event.target))return;close({restoreFocus:false});};
+ document.addEventListener('pointerdown',dismissOutside,true);
+ document.addEventListener('click',dismissOutside,true);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&visible()){event.preventDefault();event.stopPropagation();close();}},true);
+ document.addEventListener('focusin',event=>{if(!visible()||!phone.contains(event.target)||panel.contains(event.target)||opener?.contains(event.target))return;close({restoreFocus:false});});
+ window.ownerMobileNotifications={open,close,getItems,isOpen:()=>opened,getStyle:()=>style};
+})();
+</script>

@@ -1,0 +1,10 @@
+<script>
+(() => {
+ const preview=window.ownerMobileHouseholds.getActivePreview();
+ const root=document.getElementById(window.ownerMobileHouseholds.getActiveRootId());
+ preview.navigate('people',{silent:true});
+ root.querySelector('[data-action="menu"]').click();
+ const toggle=root.querySelector('[data-hw-action="toggle"]');
+ if(toggle?.getAttribute('aria-expanded')!=='true')toggle?.click();
+})();
+</script>

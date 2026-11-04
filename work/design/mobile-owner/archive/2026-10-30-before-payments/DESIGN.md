@@ -1,0 +1,147 @@
+# Owner mobile design decisions
+
+Last updated: 30 October 2026. This folder is the saved design source for the mobile owner experience. Continue from these files and decisions when changing the preview; earlier chat attachments are historical references.
+
+## Current files
+
+| File | Purpose |
+| --- | --- |
+| `period-strip.html` | Shared sliding period controls and persistent position bar for Bills and Attendance. |
+| `owner-shell.html` | Overview, Attendance, shared navigation and the integration with Bills. |
+| `bills.html` | The full approved compact Bills flow. |
+| `notifications.html` | Bell dropdown, sample notifications, deep links and the three notification layouts. |
+| `start.html` | Starts the combined preview. |
+| `owner-mobile.html` | Combined editable preview fragment, generated from the five source fragments. The current Compact notification style is provisional pending a choice. |
+| `index.html` | Standalone browser preview. |
+| `build-preview.cjs` | Rebuilds the combined and standalone previews from the saved sources. |
+| `verify-preview.cjs` | Checks the saved combined preview's navigation, drawer, attendance toggle and preserved Bills controls. |
+| `notification-options-layout.html`, `notification-options-start.html` | Source for the notification comparison carousel and initially open dropdowns. |
+| `notification-options.html`, `notification-options-preview.html` | Generated comparison of three complete, independently interactive app prototypes. |
+| `verify-notifications.cjs` | Checks all three dropdowns, exact deep links, draft preservation and mobile layout. |
+| `ARCHIVE.md` | Earlier designs, their status and exact archived copies. |
+
+Run `node work/design/mobile-owner/build-preview.cjs` from the repository root after changing the source fragments. Rebuild the outputs instead of editing generated copies independently.
+
+The build uses Node, Python and the installed Visualize renderer. If its installation moves, set `VISUALIZE_RENDERER` to the current skill's `scripts/render.py`; `PYTHON` can select a Python executable.
+
+The design is a local interactive prototype with sample data. Saving these files preserves the design and its decisions. It does not save real household records or make prototype entries durable across reloads. Production application and billing backend changes are separate work.
+
+## Keep these decisions
+
+- Design the owner experience first; the resident experience remains a separate view to design later.
+- Login lands on **Overview**. A review preview may initially open Bills to show the work being discussed.
+- Primary navigation is **Overview, Bills, Attendance, Payments**. There is no separate Split page; settlement review belongs to Bills.
+- The top-left menu **slides in from the left**, with People & rooms, Household rules, Settings, Notifications and Account. Do not replace it with a centered dialog. Use the same menu presentation across pages.
+- Keep a simple **notification bell at the top right** across pages. It opens a **dropdown/popover under the bell, never a separate Notifications page**. Each notification jumps directly to the relevant record or dates. Do not add an invented unread count to the bell.
+- Keep mobile actions visibly tappable, using native buttons, switches, date fields and dropdowns. Retain accessible labels, keyboard operation and useful touch targets.
+- Preserve accepted controls and flows when simplifying a screen. A reduced summary cannot replace an already designed page.
+- Period/month navigation uses the sliding strip and position bar only. **Do not add period dropdowns or dropdown chevrons.** The latest instruction supersedes the earlier decision to retain them inside selected chips. Other bill-entry dropdowns, such as category and payer, remain appropriate.
+- **Show no more than one calendar month into the future**, relative to today's month in **Asia/Singapore**. Clamp stale saved or linked attendance selections to that limit, reject out-of-range navigation, and filter future billing/history entries from the displayed selectors without deleting stored records. For example, on 30 October 2026 the last selectable calendar month is November 2026. Handle year rollover. This limits period navigation/creation, not the independently entered actual service dates of an individual bill.
+
+## Overview
+
+- Default chart measure: **total household costs**.
+- Keep the selected total, comparison, history chart and **cost breakdown immediately below history**.
+- Keep the compact month/period buttons shown with the history chart. The user explicitly likes this presentation.
+- **Swipe horizontally** to reach more history; do not add previous/next arrows to Overview. The chart and month buttons move together continuously in a shared horizontal strip, with native touch momentum and support for dragging with a mouse. Keep the selected total, comparison, chart selection and breakdown in sync without replacing the scrolling track mid-gesture.
+- **Always default to the latest available period** when opening/reloading Overview or returning to it from another page. An older saved selection must not override this default.
+- The current sample includes eight fictional periods, Feb–Mar through Sep–Oct 2026, to demonstrate reaching older history. Show about four period buttons at once. Every period must remain selectable by swiping as well as by tapping its button. Navigation is bounded by available history; it does not create bills or invent real household records.
+- **Approved swipe cue:** The user approved a partially visible neighbouring month plus a slim persistent position bar below the month strip, replacing the extra "Swipe months" caption. At the latest period an older month peeks in from the left; at the oldest period a newer month peeks in from the right. Use this pattern consistently on Overview, Bills and Attendance.
+- The position bar tracks the actual scroll offset. Its thumb width represents the visible portion of history. It can be dragged or tapped, and supports keyboard arrows and Home/End through a native range control with a 44px hit area. Hide it when there is no horizontal overflow. Keep chart, selection, totals and breakdown synchronized.
+- Break down Electricity, Water, Gas, Refuse and Internet, with matching category colors, amounts and shares. Totals must reconcile.
+- Use the same saved bill amounts as Bills. Distinguish a bill not yet recorded from a bill explicitly marked not due; do not invent a zero-value bill.
+- Retain the shortcut to settlement review.
+
+## Bills
+
+The user chose **Compact toolbar**. Restore and preserve the full flow from `bills.html`; do not substitute a read-only category summary.
+
+- **Add bill** is the primary button in the Bills heading.
+- Period selection uses the approved **sliding month strip, peeking neighbours and persistent position bar**, replacing the old previous/next arrow pair. Every chip is a normal selectable button with its short label and year. **No period dropdown or chevron remains.** Show exact dates beneath the strip/bar, such as **16 Sep–15 Oct 2026**.
+- Swiping and the bar navigate only existing allowed periods. They must not silently create a new one.
+- Put **Add next period** as a secondary outlined button in the exact-date caption row beneath the strip, separate from the primary **Add bill** header action. It opens the same compact date dialog with an explicit **Create period** action.
+- Offer creation only when the suggested closing month is within next month's limit. Once the latest allowed period exists, hide the creation action. Bound the dialog's date inputs and validate the limit in the save handler as well, so changing HTML attributes cannot bypass it. Do not delete any existing future records; keep them outside the currently available navigation range.
+- Suggest the next period from the previous period: start one day after its end and carry its closing day into the next month. Clamp short months and preserve month-end behavior.
+- Adding a bill allows its own service start/end dates. For the same category, suggest start = previous bill end + one day and carry the previous closing day into the selected bill month. The user chose the **previous closing day**, not automatic calendar month-end. Preserve manually entered dates.
+- If there is no usable prior bill, offer an explicit fallback to the selected billing-period dates. If prior bill ranges are ambiguous, let the owner choose a source or enter dates.
+- **Amount includes GST** is a true toggle switch for each charge when adding or editing. Preserve the original entered amount and GST basis when reopening, without adding GST twice.
+- Warn when the category already exists in the selected period. A matching category, dates and gross total receives a stronger duplicate warning. An intentional additional bill remains possible.
+- Keep **Delete draft**, **Undo**, **Continue draft** and unfinished entries scoped to their period. Do not rename the action to Discard draft. Preserve entered fields when navigating away.
+- Do not ask for an actual provider payment date or reference. Routine provider-payment review is removed; show **Fix payment record** only for a genuine recorded mismatch.
+- Confirmed edits retain the amount, GST toggle and date range. Published corrections require a reason and preserve prior versions and payment history.
+- Keep review of earlier unresolved periods, missing-bill/not-due handling and publication guards. Attendance integration must not remove existing financial checks.
+- Bills now exposes the same eight fictional historical sample periods as Overview. The six older chart-only fixtures have matching published invoice fixtures for demonstration, using the same keys and amounts to avoid duplicate history or unresolved fake past bills. These are not imports of real household records.
+
+## Attendance
+
+The user chose **Bottom controls** from the calendar layout alternatives. Older carousel selection metadata is not a new approval or a reason to change that choice.
+
+- Use a calendar and compact resident buttons, not large resident cards or a range-entry form.
+- The **Present/Away toggle is above the calendar**. Choose a mode, then tap dates directly.
+- A second tap on a day already marked in the active mode **unselects it to Unconfirmed**. A tap on the opposite state applies the active mode. Clearing a saved day remains an unsaved change until Save; it must restore the required-attendance blocker when saved.
+- Automatic earlier-day filling preserves deliberately cleared draft dates. The explicit **Fill unconfirmed** button includes those cleared dates as well as previously blank dates.
+- The drag action is fixed by its starting date. Starting on a date already marked in the active mode **clears the crossed range to Unconfirmed**. Starting on an unconfirmed date or the opposite state paints the active mode. Erasing does not auto-fill earlier days. Keep reverse drag, crossing calendar rows, backtracking to shorten the range, cancel, and one-step Undo behavior.
+- Marking an Away day fills earlier **unconfirmed** days in the displayed month as Present, clipped to tenancy. Preserve earlier recorded or draft Away dates, and leave later dates unchanged.
+- The **sliding month strip, peeking neighbours and persistent position bar** stay directly **below the calendar**, replacing its previous/next arrow pair. Every month chip is a normal button; **no native month dropdown remains**. Keep the year visible. Attendance uses calendar months independently of billing periods, including months with no bills. Preserve access to earlier months while clipping the rolling month window at next month's limit; selecting a new year must not reveal further future months.
+- Bills and Attendance commit a swiped month after the gesture settles, preserving the scrolling controls during the gesture. Keep native touch momentum, mouse dragging and keyboard/range controls. Attendance retains its per-month drafts and selected month; the latest-period default remains an Overview rule.
+- Preserve independent drafts by resident and month, owner reasons, saved versus unsaved states, and published history.
+- The owner can record anyone's attendance; saving another resident's entry requires a reason. Tenancy limits which dates can be entered.
+- Unknown dates stay unknown. Do not convert historical totals into invented daily records or fill holes merely because two selected dates surround them.
+
+## Attendance notice and settlement review
+
+- Keep Overview focused on costs, history and breakdown.
+- In Bills, use one quiet line beside settlement review, for example **Attendance missing for 2 people**.
+- In settlement review, show the affected names and exact missing dates with buttons opening the correct resident and calendar month.
+- Block publication until all required saved attendance is present. Draft dates do not resolve the blocker. Keep the check in the publish action as well as the disabled button.
+- Require attendance only for the participating residents and actual service dates of attendance-based bills, clipped to tenancy. Fixed-share bills do not require attendance. Later unrecorded calendar dates must not block an earlier service period.
+- Retain published attendance/calculation snapshots and correction history.
+- Do not reintroduce the rejected dashboard attendance cards, readiness checklist, action dock, attendance task badge/bell or separate attendance action inbox. The newly requested general notification bell is a separate navigation shortcut.
+
+## Notification dropdowns — presentation choice pending
+
+The user requested a few versions. General dropdown/deep-link behavior is required; a particular visual version has not been selected. Keep these named options in the comparison rather than treating the carousel's last selected state as approval:
+
+- **Compact list:** concise rows with icon, title, context and an unread dot. Current recommendation and provisional main-preview default.
+- **Grouped updates:** distinguishes Needs attention from Recent updates inside the dropdown.
+- **Detailed previews:** larger tappable previews with more context and explicit action labels.
+
+All three use the same behavior:
+
+- Open under the top-right bell over the current page, with no route change or full-page notification screen. Close using the bell, close button, Escape or an outside interaction within the product. Focus returns to the bell when appropriate. The dropdown is nonmodal; it does not make the underlying app inert.
+- Preserve the current Overview selection, attendance draft/reason and unfinished bill values when opening and closing. A jump can navigate to the destination, but must retain the unfinished entries on the source page.
+- Sample events use real targets within the fictional prototype data: Jay's 6–15 October attendance reminder, the Sep–Oct Electricity charge and the Aug–Sep published settlement. They do not send emails, push notifications or messages.
+- Attendance opens the correct resident and calendar month, respecting the future limit. Bill activity opens the invoice and highlights its relevant charge without immediately entering edit mode. Published-settlement activity opens its retained published review.
+- Clicking marks the activity read and keeps it in the dropdown history; read state and a resolved attendance reminder are distinct. No dashboard readiness card, task counter or extra notification permission flow is introduced.
+- Keep the full approved app in every comparison option. Each candidate has unique DOM IDs and its own app/controller state; do not replace previously designed Bills/Attendance pages with simplified mock destination screens.
+
+Build both previews with `node work/design/mobile-owner/build-preview.cjs`. Use `notification-options.html` to show the choices. The module's `style` value controls the provisional main-preview presentation; update it only after the user chooses a layout, and keep the options builder able to produce all three styles.
+
+## Unfinished scope
+
+Payments, People & rooms, household rules, settings and the resident experience have not received the same page-by-page design review. Do not describe their placeholders as completed designs. The prototype's sample equal-share settlement is not a replacement for the production financial model.
+
+## Continuity checklist
+
+1. Read this file and inspect the current source before editing. New user instructions take precedence.
+2. Change only the requested area; keep prior accepted work functional through navigation.
+3. Rebuild and check the combined preview, including Bills, Overview and Attendance, rather than validating each fragment alone.
+4. Check useful mobile widths, touch/calendar interactions and settlement guards after relevant changes.
+5. Update this decision log when the user accepts a change. Archive a meaningful superseded baseline before replacing it, with its approval status clearly labelled.
+6. Link or show the current combined preview, not an old variant or reduced experiment. Never infer approval from saved carousel state alone.
+
+## Recent corrections
+
+- **30 October 2026:** Retained compact Bills toolbar and restored the full Add/Edit bill work after an incomplete summary accidentally replaced it in a preview. Kept the Overview monthly selector, cost breakdown and chosen attendance calendar controls.
+- **30 October 2026 follow-up:** Added date unselect on a second tap, previous/next Overview history navigation, the left slide-out menu across the shared pages, and repository-backed source, decision log and archive. Preserve these requirements in subsequent revisions.
+- **30 October 2026 swipe revision:** Replaced Overview arrows with a shared sliding chart/month strip, defaulting to the latest period on entry. Extended date clearing to drag ranges starting on an already marked date. Added a general top-right notification bell. These newer instructions supersede the earlier Overview arrow and always-paint-drag decisions.
+- **30 October 2026 discoverability proposal:** Added the requested persistent horizontal position bar and a partial neighbouring month as the recommended cue. Kept native chart/month swiping, latest-period default, notification bell and all earlier page work. The pre-indicator baseline is archived.
+- **30 October 2026 consistent month controls:** The user approved the peek plus bar and asked for it on Bills and Attendance. Added it to both pages. Kept Bills' dropdown inside the selected chip, Add bill and Add next period; kept Attendance controls below the calendar and its native picker. This supersedes the older separate arrow controls on those pages. Saved the previously approved Overview-only baseline before extending it.
+- **30 October 2026 strip-only revision:** The user removed the need for the retained month dropdowns and limited navigation to one calendar month into the future. Removed both period dropdowns, moved Add next period below the Bills strip, and enforced the Singapore month limit for displayed history, attendance selections, saved/deep-linked months and new period creation. This supersedes the retained-dropdown and future-year-expansion decisions above.
+- **30 October 2026 notification choices:** Replaced the separate Notifications page with bell dropdowns and direct links. Saved Compact list, Grouped updates and Detailed previews for the user to compare; no presentation is approved yet. Preserved the existing full application and saved the prior separate-page baseline in the archive.
+
+## Research for the swipe cue
+
+- [Apple HIG: Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views) recommends using partial content to reveal scrollability because indicators can be hidden. Its platform guidance also describes indicators as communicating relative position. Applying those principles to this mobile web chart is a design recommendation, not a usability test of this prototype.
+- [NN/G: The Illusion of Completeness](https://www.nngroup.com/articles/illusion-of-completeness/) (17 January 2016) explains why complete-looking content can hide the possibility of horizontal scrolling and recommends content continuing off-screen as a cue.
+- [Apple HIG: Page controls](https://developer.apple.com/design/human-interface-guidelines/page-controls) describes page indicators for discrete pages. A continuous position bar better matches this moving timeline; avoid adding a row of dots that duplicates its month buttons.

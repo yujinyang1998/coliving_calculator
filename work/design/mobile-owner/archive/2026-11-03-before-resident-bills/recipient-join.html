@@ -1,0 +1,125 @@
+<section id="recipient-join" class="viz-dotted-background" hidden aria-label="Household invitation preview">
+ <div class="rj-preview"><span>Interactive sample · no accounts or emails are created</span><button type="button" data-rj-action="sample-email" hidden>Open sample email</button></div>
+ <div class="ac-product"><div class="ac-stage"><article class="ac-phone rj-phone">
+  <header class="ac-header"><button type="button" class="ac-icon cursor-interaction" data-rj-action="back" aria-label="Back"><i data-lucide="arrow-left" aria-hidden="true"></i></button><div class="ac-brand"><strong>Household</strong><span>Join your household</span></div></header>
+  <main class="ac-main rj-main"></main>
+ </article></div></div>
+</section>
+<style>
+#recipient-join[hidden],#owner-household-app-mounts[hidden] { display:none!important; }
+#recipient-join .rj-preview { max-width:408px; margin:auto; padding:12px 12px 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; color:light-dark(#5e7065,#b0beb4); font:400 12px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+#recipient-join .rj-preview button { min-height:44px; border:1px solid light-dark(#dfe7df,#3c4d41); border-radius:9px; background:light-dark(#fff,#1b2821); color:light-dark(#205d47,#b3dcc4); padding:8px 12px; font:inherit; }
+#recipient-join .ac-stage { padding-top:14px; }
+#recipient-join .rj-main { padding:24px 20px 28px; }
+#recipient-join h1 { font-size:27px; line-height:1.2; font-weight:500; margin:0 0 12px; letter-spacing:-.7px; }
+#recipient-join .rj-note { font-size:14px; color:var(--ac-muted); margin:0 0 22px; }
+#recipient-join .rj-summary { padding:18px; border:1px solid var(--ac-line); border-radius:14px; background:var(--ac-paper); margin:24px 0; }
+#recipient-join .rj-summary strong { display:block; font-size:21px; overflow-wrap:anywhere; }
+#recipient-join .rj-summary p { font-size:14px; margin:6px 0 0; color:var(--ac-muted); overflow-wrap:anywhere; }
+#recipient-join .rj-person { border-top:1px solid var(--ac-line); margin-top:16px; padding-top:16px; }
+#recipient-join .rj-person strong { font-size:17px; }
+#recipient-join .rj-account { margin:0 0 20px; }
+#recipient-join .rj-account small { display:block; font-size:12px; color:var(--ac-muted); }
+#recipient-join .rj-account strong { display:block; font-size:14px; overflow-wrap:anywhere; margin:3px 0; }
+#recipient-join .rj-action { display:flex; justify-content:center; align-items:center; gap:7px; width:100%; min-height:48px; margin:10px 0 0; padding:11px 14px; border:1px solid var(--ac-line); border-radius:10px; background:var(--ac-paper); color:var(--ac-ink); font-size:14px; }
+#recipient-join .rj-action.rj-primary { border-color:var(--ac-accent); background:var(--ac-accent); color:var(--ac-on); }
+#recipient-join .rj-action.rj-quiet { background:transparent; border-color:transparent; color:var(--ac-accent); }
+#recipient-join .rj-field { display:block; font-size:14px; margin:18px 0; }
+#recipient-join input { display:block; width:100%; min-height:48px; padding:11px 12px; margin-top:7px; border:1px solid var(--ac-line); border-radius:9px; background:var(--ac-paper); color:var(--ac-ink); font:inherit; font-size:16px; }
+#recipient-join .rj-password { position:relative; }
+#recipient-join .rj-password input { padding-right:65px; }
+#recipient-join .rj-password button { position:absolute; right:2px; top:2px; min-width:58px; min-height:44px; background:transparent; border:0; color:var(--ac-accent); font-size:12px; }
+#recipient-join .rj-expiry { font-size:12px; color:var(--ac-muted); text-align:center; margin:12px 0 0; }
+#recipient-join .rj-feedback { color:var(--ac-danger); font-size:14px; margin:14px 0; overflow-wrap:anywhere; }
+#recipient-join .rj-status { background:var(--ac-soft); color:var(--ac-accent); padding:12px; border-radius:10px; font-size:13px; margin-bottom:18px; }
+#recipient-join .rj-email { overflow-wrap:anywhere; font-weight:500; color:var(--ac-ink); }
+@media(max-width:360px) { #recipient-join .rj-main { padding:20px 14px; } }
+</style>
+<script>
+(() => {
+ const root=document.getElementById('recipient-join'),main=root.querySelector('main'),store=()=>window.ownerMobileHouseholdStore,data=()=>window.ownerRecipientData;
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const button=(label,action,primary=false,quiet=false)=>`<button type="button" class="rj-action cursor-interaction${primary?' rj-primary':''}${quiet?' rj-quiet':''}" data-rj-action="${action}">${label}</button>`;
+ const field=(label,name,type='text',value='')=>`<label class="rj-field">${label}<input name="${name}" type="${type}" value="${esc(value)}" ${name==='email'?'autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"':''} required></label>`;
+ const allowedViews=['entry','review','signin','signup','verify','reset','reset-sent','email','new-password','code','resident'];
+ let state={version:1,view:'review',intent:'invitation',authRevision:0,token:'',account:null,email:'',code:'',mailKind:null,resident:null,activeHouseholdId:null,demoAccounts:{},switchOrigin:null},error='',notice='',previous=[],active=false,trail=[],cursor=0,nativeBase=0,session='',restoring=false;
+ const accountValue=a=>a&&typeof a.accountId==='string'&&typeof a.email==='string'?{accountId:a.accountId,email:a.email,verified:a.verified===true}:null;
+ const authRevision=value=>Number.isSafeInteger(value?.authRevision)&&value.authRevision>=0?value.authRevision:0;
+ const switchValue=(origin,account)=>origin&&account&&origin.accountId===account.accountId&&['entry','review','verify','resident'].includes(origin.view)?{view:origin.view,accountId:account.accountId,token:typeof origin.token==='string'?origin.token:'',activeHouseholdId:typeof origin.activeHouseholdId==='string'?origin.activeHouseholdId:null,mailKind:['verify','reset'].includes(origin.mailKind)?origin.mailKind:null}:null;
+ function hydrate(value){if(value?.version!==1||authRevision(value)<state.authRevision)return false;data()?.hydrate?.(value.data);state={version:1,view:allowedViews.includes(value.view)?value.view:'review',intent:value.intent==='account'?'account':'invitation',authRevision:authRevision(value),token:typeof value.token==='string'?value.token:'',account:accountValue(value.account),email:typeof value.email==='string'?value.email:'',code:typeof value.code==='string'?value.code:'',mailKind:['verify','reset'].includes(value.mailKind)?value.mailKind:null,resident:value.resident||null,activeHouseholdId:typeof value.activeHouseholdId==='string'?value.activeHouseholdId:null,demoAccounts:Object.fromEntries(Object.entries(value.demoAccounts||{}).map(([email,a])=>[email,accountValue(a)]).filter(([,a])=>a)),switchOrigin:switchValue(value.switchOrigin,accountValue(value.account))};window.ownerResidentEntry?.restoreState?.(state.resident||{version:1,views:{}});return true;}
+ hydrate(store()?.getJoinState?.());
+ function getState(){return {...structuredClone(state),resident:window.ownerResidentEntry?.exportState?.()||state.resident,data:data()?.getState?.()};}
+ function remember(){if(!restoring)store()?.saveJoinState?.(getState());}
+ function current(){return data().inspectInvitation(state.token);}
+ function membership(invitation=current()){const m=state.account?.verified&&invitation?.householdId?data().getMembership(state.account.accountId,invitation.householdId):null;return m?.residentId===invitation.residentId?m:null;}
+ function capture(){const email=main.querySelector('[name="email"]'),code=main.querySelector('[name="code"]');if(email)state.email=email.value.trim();if(code)state.code=code.value;}
+ const route=()=>({view:state.view,switchOrigin:state.switchOrigin?structuredClone(state.switchOrigin):null});
+ function historyPoint(){return {...history.state,recipientJoin:{session,index:cursor}};}
+ function startHistory(){session='join-'+Date.now()+'-'+Math.random().toString(36).slice(2);trail=[];if(state.switchOrigin){trail.push({view:state.switchOrigin.view,switchOrigin:null});if(state.view!=='signin')trail.push({view:'signin',switchOrigin:structuredClone(state.switchOrigin)});}trail.push(route());cursor=trail.length-1;nativeBase=cursor;history.replaceState(historyPoint(),'');}
+ function push(){trail=trail.slice(0,cursor+1);trail.push(route());cursor=trail.length-1;history.pushState(historyPoint(),'');}
+ function go(view,{historyEntry=true,persist=true,captureFields=true}={}){if(captureFields)capture();state.view=view;error='';notice='';if(historyEntry)push();else{trail[cursor]=route();history.replaceState(historyPoint(),'');}render();if(persist)remember();}
+ function switchAccount(){capture();if(state.account){state.switchOrigin={view:state.view,accountId:state.account.accountId,token:state.token,activeHouseholdId:state.activeHouseholdId,mailKind:state.mailKind};state.resident=window.ownerResidentEntry?.exportState?.()||state.resident;}state.mailKind=null;state.email='';go('signin',{captureFields:false});}
+ function returnTo(point){capture();const origin=switchValue(state.switchOrigin,state.account);if(origin&&!point.switchOrigin){state.token=origin.token;state.activeHouseholdId=origin.activeHouseholdId;state.mailKind=origin.mailKind;state.email=state.account.email;}state.switchOrigin=switchValue(point.switchOrigin,state.account);state.view=point.view;error='';notice='';render();remember();}
+ function finishAuthentication(view){state.switchOrigin=null;state.activeHouseholdId=null;state.authRevision++;if(state.intent==='account'&&state.account?.verified){const m=data().memberships(state.account.accountId)[0];state.activeHouseholdId=m?.householdId||null;state.resident=null;view=m?'resident':'entry';}state.view=view;error='';notice='';startHistory();render();remember();}
+ function signOut(){state.resident=window.ownerResidentEntry?.exportState?.()||state.resident;state.account=null;state.switchOrigin=null;state.activeHouseholdId=null;state.token='';state.email='';state.code='';state.mailKind=null;state.intent='account';state.view='signin';state.authRevision++;error='';notice='You’re signed out.';startHistory();render();remember();}
+ function safeDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Singapore'}).format(d);}
+ function summary(i){return `<div class="rj-summary"><strong>${esc(i.householdName)}</strong><p>Invited by ${esc(i.ownerName)}</p><div class="rj-person"><p>You’re joining as</p><strong>${esc(i.residentName)}</strong></div></div>`;}
+ function feedback(){return `${notice?'<div class="rj-status" role="status">'+esc(notice)+'</div>':''}${error?'<div class="rj-feedback" role="alert">'+esc(error)+'</div>':''}`;}
+ function unavailable(i){const copy={expired:['Invitation expired','Ask the owner for a new invitation.'],revoked:['Invitation no longer available','The owner has withdrawn this invitation.'],replaced:['There’s a newer invitation','Use the latest link or code shared by the owner.'],used:['Invitation already used','This invitation has already connected an account.'],linked:['Resident already connected','Ask the owner to check the account connection.'],missing:['Invitation not found','Check the link or enter the invitation code again.']},[title,detail]=copy[i.status]||copy.missing;return `<h1>${title}</h1><p class="rj-note">${detail}</p>${feedback()}${button('Enter another code','code',true)}${state.account?button('Switch account','switch-account',false,true):button('Sign in','signin',false,true)}`;}
+ function review(){const i=current(),m=membership(i);if(!i.valid&&!m)return unavailable(i);const signed=state.account;return `<h1>${m?'You’re already a member':'Join your household'}</h1><p class="rj-note">${m?'Open your household to continue.':'Keep your bills, payments and attendance in one place.'}</p>${summary(i)}${signed?`<div class="rj-account"><small>Signed in as</small><strong>${esc(signed.email)}</strong>${button('Switch account','switch-account',false,true)}</div>`:''}${feedback()}${m?button('Open household','open-household',true):signed?.verified?button('Join household','join',true):signed?button('Verify email to continue','verification',true):button('Sign in','signin',true)+button('Create account','signup')}<p class="rj-expiry">${!m&&i.expiresAt?'Invitation expires '+safeDate(i.expiresAt):''}</p>${button('Use an invitation code','code',false,true)}`;}
+ function auth(){const signup=state.view==='signup',i=current(),switching=!!state.switchOrigin;return `<h1>${signup?'Create your account':switching?'Switch account':'Welcome back'}</h1><p class="rj-note">${switching?'Back keeps you signed in as <span class="rj-email">'+esc(state.account.email)+'</span>.':state.intent==='account'?(signup?'Create an account for your household.':'Sign in to your households.'):i.householdName?'Continue joining '+esc(i.householdName)+'.':'Sign in to continue.'}</p><form data-rj-form novalidate>${field('Email','email','email',state.email)}<label class="rj-field">Password<div class="rj-password"><input type="password" name="password" autocomplete="${signup?'new-password':'current-password'}" required><button type="button" data-rj-action="show-password" aria-label="Show password">Show</button></div></label>${feedback()}${button(signup?'Create account':'Sign in','auth-submit',true)}</form>${!signup?button('Forgot password?','reset',false,true):''}${button(signup?'Already have an account? Sign in':'Create an account',signup?'signin':'signup',false,true)}`;}
+ function verification(){return `<h1>Check your email</h1><p class="rj-note">Use the verification link sent to<br><span class="rj-email">${esc(state.account?.email||state.email)}</span></p><p class="rj-note">${state.intent==='account'?'Verify your email to continue.':'Your invitation will be here when you return.'}</p>${feedback()}${button('Check verification','check-verification',true)}${button('Resend email','resend')}${button('Use another account','switch-account',false,true)}`;}
+ function render(){
+  if(!active)return;
+  if(state.view==='resident')return showResident(false);
+  window.ownerResidentEntry?.close?.();root.hidden=false;
+  root.querySelector('[data-rj-action="sample-email"]').hidden=!['verify','reset-sent','email'].includes(state.view);
+  root.querySelector('.ac-brand span').textContent=state.intent==='account'?'Your account':'Join your household';
+  root.querySelector('[data-rj-action="back"]').hidden=state.view==='entry'||(state.intent==='account'&&!state.account&&state.view==='signin'&&cursor===0);
+  if(state.view==='entry')main.innerHTML='<h1>Join a household</h1><p class="rj-note">Open the invitation link from your owner, or enter your personal invitation code.</p>'+button('Enter invitation code','code',true)+(state.intent==='account'&&state.account?button('Switch account','switch-account',false,true)+button('Sign out','sign-out',false,true):'');
+  else if(state.view==='review')main.innerHTML=review();
+  else if(['signin','signup'].includes(state.view))main.innerHTML=auth();
+  else if(state.view==='verify')main.innerHTML=verification();
+  else if(state.view==='reset')main.innerHTML=`<h1>Reset your password</h1><p class="rj-note">Enter your account email.${state.intent==='invitation'?' Your invitation stays saved.':''}</p><form data-rj-form novalidate>${field('Email','email','email',state.email)}${feedback()}${button('Send reset link','reset-submit',true)}</form>${button('Back to sign in','signin',false,true)}`;
+  else if(state.view==='reset-sent')main.innerHTML=`<h1>Check your email</h1><p class="rj-note">If an account exists for <span class="rj-email">${esc(state.email)}</span>, you’ll receive a password reset link.</p>${feedback()}${button('Back to sign in','signin',true)}${button('Send again','reset-submit',false,true)}`;
+  else if(state.view==='email')main.innerHTML=`<h1>${state.mailKind==='reset'?'Reset your password':'Verify your email'}</h1><p class="rj-note">Sample email to <span class="rj-email">${esc(state.mailKind==='reset'?state.email:state.account?.email)}</span></p><p class="rj-note">${state.mailKind==='reset'?'Choose a new password for your account.':'Confirm your email address to continue joining your household.'}</p>${button(state.mailKind==='reset'?'Reset password':'Verify email',state.mailKind==='reset'?'reset-password':'verify-email',true)}`;
+  else if(state.view==='new-password')main.innerHTML=`<h1>Choose a new password</h1><form data-rj-form novalidate>${field('New password','password','password')}${feedback()}${button('Save password','password-submit',true)}</form>`;
+  else if(state.view==='code')main.innerHTML=`<h1>Enter invitation code</h1><p class="rj-note">Use the personal code shared by your household owner.</p><form data-rj-form novalidate>${field('Invitation code','code','text',state.code)}${feedback()}${button('Continue','code-submit',true)}</form>`;
+  if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});
+ }
+ function hideOwner(){if(previous.length)return;previous=['owner-household-app-mounts','owner-household-setup'].map(id=>document.getElementById(id)).filter(Boolean).map(element=>({element,hidden:element.hidden}));for(const p of previous)p.element.hidden=true;}
+ function open(options={}){hideOwner();active=true;if(options.token){state.token=options.token;state.intent='invitation';state.view='review';state.resident=null;state.switchOrigin=null;}if(Object.hasOwn(options,'account')){state.account=accountValue(options.account);state.switchOrigin=null;state.email=state.account?.email||'';if(state.account)state.demoAccounts[state.account.email.toLowerCase()]=accountValue(state.account);}if(!state.token&&state.intent==='invitation')state.token=data().fixtures().defaultInvitation;error='';notice='';startHistory();render();return true;}
+ function close(){window.ownerResidentEntry?.close?.();root.hidden=true;active=false;main.innerHTML='';for(const p of previous)p.element.hidden=p.hidden;previous=[];}
+ function showResident(joined=true){const m=state.account?.verified&&state.activeHouseholdId?data().getMembership(state.account.accountId,state.activeHouseholdId):membership();if(!m){state.view=state.intent==='account'?'signin':'review';return render();}root.hidden=true;window.ownerResidentEntry.open({account:structuredClone(state.account),householdId:m.householdId,joined,onExit(){go(state.intent==='account'?'entry':'review');},onSwitchAccount:switchAccount,onSignOut:signOut,onChange(){state.resident=window.ownerResidentEntry.exportState?.();state.activeHouseholdId=window.ownerResidentEntry.inspect()?.householdId||state.activeHouseholdId;remember();}});if(state.resident)window.ownerResidentEntry.restoreState?.(state.resident);}
+ function join(){const result=data().accept(state.token,state.account);if(!result.ok){error=result.message||'This invitation cannot be accepted. Check the account or ask the owner for a new invitation.';render();remember();return;}state.view='resident';state.resident=null;state.activeHouseholdId=result.membership.householdId;push();showResident(result.status==='joined');remember();}
+ function validForm(){const form=main.querySelector('form');if(!form)return true;return form.reportValidity();}
+ function authSubmit(){if(!validForm())return;capture();const email=state.email.toLowerCase(),fixtures=data().fixtures(),known=state.demoAccounts[email]||Object.values(fixtures.accounts||{}).find(a=>a.email?.toLowerCase()===email)||(fixtures.defaultAccount.email.toLowerCase()===email?fixtures.defaultAccount:null);if(state.view==='signup'&&known){error='This sample account already exists. Sign in to continue.';render();return;}state.account=known?accountValue(known):{accountId:'sample-'+email,email,verified:state.view==='signin'};state.demoAccounts[email]=accountValue(state.account);state.mailKind=state.account.verified?null:'verify';finishAuthentication(state.account.verified?'review':'verify');}
+ function verify(){if(!state.account)return;state.account.verified=true;state.demoAccounts[state.account.email.toLowerCase()]=accountValue(state.account);state.mailKind=null;finishAuthentication('review');notice='Email verified.';render();remember();}
+ function resetSubmit(){if(!validForm())return;capture();state.mailKind='reset';go('reset-sent');}
+ function back(){if(cursor>nativeBase){history.back();return;}if(cursor>0){cursor--;nativeBase=cursor;history.replaceState(historyPoint(),'');return returnTo(trail[cursor]);}if(state.intent==='account'){go(state.account?'entry':'signin',{historyEntry:false});return;}if(state.view!=='review'){go('review',{historyEntry:false});return;}go('entry',{historyEntry:false});}
+ root.addEventListener('input',event=>{if(['email','code'].includes(event.target.name)){capture();remember();}});
+ root.addEventListener('submit',event=>{event.preventDefault();if(['signin','signup'].includes(state.view))authSubmit();else if(state.view==='reset')resetSubmit();});
+ root.addEventListener('click',event=>{const c=event.target.closest('[data-rj-action]');if(!c)return;const a=c.dataset.rjAction;
+  if(['signin','signup','reset','code'].includes(a))return go(a);
+  if(a==='back')return back();
+  if(a==='join')return join();
+  if(a==='open-household'){state.view='resident';state.activeHouseholdId=current().householdId;push();showResident(false);remember();return;}
+  if(a==='switch-account')return switchAccount();
+  if(a==='sign-out')return signOut();
+  if(a==='auth-submit')return authSubmit();
+  if(a==='reset-submit')return resetSubmit();
+  if(a==='show-password'){const input=main.querySelector('[name="password"]'),visible=input.type==='password';input.type=visible?'text':'password';c.textContent=visible?'Hide':'Show';c.setAttribute('aria-label',visible?'Hide password':'Show password');return;}
+  if(a==='verification'){state.mailKind='verify';return go('verify');}
+  if(a==='check-verification'){if(state.account?.verified)return go('review');notice='Your email is not verified yet. Open the link in your email, then try again.';return render();}
+  if(a==='resend'){notice='Another verification email has been requested.';return render();}
+  if(a==='sample-email'){if(state.mailKind)return go('email');return;}
+  if(a==='verify-email')return verify();
+  if(a==='reset-password')return go('new-password');
+  if(a==='password-submit'){if(!validForm())return;go('signin');notice='Password updated. Sign in to continue.';render();return;}
+  if(a==='code-submit'){if(!validForm())return;capture();const i=data().inspectInvitation(state.code.trim());if(!i.valid&&!membership(i)){error='Check your code, or ask the owner for a new invitation.';return render();}state.token=i.invitation?.token||state.code.trim();state.intent='invitation';return go('review');}
+ });
+ window.addEventListener('popstate',event=>{if(!active)return;const point=event.state?.recipientJoin;if(point?.session!==session){const origin=switchValue(state.switchOrigin,state.account);returnTo({view:origin?.view||(state.intent==='account'&&!state.account?'signin':'entry'),switchOrigin:null});startHistory();return;}const target=trail[point.index];if(!target||!allowedViews.includes(target.view))return;cursor=point.index;returnTo(target);});
+ window.addEventListener('openai:set_globals',event=>{const next=event.detail?.globals?.widgetState?.modelContent?.recipientJoin;if(!next||JSON.stringify(next)===JSON.stringify(getState()))return;restoring=true;try{if(hydrate(next)&&active){startHistory();render();}}finally{restoring=false;}});
+ window.ownerRecipientJoin={open,close,getState,inspect:()=>({active,view:state.view,account:accountValue(state.account),token:state.token,invitation:current(),error,notice}),simulateVerification(){verify();}};
+})();
+</script>

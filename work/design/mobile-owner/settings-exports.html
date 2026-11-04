@@ -1,0 +1,146 @@
+<script>
+(() => {
+ const librarySource='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+ const mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+ const headers={
+  Bills:['Record type','Period key','Billing period','Period start','Period end','Invoice ID','Charge number','Category','Service start','Service end','Provider payer ID','Provider payer','Participant IDs','GST basis','Input amount (SGD)','Bill amount (SGD)','Provider paid (SGD)','Split method','Guest-days','Guest-days by host JSON','Allocation shares (cents) JSON','State','Published version','Settlement ID','Audit note'],
+  Attendance:['Resident ID','Resident','Date','Attendance','Present','Guest count'],
+  Settlements:['Record type','Settlement ID','Version','Period keys','Billing period','Period start','Period end','Obligation ID','From ID','From','To ID','To','Published amount (SGD)','Confirmed receipts (SGD)','Pending reports (SGD)','Outstanding (SGD)','Retained bill total (SGD)','Invoice count','Attendance snapshot JSON','Guest snapshot JSON'],
+  Payments:['Record type','Payment ID','Status','Kind','From ID','From','To ID','To','Actual payment date','Date meaning','Amount (SGD)','Received amount (SGD)','Allocation amount (SGD)','Obligation ID','Settlement ID','Period keys','Billing periods','Recorded by ID','Recorded by','History event','History actor ID','History actor','History date','Reason']
+ };
+ const money=cents=>Number.isSafeInteger(cents)?cents/100:'';
+ const iso=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T12:00:00Z'))&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;
+ const list=value=>Array.isArray(value)?value:[];
+ const unique=values=>[...new Set(values.filter(value=>value!==undefined&&value!==null&&value!==''))];
+ function validate(data){if(!data||!Array.isArray(data.periods)||!Array.isArray(data.people))throw new Error('The sample export data is unavailable. Reopen Settings and try again.');}
+ function scopeFor(data,periodKeys){
+  validate(data);
+  if(periodKeys===undefined||periodKeys===null)return null;
+  if(!Array.isArray(periodKeys)||!periodKeys.length)throw new Error('Choose at least one billing period to export.');
+  const keys=new Set(periodKeys);
+  if([...keys].some(key=>!data.periods.some(period=>period.key===key&&period.allowed!==false)))throw new Error('A selected billing period is unavailable. Choose the periods again.');
+  return keys;
+ }
+ function buildWorkbookRows(data,periodKeys=null){
+  const selected=scopeFor(data,periodKeys),periods=new Map(data.periods.map(period=>[period.key,period])),people=new Map(data.people.map(person=>[person.id,person]));
+  const rows={Bills:[],Attendance:[],Settlements:[],Payments:[]},snapshots=new Map(),settlements=new Map(),obligations=new Map();
+  const personId=value=>typeof value==='number'?(data.people[value]?.id??String(value)):String(value??'');
+  const name=value=>{const id=personId(value),person=people.get(id);return person?.name||person?.label||id;};
+  const included=keys=>!selected||keys.some(key=>selected.has(key));
+  const metadata=(items,fallback)=>list(items).length?items.map(item=>({...item,label:item.label||[item.start,item.end].filter(Boolean).join('–')})):[{key:fallback.key,label:fallback.label||'',start:fallback.start||'',end:fallback.end||''}];
+  for(const period of data.periods)for(const snapshot of list(period.history)){
+   const retained=metadata(snapshot.periods,{key:period.key,label:'Published period (dates unavailable)'}),owner=snapshot.settlementOwner||retained.at(-1)?.key||period.key,id=snapshot.settlementId||'settlement-'+owner+'-v'+snapshot.version;
+   if(!snapshots.has(id))snapshots.set(id,{id,version:snapshot.version,snapshot,periods:retained,keys:retained.map(item=>item.key)});
+  }
+  for(const value of snapshots.values())settlements.set(value.id,value);
+  for(const period of list(data.payments?.context?.periods)){
+   const retained=metadata(period.includedPeriods,period),keys=list(period.includedPeriodKeys).length?period.includedPeriodKeys:retained.map(item=>item.key),id=period.settlementId||'settlement-'+period.key+'-v'+period.version;
+   settlements.set(id,{...settlements.get(id),id,version:period.version,periods:retained,keys});
+   for(const obligation of list(period.obligations))obligations.set(obligation.id,{...obligation,settlementId:obligation.settlementId||id,keys,periods:retained});
+  }
+  const frozenParticipants=(invoice,row)=>list(Array.isArray(row?.participants)?row.participants:invoice.participants);
+  function mutableParticipants(invoice,row){
+   const start=row.start||invoice.start,end=row.end||invoice.end;
+   return list(invoice.participants).filter(value=>{const person=people.get(personId(value)),from=person?.start||person?.moveIn,through=person?.end||person?.moveOut;return !!person&&person.participates!==false&&person.isResident!==false&&(!iso(from)||!iso(end)||from<=end)&&(!iso(through)||!iso(start)||through>=start);});
+  }
+  function liveAllocation(invoice,row,index,participants){
+   if(!window.ownerBillCalculation?.calculateCharge)return null;
+   const saved=data.householdRules?.categories?.[row.category]||{},defaults={Electricity:'room-max-days',Water:'person-days',Gas:'person-days',Internet:'equal-rooms',Refuse:'equal-rooms'};
+   let method=row.method||saved.method||defaults[row.category];
+   if(!row.method&&data.householdRules?.version===1&&['Internet','Refuse'].includes(row.category)&&['equal-people','equal-rooms'].includes(method))method='equal-rooms';
+   const residents=list(data.peopleRooms?.people).length?data.peopleRooms.people.map(person=>({...people.get(person.id),...person})):data.people;
+   try{return window.ownerBillCalculation.calculateCharge({charge:{id:invoice.id+'-row-'+index,cents:row.cents,start:row.start||invoice.start,end:row.end||invoice.end,participantIds:participants.map(personId),method,roomSplits:row.roomSplits??saved.roomSplits??{}},people:residents,attendance:data.attendance?.records||{},guests:data.attendance?.guests||data.guests||{}});}catch{return null;}
+  }
+  const billRow=(invoice,row,index,period,recordType,version,settlementId,state,participants,allocation=null)=>({
+   'Record type':recordType,'Period key':period?.key||'','Billing period':period?.label||'','Period start':period?.start||'','Period end':period?.end||'',
+   'Invoice ID':invoice.id||'','Charge number':index+1,'Category':row.category||'','Service start':row.start||invoice.start||'','Service end':row.end||invoice.end||'',
+   'Provider payer ID':personId(row.payer??invoice.payer),'Provider payer':name(row.payer??invoice.payer),'Participant IDs':participants.map(personId).join(', '),'GST basis':row.taxBasis||invoice.tax||'',
+   'Input amount (SGD)':money(row.inputCents),'Bill amount (SGD)':money(row.cents),'Provider paid (SGD)':money(row.paidCents),
+   'Split method':allocation?.method||'','Guest-days':allocation?.guestDays?Object.values(allocation.guestDays).reduce((sum,count)=>sum+count,0):'','Guest-days by host JSON':allocation?.guestDays?JSON.stringify(allocation.guestDays):'','Allocation shares (cents) JSON':allocation?.ready&&allocation?.shares?JSON.stringify(allocation.shares):'',
+   'State':state,'Published version':version||'','Settlement ID':settlementId||'','Audit note':recordType==='Retained published bill'?'Retained version; do not add different versions together.':'Current saved invoice; payable obligations are listed in Settlements.'
+  });
+  for(const period of data.periods)if(included([period.key]))for(const invoice of list(period.invoices))for(const [index,row]of list(invoice.rows).entries()){
+   const state=period.published?(period.changed?'Amendment draft; published version retained':'Published current copy'):'Unpublished saved bill';
+   const retained=period.published&&!period.changed?list(period.history).at(-1)?.invoices?.find(item=>item.id===invoice.id&&(!item.periodKey||item.periodKey===period.key)):null;
+   const participants=period.published&&!period.changed?frozenParticipants(retained||invoice,retained?.rows?.[index]||row):mutableParticipants(invoice,row);
+   const allocation=period.published&&!period.changed?(retained?.rows?.[index]?.allocation||row.allocation||null):liveAllocation(invoice,row,index,participants);
+   rows.Bills.push(billRow(invoice,row,index,period,'Current saved bill',period.version,period.published?'settlement-'+(period.settlementOwner||period.key)+'-v'+period.version:'',state,participants,allocation));
+  }
+  for(const retained of snapshots.values())if(included(retained.keys)){
+   for(const invoice of list(retained.snapshot.invoices)){
+    const key=invoice.periodKey||(retained.keys.length===1?retained.keys[0]:null);
+    if(selected&&key&&!selected.has(key))continue;
+    const period=retained.periods.find(item=>item.key===key);
+    for(const [index,row]of list(invoice.rows).entries())rows.Bills.push(billRow(invoice,row,index,period,'Retained published bill',retained.version,retained.id,key?'Published snapshot':'Published snapshot; source period unavailable',frozenParticipants(invoice,row),row.allocation||null));
+   }
+   rows.Settlements.push({'Record type':'Retained settlement version','Settlement ID':retained.id,'Version':retained.version,'Period keys':retained.keys.join(', '),'Billing period':retained.periods.map(item=>item.label).join('; '),'Period start':retained.periods.length===1?retained.periods[0].start:'','Period end':retained.periods.length===1?retained.periods[0].end:'','Retained bill total (SGD)':money(list(retained.snapshot.invoices).reduce((sum,invoice)=>sum+list(invoice.rows).reduce((total,row)=>total+(Number.isSafeInteger(row.cents)?row.cents:0),0),0)),'Invoice count':list(retained.snapshot.invoices).length,'Attendance snapshot JSON':retained.snapshot.attendance?JSON.stringify(retained.snapshot.attendance):'','Guest snapshot JSON':retained.snapshot.guests?JSON.stringify(retained.snapshot.guests):''});
+  }
+  const payments=list(data.payments?.records),allocated=(id,status)=>payments.filter(payment=>payment.status===status).reduce((sum,payment)=>sum+list(payment.allocations).filter(item=>item.obligationId===id).reduce((total,item)=>total+item.amountCents,0),0);
+  for(const obligation of obligations.values())if(included(obligation.keys)){
+   const confirmed=allocated(obligation.id,'confirmed'),pending=allocated(obligation.id,'pending');
+   rows.Settlements.push({'Record type':'Published obligation','Settlement ID':obligation.settlementId,'Version':settlements.get(obligation.settlementId)?.version||'','Period keys':obligation.keys.join(', '),'Billing period':obligation.periods.map(item=>item.label).join('; '),'Period start':obligation.periods.length===1?obligation.periods[0].start:'','Period end':obligation.periods.length===1?obligation.periods[0].end:'','Obligation ID':obligation.id,'From ID':obligation.fromId,'From':name(obligation.fromId),'To ID':obligation.toId,'To':name(obligation.toId),'Published amount (SGD)':money(obligation.amountCents),'Confirmed receipts (SGD)':money(confirmed),'Pending reports (SGD)':money(pending),'Outstanding (SGD)':money(Math.max(0,obligation.amountCents-confirmed))});
+  }
+  const ranges=selected?[...data.periods.filter(period=>selected.has(period.key)).map(period=>({start:period.start,end:period.end})),...rows.Bills.map(row=>({start:row['Service start'],end:row['Service end']}))].filter(range=>iso(range.start)&&iso(range.end)&&range.start<=range.end):[];
+  const attendanceRecords=data.attendance?.records||{},savedGuests=data.attendance?.guests||data.guests||{};
+  for(const residentId of unique([...Object.keys(attendanceRecords),...Object.keys(savedGuests)])){
+   const person=people.get(residentId),start=person?.start||person?.moveIn,end=person?.end||person?.moveOut,records=attendanceRecords[residentId]||{},guests=savedGuests[residentId]||{};
+   for(const date of unique([...Object.keys(records),...Object.keys(guests)]).sort()){
+    const present=records[date],count=guests[date],guestCount=person&&person.isResident!==false&&Number.isSafeInteger(count)&&count>0&&count<=99?count:0;
+    if(typeof present!=='boolean'&&!guestCount||!iso(date)||(iso(start)&&date<start)||(iso(end)&&date>end)||(selected&&!ranges.some(range=>date>=range.start&&date<=range.end)))continue;
+    rows.Attendance.push({'Resident ID':residentId,'Resident':name(residentId),'Date':date,'Attendance':typeof present==='boolean'?(present?'Present':'Away'):'Unconfirmed','Present':typeof present==='boolean'?present:'','Guest count':guestCount});
+   }
+  }
+  const allocationScope=allocation=>obligations.get(allocation.obligationId)||settlements.get(allocation.settlementId)||{keys:[],periods:[]};
+  for(const payment of payments){
+   const allocations=list(payment.allocations),coverage=allocations.map(allocationScope),keys=unique(coverage.flatMap(item=>item.keys));
+   if(!included(keys))continue;
+   const common={'Payment ID':payment.id,'Status':payment.status,'Kind':payment.kind||'sender-reported','From ID':payment.fromId,'From':name(payment.fromId),'To ID':payment.toId,'To':name(payment.toId),'Actual payment date':payment.paidOn||'','Date meaning':payment.kind==='recipient-recorded'?'Date received':'Date sent','Recorded by ID':payment.recordedBy||'','Recorded by':name(payment.recordedBy)};
+   rows.Payments.push({...common,'Record type':'Payment','Amount (SGD)':money(payment.amountCents),'Received amount (SGD)':payment.status==='confirmed'?money(payment.amountCents):0,'Period keys':keys.join(', '),'Billing periods':unique(coverage.flatMap(item=>item.periods.map(period=>period.label))).join('; ')});
+   for(const allocation of allocations){const scope=allocationScope(allocation);rows.Payments.push({...common,'Record type':'Allocation','Allocation amount (SGD)':money(allocation.amountCents),'Obligation ID':allocation.obligationId,'Settlement ID':allocation.settlementId,'Period keys':scope.keys.join(', '),'Billing periods':scope.periods.map(period=>period.label).join('; ')});}
+   for(const entry of list(payment.history))rows.Payments.push({...common,'Record type':'Status history','History event':entry.status,'History actor ID':entry.actorId,'History actor':name(entry.actorId),'History date':entry.at||'','Reason':entry.reason||''});
+  }
+  return rows;
+ }
+ function spreadsheet(){
+  if(window.XLSX?.utils?.json_to_sheet&&typeof window.XLSX.write==='function')return Promise.resolve(window.XLSX);
+  if(globalThis.__ownerSettingsXlsxPromise)return globalThis.__ownerSettingsXlsxPromise;
+  globalThis.__ownerSettingsXlsxPromise=new Promise((resolve,reject)=>{
+   const script=document.createElement('script'),timer=setTimeout(()=>finish(new Error('Excel export could not load. Check your connection and try again.')),20000);
+   function finish(error){clearTimeout(timer);script.onload=null;script.onerror=null;if(error){script.remove();reject(error);}else resolve(window.XLSX);}
+   script.src=librarySource;script.async=true;
+   script.onload=()=>finish(window.XLSX?.utils?.json_to_sheet&&typeof window.XLSX.write==='function'?null:new Error('The Excel library did not initialize. Try downloading again.'));
+   script.onerror=()=>finish(new Error('Excel export could not load. Check your connection and try again.'));
+   document.head.append(script);
+  }).catch(error=>{globalThis.__ownerSettingsXlsxPromise=null;throw error;});
+  return globalThis.__ownerSettingsXlsxPromise;
+ }
+ function filename(data,extension,scope){
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),date=['year','month','day'].map(type=>parts.find(part=>part.type===type).value).join('-');
+  const household=String(data.household?.name||'household').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'household';
+  return household+'-sample-'+scope+'-'+date+'.'+extension;
+ }
+ function download(blob,name){
+  if(!URL.createObjectURL||!('download'in document.createElement('a')))throw new Error('Downloads are unavailable in this preview browser. Open the standalone preview and try again.');
+  const url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=name;anchor.hidden=true;document.body.append(anchor);
+  // Keep this local download's native action out of the preview's external-link click handler.
+  anchor.addEventListener('click',event=>event.stopPropagation(),{once:true});
+  try{anchor.click();}finally{anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+  return {filename:name,downloadInitiated:true,bytes:blob.size};
+ }
+ async function downloadWorkbook(data,periodKeys=null){
+  const rows=buildWorkbookRows(data,periodKeys),XLSX=await spreadsheet(),workbook=XLSX.utils.book_new();
+  workbook.Props={Title:'Household sample export',Subject:'Saved sample records and retained published versions',Comments:'Sample data. Filter Bills by Record type and Published version; do not add different versions together. Payments lists each transfer amount once and its allocations separately.'};
+  for(const [name,values]of Object.entries(rows)){
+   const sheet=XLSX.utils.json_to_sheet(values,{header:[...headers[name]]});
+   sheet['!cols']=headers[name].map(key=>({wch:Math.min(48,Math.max(12,key.length+2,...values.map(row=>String(row[key]??'').length+1)))}));
+   if(sheet['!ref'])sheet['!autofilter']={ref:sheet['!ref']};
+   for(const [index,key]of headers[name].entries())if(key.endsWith('(SGD)'))for(let row=1;row<=values.length;row++){const cell=sheet[XLSX.utils.encode_cell({r:row,c:index})];if(cell?.t==='n')cell.z='0.00';}
+   XLSX.utils.book_append_sheet(workbook,sheet,name);
+  }
+  const blob=new Blob([XLSX.write(workbook,{bookType:'xlsx',type:'array',compression:true})],{type:mime});
+  return {...download(blob,filename(data,'xlsx',periodKeys===null||periodKeys===undefined?'all-history':'selected-periods')),sheetCounts:Object.fromEntries(Object.entries(rows).map(([name,values])=>[name,values.length]))};
+ }
+ function downloadFullData(data){validate(data);return download(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),filename(data,'json','all-data'));}
+ window.ownerMobileSettingsExports={buildWorkbookRows,downloadWorkbook,downloadFullData,librarySource};
+})();
+</script>

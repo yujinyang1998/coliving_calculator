@@ -1,0 +1,201 @@
+<script>
+(() => {
+ const clone=value=>structuredClone(value),sum=rows=>rows.reduce((total,row)=>total+row.amountCents,0);
+ const statuses=new Set(['pending','confirmed','cancelled','rejected','reversed']);
+ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const validAmount=value=>Number.isSafeInteger(value)&&value>0&&value<=100000000;
+ const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value&&value<=today();
+ const fail=error=>({ok:false,error}),pairKey=(from,to)=>from+'|'+to;
+ let state={version:1,serial:0,households:{}};
+ const member=(accountId,householdId)=>window.ownerRecipientData?.getMembership(accountId,householdId);
+ function source(householdId){
+  const issued=window.ownerResidentBillsData?.paymentSource(householdId)||{people:[],obligations:[],payments:[]};
+  if(!issued.people.length){const home=window.ownerRecipientData?.getState().households.find(home=>home.id===householdId);issued.people=(home?.residents||[]).map(person=>({id:person.id,name:person.name}));}
+  return issued;
+ }
+ const readPayments=householdId=>state.households[householdId]?.payments||source(householdId).payments;
+ function editable(householdId){if(!Object.hasOwn(state.households,householdId))state.households[householdId]={payments:clone(source(householdId).payments)};return state.households[householdId].payments;}
+ function outstanding(householdId){
+  const payments=readPayments(householdId);
+  return source(householdId).obligations.map(row=>{
+   const paid=payments.filter(payment=>payment.kind==='payment'&&payment.status==='confirmed').reduce((total,payment)=>total+sum([...payment.allocations,...payment.creditApplications].filter(allocation=>allocation.obligationId===row.id)),0);
+   const pending=payments.filter(payment=>payment.kind==='payment'&&payment.status==='pending').reduce((total,payment)=>total+sum(payment.allocations.filter(allocation=>allocation.obligationId===row.id)),0);
+   return {...row,remainingCents:Math.max(0,row.amountCents-paid),pendingCents:pending};
+  }).sort((a,b)=>a.end.localeCompare(b.end)||a.id.localeCompare(b.id));
+ }
+ function creditFor(householdId,payment){
+  if(!payment||payment.kind!=='payment'||payment.status!=='confirmed')return null;
+  const refunds=readPayments(householdId).filter(row=>row.kind==='refund'&&row.creditId===payment.id);
+  const refundedCents=sum(refunds.filter(row=>row.status==='confirmed')),reservedCents=sum(refunds.filter(row=>row.status==='pending'));
+  const originalCents=payment.creditCents||0,appliedCents=sum(payment.creditApplications),remainingCents=Math.max(0,originalCents-appliedCents-refundedCents);
+  return {id:payment.id,fromId:payment.fromId,toId:payment.toId,originalCents,appliedCents,refundedCents,reservedCents,remainingCents,availableCents:Math.max(0,remainingCents-reservedCents),applications:clone(payment.creditApplications)};
+ }
+ function plan(householdId,fromId,toId,amountCents,reservePending=false){
+  let left=amountCents;const allocations=[];
+  for(const row of outstanding(householdId).filter(row=>row.fromId===fromId&&row.toId===toId)){
+   const available=Math.max(0,row.remainingCents-(reservePending?row.pendingCents:0)),amount=Math.min(left,available);
+   if(amount>0){allocations.push({obligationId:row.id,settlementId:row.settlementId,periodKey:row.periodKey,label:row.label,amountCents:amount});left-=amount;}
+   if(left===0)break;
+  }
+  return {allocations,creditCents:left};
+ }
+ // Applying an existing receipt's unused credit is not a new money transfer.
+ // Each application is retained on its source receipt so reversal is traceable.
+ function syncCredits(householdId){
+  for(const old of [...readPayments(householdId)]){
+   const credit=creditFor(householdId,old);if(!credit?.availableCents)continue;
+   const next=plan(householdId,old.fromId,old.toId,credit.availableCents);
+   if(!next.allocations.length)continue;
+   const payment=editable(householdId).find(row=>row.id===old.id);
+   for(const allocation of next.allocations){payment.creditApplications.push({...allocation,appliedOn:today()});payment.history.push({status:'credit-applied',actorId:null,at:today(),reason:'Existing payment credit applied to '+allocation.label,amountCents:allocation.amountCents,periodKey:allocation.periodKey});}
+  }
+ }
+ const name=(people,id)=>people.find(person=>person.id===id)?.name||'Resident';
+ function enrich(householdId,payment){const people=source(householdId).people;return {...clone(payment),fromName:name(people,payment.fromId),toName:name(people,payment.toId),recordedByName:name(people,payment.recordedBy),history:payment.history.map(entry=>({...entry,actorName:entry.actorId?name(people,entry.actorId):'Automatic credit'}))};}
+ function groupsFor(householdId,residentId){
+  const groups=new Map(),people=source(householdId).people;
+  for(const row of outstanding(householdId).filter(row=>row.fromId===residentId||row.toId===residentId)){
+   const key=pairKey(row.fromId,row.toId);
+   if(!groups.has(key))groups.set(key,{key,fromId:row.fromId,toId:row.toId,fromName:name(people,row.fromId),toName:name(people,row.toId),outstandingCents:0,pendingCents:0,availableCents:0,periods:[]});
+   const group=groups.get(key);group.outstandingCents+=row.remainingCents;group.pendingCents+=row.pendingCents;group.availableCents+=Math.max(0,row.remainingCents-row.pendingCents);
+   group.periods.push({key:row.periodKey,label:row.label,start:row.start,end:row.end,settlementId:row.settlementId,obligationId:row.id,originalCents:row.amountCents,cents:row.remainingCents,pendingCents:row.pendingCents,bills:clone(row.bills)});
+  }
+  return [...groups.values()];
+ }
+ function get(accountId,householdId){
+  const own=member(accountId,householdId);if(!own)return null;syncCredits(householdId);
+  const residentId=own.residentId,people=source(householdId).people,groups=groupsFor(householdId,residentId);
+  const payments=readPayments(householdId).filter(row=>row.fromId===residentId||row.toId===residentId).map(row=>enrich(householdId,row)).sort((a,b)=>b.paidOn.localeCompare(a.paidOn)||b.id.localeCompare(a.id));
+  const credits=readPayments(householdId).map(payment=>creditFor(householdId,payment)).filter(credit=>credit&&credit.originalCents>0&&(credit.fromId===residentId||credit.toId===residentId)).map(credit=>({...credit,fromName:name(people,credit.fromId),toName:name(people,credit.toId)}));
+  const notifications=payments.filter(payment=>payment.id.startsWith('resident-payment-')||payment.status==='pending'||payment.history.length>1).map(payment=>{
+   const last=payment.history.at(-1),creditApplied=payment.status==='confirmed'&&last?.status==='credit-applied';
+   return {id:payment.id+':'+payment.history.length+':'+payment.status,paymentId:payment.id,needsAttention:payment.status==='pending'&&payment.toId===residentId,title:creditApplied?'Payment credit applied':payment.status==='pending'?(payment.toId===residentId?'Confirm '+(payment.kind==='refund'?'refund':'payment')+' from '+payment.fromName:'Waiting for '+payment.toName):payment.status==='confirmed'?(payment.kind==='refund'?'Refund confirmed':'Payment confirmed'):payment.status==='reversed'?'Payment reversed':payment.status==='cancelled'?'Payment report cancelled':'Payment not confirmed',detail:creditApplied?'$'+(last.amountCents/100).toFixed(2)+' · '+last.reason:'$'+(payment.amountCents/100).toFixed(2)+(payment.kind==='refund'?' · Refund':'')+(payment.status==='pending'?' · Awaiting receipt confirmation':' · '+payment.paidOn)};
+  });
+  return clone({householdId,householdName:own.householdName,residentId,residentName:own.residentName,people:people.filter(person=>person.id!==residentId),groups,payments,credits,summary:{outstandingCents:groups.filter(group=>group.fromId===residentId).reduce((total,group)=>total+group.outstandingCents,0),receivableCents:groups.filter(group=>group.toId===residentId).reduce((total,group)=>total+group.outstandingCents,0)},notifications});
+ }
+ function balances(accountId,householdId){
+  const projection=get(accountId,householdId);if(!projection)return null;
+  const toSummary=incoming=>projection.groups.filter(group=>(incoming?group.toId:group.fromId)===projection.residentId&&group.outstandingCents>0).map(group=>({id:incoming?group.fromId:group.toId,name:incoming?group.fromName:group.toName,cents:group.outstandingCents,periods:group.periods.filter(period=>period.cents>0).map(period=>({key:period.key,label:period.label,cents:period.cents,settlementId:period.settlementId}))}));
+  return {obligations:projection.groups.flatMap(group=>group.periods.map(period=>({fromId:group.fromId,toId:group.toId,cents:period.cents,periodKey:period.key,settlementId:period.settlementId}))),summary:{...projection.summary,byRecipient:toSummary(false),bySender:toSummary(true)}};
+ }
+ function entry(accountId,householdId,options){
+  const own=member(accountId,householdId);if(!own)return fail('This account cannot access this household.');
+  if(!['sent','received'].includes(options?.direction))return fail('Choose Sent or Received.');
+  if(options.personId===own.residentId||!source(householdId).people.some(person=>person.id===options.personId))return fail('Choose another person in this household.');
+  if(!validAmount(options.amountCents))return fail('Enter an amount above $0, with no more than two decimal places.');
+  if(!validDate(options.paidOn))return fail('Choose the actual payment date, no later than today.');
+  return {ok:true,own,fromId:options.direction==='sent'?own.residentId:options.personId,toId:options.direction==='received'?own.residentId:options.personId};
+ }
+ function preview(accountId,householdId,options={}){
+  const checked=entry(accountId,householdId,options);if(!checked.ok)return checked;syncCredits(householdId);
+  const {fromId,toId}=checked,rows=outstanding(householdId).filter(row=>row.fromId===fromId&&row.toId===toId),outstandingCents=rows.reduce((total,row)=>total+row.remainingCents,0),pendingCents=rows.reduce((total,row)=>total+row.pendingCents,0),availableCents=rows.reduce((total,row)=>total+Math.max(0,row.remainingCents-row.pendingCents),0);
+  const duplicates=readPayments(householdId).filter(payment=>payment.kind==='payment'&&payment.fromId===fromId&&payment.toId===toId&&['pending','confirmed'].includes(payment.status)&&payment.amountCents===options.amountCents&&payment.paidOn===options.paidOn).map(payment=>enrich(householdId,payment));
+  const planned=plan(householdId,fromId,toId,options.amountCents,options.direction==='sent');
+  let error='';
+  if(pendingCents&&options.amountCents>availableCents)error='Review existing pending reports before recording more than the unreported balance. Excess money cannot silently replace a reported payment.';
+  if(options.direction==='received'&&planned.allocations.some(allocation=>{const row=rows.find(row=>row.id===allocation.obligationId);return allocation.amountCents+row.pendingCents>row.remainingCents;}))error='Review the existing pending reports before saving this receipt.';
+  return {ok:!error,error,fromId,toId,...planned,outstandingCents,pendingCents,availableCents,duplicates};
+ }
+ function record(accountId,householdId,options={}){
+  const checked=entry(accountId,householdId,options);if(!checked.ok)return checked;
+  const proposed=preview(accountId,householdId,options);if(!proposed.ok)return proposed;
+  if(proposed.duplicates.length&&!options.distinct)return {...fail('A matching payment is already recorded. Review it, or explicitly confirm this is a different transfer.'),duplicates:proposed.duplicates};
+  const status=options.direction==='received'?'confirmed':'pending',payment={id:'resident-payment-'+(++state.serial),kind:'payment',fromId:checked.fromId,toId:checked.toId,amountCents:options.amountCents,paidOn:options.paidOn,status,recordedBy:checked.own.residentId,allocations:proposed.allocations,creditCents:proposed.creditCents,creditApplications:[],history:[{status,actorId:checked.own.residentId,at:today(),reason:options.distinct?'Recorded as a separate actual transfer.':''}]};
+  editable(householdId).push(payment);syncCredits(householdId);return {ok:true,paymentId:payment.id};
+ }
+ function previewRefund(accountId,householdId,options={}){
+  const own=member(accountId,householdId);if(!own)return fail('This account cannot access this household.');syncCredits(householdId);
+  const payment=readPayments(householdId).find(payment=>payment.id===options.creditId),credit=creditFor(householdId,payment);
+  if(!credit||![credit.fromId,credit.toId].includes(own.residentId))return fail('This payment credit is not available to this account.');
+  if(options.direction==='sent'&&own.residentId!==credit.toId||options.direction==='received'&&own.residentId!==credit.fromId||!['sent','received'].includes(options.direction))return fail('Only the person sending or receiving this refund can record it.');
+  const duplicates=readPayments(householdId).filter(row=>row.kind==='refund'&&row.creditId===credit.id&&['pending','confirmed'].includes(row.status)&&row.amountCents===options.amountCents&&row.paidOn===options.paidOn).map(row=>enrich(householdId,row));
+  if(!validAmount(options.amountCents)||options.amountCents>credit.availableCents)return {...fail('Enter an amount above $0 and no more than $'+(credit.availableCents/100).toFixed(2)+' unused credit.'),availableCents:credit.availableCents,duplicates};
+  if(!validDate(options.paidOn))return fail('Choose the actual refund date, no later than today.');
+  return {ok:true,fromId:credit.toId,toId:credit.fromId,availableCents:credit.availableCents,remainingCreditCents:credit.availableCents-options.amountCents,allocations:[],creditId:credit.id,duplicates};
+ }
+ function refund(accountId,householdId,options={}){
+  const proposed=previewRefund(accountId,householdId,options);if(!proposed.ok)return proposed;
+  if(proposed.duplicates.length&&!options.distinct)return {...fail('A matching refund is already recorded. Review it, or explicitly confirm this is a different transfer.'),duplicates:proposed.duplicates};
+  const own=member(accountId,householdId),status=options.direction==='received'?'confirmed':'pending',payment={id:'resident-payment-'+(++state.serial),kind:'refund',creditId:options.creditId,fromId:proposed.fromId,toId:proposed.toId,amountCents:options.amountCents,paidOn:options.paidOn,status,recordedBy:own.residentId,allocations:[],creditCents:0,creditApplications:[],history:[{status,actorId:own.residentId,at:today(),reason:''}]};
+  editable(householdId).push(payment);return {ok:true,paymentId:payment.id};
+ }
+ function reversalImpact(accountId,householdId,id){
+  const own=member(accountId,householdId);if(!own)return fail('This account cannot access this household.');syncCredits(householdId);
+  const payment=readPayments(householdId).find(payment=>payment.id===id);
+  if(!payment||payment.toId!==own.residentId||payment.status!=='confirmed')return fail('Only the recipient can reverse their confirmed receipt.');
+  if(payment.kind==='refund'){
+   const unpaid=outstanding(householdId).filter(row=>row.fromId===payment.toId&&row.toId===payment.fromId).reduce((total,row)=>total+row.remainingCents,0),appliedCreditCents=Math.min(payment.amountCents,unpaid);
+   return {ok:true,reopenedCents:0,removedCreditCents:0,restoredCreditCents:payment.amountCents,appliedCreditCents,unusedRestoredCreditCents:payment.amountCents-appliedCreditCents,allocations:[],paymentId:id};
+  }
+  const refunds=readPayments(householdId).filter(row=>row.kind==='refund'&&row.creditId===id&&['pending','confirmed'].includes(row.status));
+  if(refunds.length)return {...fail('Resolve the linked refund first. Reversing this receipt cannot erase money already returned or awaiting confirmation.'),refundIds:refunds.map(row=>row.id)};
+  const credit=creditFor(householdId,payment),allocations=[...payment.allocations,...payment.creditApplications],reversedAllocationsCents=sum(allocations);
+  const otherCredit=readPayments(householdId).filter(row=>row.id!==id&&row.fromId===payment.fromId&&row.toId===payment.toId).reduce((total,row)=>total+(creditFor(householdId,row)?.availableCents||0),0),coveredByOtherCreditCents=Math.min(reversedAllocationsCents,otherCredit);
+  return {ok:true,reopenedCents:reversedAllocationsCents-coveredByOtherCreditCents,reversedAllocationsCents,coveredByOtherCreditCents,removedCreditCents:credit?.remainingCents||0,allocations:clone(allocations),paymentId:id};
+ }
+ function change(accountId,householdId,options={}){
+  const own=member(accountId,householdId);if(!own)return fail('This account cannot access this household.');syncCredits(householdId);
+  const old=readPayments(householdId).find(payment=>payment.id===options.id),action=options.action;
+  if(!old||![old.fromId,old.toId].includes(own.residentId))return fail('This payment is not available to this account.');
+  if(!['confirm','cancel','reject','reverse'].includes(action))return fail('Choose a valid payment action.');
+  if(action==='cancel'&&old.fromId!==own.residentId||action!=='cancel'&&old.toId!==own.residentId)return fail(action==='cancel'?'Only the sender can cancel this report.':'Only the recipient can confirm or correct this receipt.');
+  if(action==='reverse'?old.status!=='confirmed':old.status!=='pending')return fail('The payment status has changed. Review the current record.');
+  if(['reject','reverse'].includes(action)&&!String(options.reason||'').trim())return fail('Enter a reason for this change.');
+  if(action==='reverse'){const impact=reversalImpact(accountId,householdId,old.id);if(!impact.ok)return impact;}
+  if(action==='confirm'&&old.kind==='payment'){
+   const expected=plan(householdId,old.fromId,old.toId,old.amountCents);
+   if(JSON.stringify(expected.allocations.map(row=>[row.obligationId,row.amountCents]))!==JSON.stringify(old.allocations.map(row=>[row.obligationId,row.amountCents]))||expected.creditCents!==old.creditCents)return fail('The balance changed. This report would skip an older balance or duplicate received money. Cancel or reject it and record the actual transfer again.');
+  }
+  if(action==='confirm'&&old.kind==='refund'){
+   const original=readPayments(householdId).find(row=>row.id===old.creditId),credit=creditFor(householdId,original);
+   if(!credit||old.amountCents>credit.remainingCents)return fail('The source credit changed. Review this refund before confirming.');
+  }
+  const payment=editable(householdId).find(row=>row.id===old.id);payment.status={confirm:'confirmed',cancel:'cancelled',reject:'rejected',reverse:'reversed'}[action];payment.history.push({status:payment.status,actorId:own.residentId,at:today(),reason:String(options.reason||'').trim()});
+  syncCredits(householdId);return {ok:true,paymentId:payment.id};
+ }
+ function getState(){
+  const households={};
+  for(const [householdId,home]of Object.entries(state.households)){
+   const seeds=source(householdId).payments;
+   const payments=home.payments.filter(payment=>!seeds.some(seed=>seed.id===payment.id&&seed.status===payment.status&&JSON.stringify(seed.history)===JSON.stringify(payment.history)));
+   households[householdId]={payments:payments.map(payment=>[payment.id,payment.kind,payment.fromId,payment.toId,payment.amountCents,payment.paidOn,payment.status,payment.recordedBy,payment.allocations.map(row=>[row.obligationId,row.amountCents]),payment.creditCents,payment.creditApplications.map(row=>[row.obligationId,row.amountCents,row.appliedOn]),payment.history.map(row=>[row.status,row.actorId,row.at,row.reason,row.amountCents??null,row.periodKey??null]),payment.creditId||null])};
+  }
+  return clone({version:2,serial:state.serial,households});
+ }
+ function hydrate(value){
+  if(value==null){state={version:1,serial:0,households:{}};return true;}
+  try{
+   if(value.version===2){
+    const expanded={version:1,serial:value.serial,households:{}};
+    for(const [householdId,home]of Object.entries(value.households||{})){
+     const issued=source(householdId),obligations=new Map(issued.obligations.map(row=>[row.id,row]));
+     const allocation=([id,amountCents,appliedOn])=>{const row=obligations.get(id);if(!row)throw new Error('Unknown published allocation.');return {obligationId:id,settlementId:row.settlementId,periodKey:row.periodKey,label:row.label,amountCents,...(appliedOn?{appliedOn}:{})};};
+     const payments=home.payments.map(row=>{if(!Array.isArray(row)||row.length!==13)throw new Error('Invalid compact payment.');return {id:row[0],kind:row[1],fromId:row[2],toId:row[3],amountCents:row[4],paidOn:row[5],status:row[6],recordedBy:row[7],allocations:row[8].map(allocation),creditCents:row[9],creditApplications:row[10].map(allocation),history:row[11].map(item=>({status:item[0],actorId:item[1],at:item[2],reason:item[3],...(item[4]!=null?{amountCents:item[4]}:{}),...(item[5]?{periodKey:item[5]}:{})})),...(row[12]?{creditId:row[12]}:{})};});
+     expanded.households[householdId]={payments:[...issued.payments.filter(seed=>!payments.some(payment=>payment.id===seed.id)),...payments]};
+    }
+    value=expanded;
+   }
+   if(value.version!==1||!Number.isSafeInteger(value.serial)||value.serial<0||!value.households||Array.isArray(value.households))return false;
+   const candidate={version:1,serial:value.serial,households:{}};
+   for(const [householdId,home]of Object.entries(value.households)){
+    if(!/^[a-z][a-z0-9-]*$/.test(householdId)||!Array.isArray(home?.payments)||home.payments.length>200)return false;
+    const issued=source(householdId),ids=new Set(),people=new Set(issued.people.map(person=>person.id)),obligations=new Map(issued.obligations.map(row=>[row.id,row]));
+    candidate.households[householdId]={payments:home.payments.map(payment=>{
+     if(typeof payment.id!=='string'||ids.has(payment.id)||!['payment','refund'].includes(payment.kind)||!statuses.has(payment.status)||!validAmount(payment.amountCents)||!validDate(payment.paidOn)||payment.fromId===payment.toId||!people.has(payment.fromId)||!people.has(payment.toId)||![payment.fromId,payment.toId].includes(payment.recordedBy)||!Array.isArray(payment.allocations)||!Array.isArray(payment.creditApplications)||!Number.isSafeInteger(payment.creditCents)||payment.creditCents<0||!Array.isArray(payment.history))throw new Error('Invalid payment.');ids.add(payment.id);
+     const allocations=rows=>rows.map(row=>{const obligation=obligations.get(row.obligationId);if(!obligation||obligation.fromId!==payment.fromId||obligation.toId!==payment.toId||row.periodKey!==obligation.periodKey||row.settlementId!==obligation.settlementId||!validAmount(row.amountCents)||row.amountCents>obligation.amountCents)throw new Error('Invalid allocation.');return {obligationId:row.obligationId,settlementId:row.settlementId,periodKey:row.periodKey,label:obligation.label,amountCents:row.amountCents,...(row.appliedOn?{appliedOn:row.appliedOn}:{})};});
+     const normalized={id:payment.id,kind:payment.kind,fromId:payment.fromId,toId:payment.toId,amountCents:payment.amountCents,paidOn:payment.paidOn,status:payment.status,recordedBy:payment.recordedBy,allocations:allocations(payment.allocations),creditCents:payment.creditCents,creditApplications:allocations(payment.creditApplications),history:payment.history.map(entry=>({status:String(entry.status),actorId:entry.actorId||null,at:String(entry.at),reason:String(entry.reason||''),...(Number.isSafeInteger(entry.amountCents)?{amountCents:entry.amountCents}:{}),...(entry.periodKey?{periodKey:String(entry.periodKey)}:{})}))};
+     if(payment.kind==='refund'){if(typeof payment.creditId!=='string'||payment.allocations.length||payment.creditCents||payment.creditApplications.length)throw new Error('Invalid refund.');normalized.creditId=payment.creditId;}else if(sum(normalized.allocations)+normalized.creditCents!==normalized.amountCents||sum(normalized.creditApplications)>normalized.creditCents)throw new Error('Unbalanced payment.');
+     return normalized;
+    })};
+    const payments=candidate.households[householdId].payments;
+    for(const payment of payments)if(payment.kind==='refund'){const original=payments.find(row=>row.id===payment.creditId);if(!original||original.kind!=='payment'||original.fromId!==payment.toId||original.toId!==payment.fromId)throw new Error('Invalid credit source.');}
+    for(const seed of issued.payments){const payment=payments.find(row=>row.id===seed.id);if(!payment||payment.fromId!==seed.fromId||payment.toId!==seed.toId||payment.amountCents!==seed.amountCents||payment.paidOn!==seed.paidOn||JSON.stringify(payment.allocations.map(row=>[row.obligationId,row.amountCents]))!==JSON.stringify(seed.allocations.map(row=>[row.obligationId,row.amountCents])))throw new Error('Invalid retained receipt.');}
+    for(const obligation of issued.obligations){const paid=payments.filter(payment=>payment.kind==='payment'&&payment.status==='confirmed').reduce((total,payment)=>total+sum([...payment.allocations,...payment.creditApplications].filter(row=>row.obligationId===obligation.id)),0);if(paid>obligation.amountCents)throw new Error('Overallocated receipt.');}
+    for(const payment of payments.filter(row=>row.kind==='payment')){const activeRefunds=payments.filter(row=>row.kind==='refund'&&row.creditId===payment.id&&['pending','confirmed'].includes(row.status));if(activeRefunds.length&&(payment.status!=='confirmed'||sum(activeRefunds)+sum(payment.creditApplications)>payment.creditCents))throw new Error('Overallocated credit.');}
+   }
+   state=candidate;return true;
+  }catch{return false;}
+ }
+ window.ownerResidentPaymentsData={get,balances,preview,record,previewRefund,refund,change,reversalImpact,getState,hydrate};
+})();
+</script>

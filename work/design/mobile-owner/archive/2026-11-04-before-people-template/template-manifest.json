@@ -1,0 +1,161 @@
+{
+  "categories": [
+    "Electricity",
+    "Water",
+    "Gas",
+    "Refuse",
+    "Internet"
+  ],
+  "workbooks": [
+    {
+      "filename": "starting-balances.xlsx",
+      "path": "C:\\Users\\lshar\\OneDrive\\桌面\\coliving_calculator\\outputs\\mobile-onboarding-templates\\starting-balances.xlsx",
+      "sheets": [
+        {
+          "sheet": "Starting balances",
+          "table": "StartingBalancesTable",
+          "range": "B12:E62",
+          "input": "B13:E62",
+          "headerRow": 12,
+          "optional": false,
+          "dropdowns": [
+            {
+              "range": "B13:B62",
+              "values": [
+                "Amount owed",
+                "Unused credit"
+              ]
+            }
+          ],
+          "dateInputs": [
+            "C6"
+          ],
+          "positiveAmounts": [
+            "E13:E62"
+          ],
+          "render": "B2:E19"
+        }
+      ]
+    },
+    {
+      "filename": "past-records.xlsx",
+      "path": "C:\\Users\\lshar\\OneDrive\\桌面\\coliving_calculator\\outputs\\mobile-onboarding-templates\\past-records.xlsx",
+      "sheets": [
+        {
+          "sheet": "Bills",
+          "table": "PastBillsTable",
+          "range": "B12:K112",
+          "input": "B13:K112",
+          "headerRow": 12,
+          "optional": false,
+          "dropdowns": [
+            {
+              "range": "D13:D112",
+              "values": [
+                "Electricity",
+                "Water",
+                "Gas",
+                "Refuse",
+                "Internet"
+              ]
+            },
+            {
+              "range": "F13:F112",
+              "values": [
+                "Yes",
+                "No"
+              ]
+            },
+            {
+              "range": "J13:J112",
+              "values": [
+                "Yes",
+                "No",
+                "Unknown"
+              ]
+            },
+            {
+              "range": "K13:K112",
+              "values": [
+                "Keep as history",
+                "Split after setup"
+              ]
+            }
+          ],
+          "dateInputs": [
+            "G13:H112"
+          ],
+          "positiveAmounts": [
+            "E13:E112"
+          ],
+          "exampleRows": [
+            8,
+            9
+          ],
+          "render": "B2:K19"
+        },
+        {
+          "sheet": "Attendance",
+          "table": "AttendanceCountsTable",
+          "range": "B12:F112",
+          "input": "B13:F112",
+          "headerRow": 12,
+          "optional": true,
+          "dropdowns": [],
+          "dateInputs": [
+            "C13:D112"
+          ],
+          "wholeCounts": [
+            "E13:F112"
+          ],
+          "exampleRows": [
+            8
+          ],
+          "render": "B2:F19"
+        },
+        {
+          "sheet": "Recorded shares",
+          "table": "RecordedSharesTable",
+          "range": "B12:D112",
+          "input": "B13:D112",
+          "headerRow": 12,
+          "optional": true,
+          "dropdowns": [],
+          "nonnegativeAmounts": [
+            "D13:D112"
+          ],
+          "exampleRows": [
+            8,
+            9,
+            10
+          ],
+          "render": "B2:D19"
+        },
+        {
+          "sheet": "Starting balances",
+          "table": "StartingBalancesTable",
+          "range": "B12:E62",
+          "input": "B13:E62",
+          "headerRow": 12,
+          "optional": true,
+          "dropdowns": [
+            {
+              "range": "B13:B62",
+              "values": [
+                "Amount owed",
+                "Unused credit"
+              ]
+            }
+          ],
+          "dateInputs": [
+            "C6"
+          ],
+          "positiveAmounts": [
+            "E13:E62"
+          ],
+          "render": "B2:E19"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+<div id="owner-attendance-options">
+ <div class="viz-carousel viz-dotted-background" aria-label="Attendance layout designs">
+  <section data-variant="Quick switch" aria-label="Quick switch attendance design">
+   <div class="ac-product">
+ <div class="ac-stage">
+  <article class="ac-phone" aria-label="Owner mobile attendance calendar">
+   <div class="ac-content">
+    <header class="ac-header"><button type="button" class="ac-icon cursor-interaction" data-action="menu" aria-label="Open household menu"><i data-lucide="menu" aria-hidden="true"></i></button><div class="ac-brand"><strong>Household</strong><span>Owner view</span></div><span class="ac-demo">Sample data</span></header>
+    <main class="ac-main"></main>
+    <nav class="ac-bottom" aria-label="Owner primary navigation"><ul><li><span><i data-lucide="layout-dashboard" aria-hidden="true"></i></span>Overview</li><li><span><i data-lucide="receipt-text" aria-hidden="true"></i></span>Bills</li><li aria-current="page"><span><i data-lucide="calendar-check-2" aria-hidden="true"></i></span>Attendance</li><li><span><i data-lucide="arrow-left-right" aria-hidden="true"></i></span>Payments</li></ul></nav>
+   </div>
+   <div class="ac-layer" hidden></div>
+  </article>
+ </div>
+   </div>
+  </section>
+  <section data-variant="Calendar focus" aria-label="Calendar focus attendance design" hidden></section>
+  <section data-variant="Bottom controls" aria-label="Bottom controls attendance design" hidden></section>
+ </div>
+</div>
+<style>
+#owner-attendance-options [data-variant] { min-height:1320px; }
+@media(max-width:380px) { #owner-attendance-options [data-variant] { min-height:1430px; } }
+.ac-product { --ac-bg:light-dark(#f5f7f3,#141d19); --ac-paper:light-dark(#fff,#1b2821); --ac-ink:light-dark(#20372d,#edf3ee); --ac-muted:light-dark(#5e7065,#b0beb4); --ac-line:light-dark(#dfe7df,#3c4d41); --ac-accent:light-dark(#205d47,#b3dcc4); --ac-on:light-dark(#fff,#163c2c); --ac-soft:light-dark(#eaf2ec,#294333); --ac-warn:light-dark(#815a18,#e2bd78); --ac-warn-bg:light-dark(#faf1df,#30291e); --ac-danger:light-dark(#a22f2f,#f5a3a3); --ac-scrim:light-dark(#182e2366,#00000088); --ac-shadow:light-dark(#17352815,#00000035); color:var(--ac-ink); font:400 16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.ac-product * { box-sizing:border-box; }
+.ac-product [hidden] { display:none !important; }
+.ac-product .ac-stage { padding:28px 12px; }
+.ac-product .ac-phone { position:relative; max-width:408px; width:100%; margin:auto; border:1px solid var(--ac-line); border-radius:22px; background:var(--ac-bg); overflow:clip; box-shadow:0 12px 42px var(--ac-shadow); }
+.ac-product .ac-header { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--ac-line); background:var(--ac-paper); }
+.ac-product .ac-brand { display:flex; flex:1; flex-direction:column; }
+.ac-product strong { font-weight:500; }
+.ac-product .ac-brand strong { font-size:17px; letter-spacing:-.3px; }
+.ac-product .ac-brand span { font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-demo { white-space:nowrap; font-size:11px; color:var(--ac-muted); padding:4px 7px; border:1px solid var(--ac-line); border-radius:20px; }
+.ac-product button,.ac-product textarea { font:inherit; color:var(--ac-ink); }
+.ac-product button { max-width:100%; }
+.ac-product .lucide,.ac-product i { width:20px; height:20px; flex-shrink:0; }
+.ac-product .ac-icon { width:48px; min-height:48px; border:1px solid var(--ac-line); border-radius:12px; background:var(--ac-paper); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ac-product .ac-main { padding:20px 18px; }
+.ac-product h1 { margin:0 0 21px; font-size:28px; line-height:1.2; letter-spacing:-.7px; font-weight:500; }
+.ac-product h2 { margin:0; font-size:17px; line-height:1.4; font-weight:500; }
+.ac-product p { margin:7px 0; }
+.ac-product .ac-button { min-height:46px; padding:9px 12px; border:1px solid var(--ac-line); border-radius:10px; background:var(--ac-paper); color:var(--ac-accent); display:inline-flex; justify-content:center; align-items:center; gap:7px; font-size:14px; }
+.ac-product .ac-button .lucide { width:17px; height:17px; }
+.ac-product .ac-primary { background:var(--ac-accent); color:var(--ac-on); border-color:var(--ac-accent); }
+.ac-product button:disabled { opacity:.4; }
+.ac-product .ac-period-nav { position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; touch-action:pan-y; }
+.ac-product .ac-month-select { width:145px; min-width:0; min-height:48px; padding:9px 11px; border:1px solid var(--ac-line); border-radius:10px; color:var(--ac-accent); background:var(--ac-paper); font:inherit; font-size:18px; }
+.ac-product .ac-period-select { min-width:145px; font-size:18px; min-height:48px; justify-content:space-between; }
+.ac-product .ac-arrows { display:flex; border:1px solid var(--ac-line); border-radius:10px; overflow:clip; background:var(--ac-paper); flex-shrink:0; }
+.ac-product .ac-arrows .ac-icon { width:44px; min-height:46px; border:0; border-radius:0; background:transparent; }
+.ac-product .ac-arrows .ac-icon+.ac-icon { border-left:1px solid var(--ac-line); }
+.ac-product .ac-period-exact { color:var(--ac-muted); font-size:13px; margin:8px 0 19px; }
+.ac-product .ac-period-menu { position:absolute; top:calc(100% + 7px); left:0; width:min(100%,290px); z-index:5; padding:6px; border:1px solid var(--ac-line); border-radius:14px; background:var(--ac-paper); box-shadow:0 8px 26px var(--ac-shadow); }
+.ac-product .ac-menu-year { padding:9px 12px 5px; font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-period-menu button { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:48px; padding:11px 12px; border:0; border-radius:8px; background:transparent; font-size:15px; text-align:left; }
+.ac-product .ac-period-menu [aria-checked="true"] { background:var(--ac-soft); }
+.ac-product .ac-roster-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+.ac-product .ac-roster-heading h2 { font-size:14px; }
+.ac-product .ac-roster-heading span { font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-roster { border-top:1px solid var(--ac-line); margin-bottom:21px; min-height:197px; }
+.ac-product .ac-resident { display:flex; align-items:center; gap:8px; width:100%; min-height:49px; padding:9px 8px; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--ac-line); }
+.ac-product .ac-resident[aria-pressed="true"] { background:var(--ac-soft); }
+.ac-product .ac-resident-name { font-size:14px; font-weight:500; }
+.ac-product .ac-resident-room { color:var(--ac-muted); font-size:11px; }
+.ac-product .ac-resident-state { display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-left:auto; font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-resident-state .lucide { width:14px; height:14px; }
+.ac-product .ac-resident-state.ac-missing { color:var(--ac-warn); }
+.ac-product .ac-draft-dot { width:5px; height:5px; border-radius:50%; background:var(--ac-accent); }
+.ac-product .ac-calendar-heading { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:3px; }
+.ac-product .ac-calendar-heading span { color:var(--ac-muted); font-size:12px; }
+.ac-product .ac-counts { color:var(--ac-muted); font-size:12px; margin:4px 0 12px; }
+.ac-product .ac-month-key { display:flex; justify-content:space-between; align-items:center; margin:0 0 8px; font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-month-key strong { font-size:13px; color:var(--ac-ink); }
+.ac-product .ac-calendar { margin:0 -7px; }
+.ac-product .ac-weekdays,.ac-product .ac-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; }
+.ac-product .ac-days { touch-action:none; user-select:none; }
+.ac-product .ac-weekdays { margin-bottom:5px; }
+.ac-product .ac-weekdays span { text-align:center; font-size:11px; color:var(--ac-muted); padding:3px 0; }
+.ac-product .ac-day { position:relative; min-width:0; min-height:49px; padding:4px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:1px solid var(--ac-line); border-radius:9px; background:var(--ac-paper); }
+.ac-product .ac-day-month { font-size:11px; line-height:13px; height:13px; color:var(--ac-muted); }
+.ac-product .ac-day-number { font-size:16px; line-height:19px; }
+.ac-product .ac-day .ac-day-status { display:flex; height:13px; align-items:center; justify-content:center; color:var(--ac-muted); }
+.ac-product .ac-day-status .lucide { width:12px; height:12px; }
+.ac-product .ac-day[data-state="present"] { background:var(--ac-soft); }
+.ac-product .ac-day[data-state="present"] .ac-day-status { color:var(--ac-accent); }
+.ac-product .ac-day[data-state="away"] { background:var(--ac-warn-bg); }
+.ac-product .ac-day[data-state="away"] .ac-day-status { color:var(--ac-warn); }
+.ac-product .ac-day[data-edited="true"] { box-shadow:inset 0 0 0 2px var(--ac-accent); }
+.ac-product .ac-day:disabled { border-color:transparent; background:transparent; opacity:.4; }
+.ac-product .ac-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:9px 14px; margin:11px 0; font-size:11px; color:var(--ac-muted); }
+.ac-product .ac-legend span { display:inline-flex; align-items:center; gap:4px; }
+.ac-product .ac-legend .lucide { width:13px; height:13px; }
+.ac-product .ac-legend .ac-present-key { color:var(--ac-accent); }
+.ac-product .ac-legend .ac-away-key { color:var(--ac-warn); }
+.ac-product .ac-select-shortcuts { display:flex; flex-wrap:wrap; gap:7px; margin:14px 0 10px; }
+.ac-product .ac-select-shortcuts .ac-button { min-height:44px; font-size:12px; padding:8px 10px; }
+.ac-product .ac-selection-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; font-size:13px; }
+.ac-product .ac-clear { min-height:44px; padding:8px 10px; border:1px solid var(--ac-line); border-radius:9px; background:transparent; color:var(--ac-accent); font-size:12px; }
+.ac-product .ac-mark-toggle { display:grid; grid-template-columns:1fr 1fr; gap:4px; border:1px solid var(--ac-line); border-radius:12px; background:var(--ac-paper); padding:4px; }
+.ac-product .ac-mark-toggle button { min-height:46px; display:flex; justify-content:center; align-items:center; gap:7px; border:0; border-radius:8px; background:transparent; color:var(--ac-ink); font-size:14px; }
+.ac-product .ac-mark-toggle button[aria-pressed="true"] { background:var(--ac-soft); color:var(--ac-accent); }
+.ac-product .ac-mark-toggle button[data-action="away"][aria-pressed="true"] { background:var(--ac-warn-bg); color:var(--ac-warn); }
+.ac-product .ac-mark-toggle .lucide { width:17px; height:17px; }
+.ac-product .ac-mode-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 11px; margin:12px 0 0; border:1px solid var(--ac-line); border-radius:12px; background:var(--ac-paper); }
+.ac-product .ac-mode-caption { font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-mode-options { display:flex; align-items:center; gap:5px; font-size:14px; }
+.ac-product .ac-mode-options>span { color:var(--ac-muted); }
+.ac-product .ac-mode-options>span.ac-active-present { color:var(--ac-accent); font-weight:500; }
+.ac-product .ac-mode-options>span.ac-active-away { color:var(--ac-warn); font-weight:500; }
+.ac-product .ac-switch-hit { min-height:48px; min-width:58px; display:flex; align-items:center; justify-content:center; }
+.ac-product .ac-mode-switch { appearance:none; position:relative; margin:0; width:50px; height:30px; border:1px solid var(--ac-line); border-radius:18px; background:var(--ac-soft); }
+.ac-product .ac-mode-switch::before { content:""; position:absolute; width:22px; height:22px; left:3px; top:3px; border-radius:50%; background:var(--ac-accent); }
+.ac-product .ac-mode-switch:checked { background:var(--ac-warn-bg); }
+.ac-product .ac-mode-switch:checked::before { left:23px; background:var(--ac-warn); }
+.ac-product .ac-mode-help { margin:7px 0 13px; font-size:12px; color:var(--ac-muted); }
+.ac-product .ac-fill-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0; }
+.ac-product .ac-fill-row .ac-button { min-height:44px; font-size:12px; }
+.ac-product .ac-instruction { font-size:12px; color:var(--ac-muted); margin:8px 0 0; }
+.ac-product .ac-undo-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 8px; font-size:12px; }
+.ac-product .ac-undo-row .ac-button { min-height:44px; font-size:12px; }
+.ac-product .ac-reason { display:block; font-size:13px; margin:14px 0 12px; }
+.ac-product .ac-reason textarea { display:block; width:100%; min-height:66px; margin-top:6px; padding:10px; font-size:16px; border:1px solid var(--ac-line); border-radius:9px; background:var(--ac-paper); resize:vertical; }
+.ac-product .ac-save { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:17px; padding-top:16px; border-top:1px solid var(--ac-line); }
+.ac-product .ac-save small { display:block; font-size:11px; color:var(--ac-muted); margin-top:3px; }
+.ac-product .ac-save strong { font-size:14px; }
+.ac-product .ac-save .ac-button { min-width:125px; }
+.ac-product .ac-error { color:var(--ac-danger); font-size:13px; margin:9px 0; }
+.ac-product .ac-notice { padding:11px 12px; margin-bottom:14px; border-radius:10px; background:var(--ac-soft); font-size:13px; }
+.ac-product .ac-bottom { background:var(--ac-paper); border-top:1px solid var(--ac-line); padding:10px 6px 13px; }
+.ac-product .ac-bottom ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0; padding:0; list-style:none; }
+.ac-product .ac-bottom li { display:flex; flex-direction:column; align-items:center; gap:5px; color:var(--ac-muted); font-size:10px; }
+.ac-product .ac-bottom li>span { width:52px; display:flex; justify-content:center; padding:5px 0; border-radius:18px; }
+.ac-product .ac-bottom .lucide { width:17px; height:17px; }
+.ac-product .ac-bottom [aria-current] { color:var(--ac-accent); }
+.ac-product .ac-bottom [aria-current]>span { background:var(--ac-soft); }
+.ac-product .ac-layer { position:absolute; inset:0; z-index:8; display:flex; align-items:flex-start; justify-content:center; padding:125px 12px 24px; }
+.ac-product .ac-scrim { position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--ac-scrim); }
+.ac-product .ac-dialog { position:relative; width:100%; padding:21px 20px; border-radius:18px; background:var(--ac-paper); box-shadow:0 16px 42px var(--ac-shadow); }
+.ac-product .ac-dialog h2 { padding-right:32px; font-size:21px; margin:0 0 14px; }
+.ac-product .ac-dialog p { font-size:14px; margin:12px 0; }
+.ac-product .ac-close { position:absolute; top:9px; right:9px; border:0; background:transparent; }
+.ac-product .ac-dialog-links { display:grid; gap:8px; }
+.ac-product .ac-name-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:9px 0 20px; }
+.ac-product .ac-name-tabs button { min-width:0; min-height:48px; padding:8px 4px; border:1px solid var(--ac-line); border-radius:10px; background:var(--ac-paper); font-size:14px; }
+.ac-product .ac-name-tabs button[aria-pressed="true"] { background:var(--ac-soft); border-color:var(--ac-accent); color:var(--ac-accent); }
+.ac-product .ac-picker-label { display:block; margin:8px 0 6px; }
+.ac-product .ac-resident-select { display:block; width:100%; min-height:49px; padding:10px 12px; border:1px solid var(--ac-line); border-radius:10px; background:var(--ac-paper); color:var(--ac-ink); font:inherit; font-size:16px; }
+.ac-product .ac-focus-room { margin:7px 0 5px; font-size:12px; color:var(--ac-muted); }
+.ac-product [data-layout="focus"] .ac-calendar-heading { display:none; }
+.ac-product .ac-period-nav.ac-flanked { display:grid; grid-template-columns:48px minmax(0,1fr) 48px; gap:8px; }
+.ac-product .ac-flanked .ac-month-select { width:100%; text-align:center; text-align-last:center; }
+.ac-product .ac-period-nav.ac-integrated { background:var(--ac-paper); border:1px solid var(--ac-line); border-radius:12px; gap:0; }
+.ac-product .ac-integrated .ac-month-select { border:0; background:transparent; flex:1; width:auto; }
+.ac-product .ac-integrated .ac-arrows { border:0; border-left:1px solid var(--ac-line); border-radius:0 12px 12px 0; }
+.ac-product .ac-static-month { font-size:16px; font-weight:500; text-align:center; padding:8px 0 10px; }
+.ac-product .ac-bottom-nav { margin-top:10px; margin-bottom:0; }
+@media(max-width:380px) { .ac-product .ac-stage { padding:16px 0; } .ac-product .ac-main { padding:19px 12px; } .ac-product .ac-calendar { margin:0 -11px; } .ac-product .ac-header { padding:10px; gap:6px; } .ac-product .ac-resident { padding:9px 5px; gap:5px; } .ac-product .ac-resident-room { display:none; } }
+</style>
+<script>
+(()=>{
+ const collection=document.getElementById('owner-attendance-options'),variants=[...collection.querySelectorAll('[data-variant]')];
+ for(const section of variants.slice(1))section.innerHTML=variants[0].innerHTML;
+ variants.forEach((section,index)=>initialize(section.querySelector('.ac-product'),['quick','focus','bottom'][index]));
+ function initialize(root,layout){
+ const main=root.querySelector('.ac-main'),content=root.querySelector('.ac-content'),layer=root.querySelector('.ac-layer');
+ root.querySelector('.ac-phone').dataset.layout=layout;
+ const publishedPeriods=[{start:'2026-08-16',end:'2026-09-15'}];
+ const people=[{id:'alex',name:'Alex',label:'Alex (you)',room:'Room 1',start:'2026-01-01',end:null},{id:'maya',name:'Maya',label:'Maya',room:'Room 2',start:'2026-01-01',end:null},{id:'jay',name:'Jay',label:'Jay',room:'Room 3',start:'2026-01-01',end:null},{id:'lin',name:'Lin',label:'Lin',room:'Room 4',start:'2026-09-25',end:null}];
+ const records=Object.fromEntries(people.map(person=>[person.id,{}])),drafts=new Map(),audit=[];
+ let calendarMonth='2026-10',selectedPerson='jay',mode='present',notice='',error='',modal=null,swipeStart=null,suppressClickUntil=0,dateGesture=null,suppressDateClickUntil=0;
+ const date=value=>new Date(value+'T12:00:00Z');
+ const addDay=(value,n)=>{const d=date(value);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+ const days=(start,end)=>{const count=Math.round((date(end)-date(start))/86400000)+1;return count>0&&count<=366?Array.from({length:count},(_,i)=>addDay(start,i)):[];};
+ const validMonth=value=>/^\d{4}-(0[1-9]|1[0-2])$/.test(value||'');
+ const monthBounds=(value=calendarMonth)=>({start:value+'-01',end:new Date(Date.UTC(Number(value.slice(0,4)),Number(value.slice(5,7)),0,12)).toISOString().slice(0,10)});
+ const shiftMonth=(value,n)=>{const d=date(value+'-01');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7);};
+ const monthLabel=value=>new Intl.DateTimeFormat('en-GB',{month:'short',year:'numeric',timeZone:'Asia/Singapore'}).format(date(value+'-01'));
+ const long=value=>new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Singapore'}).format(date(value));
+ const short=value=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Singapore'}).format(date(value));
+ const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+ const button=(label,action,attrs='')=>`<button type="button" class="ac-button cursor-interaction" data-action="${action}" ${attrs}>${label}</button>`;
+ const person=()=>people.find(item=>item.id===selectedPerson);
+ const eligible=(value=calendarMonth)=>{const limits=monthBounds(value);return people.filter(member=>member.start<=limits.end&&(!member.end||member.end>=limits.start));};
+ const bounds=member=>{const limits=monthBounds();return {start:member.start>limits.start?member.start:limits.start,end:member.end&&member.end<limits.end?member.end:limits.end};};
+ const permitted=day=>day.slice(0,7)===calendarMonth&&day>=person().start&&(!person().end||day<=person().end);
+ function seed(id,start,end,away=[]){for(const day of days(start,end))records[id][day]=!away.includes(day);}
+ for(const id of ['alex','maya','jay'])seed(id,'2026-08-16','2026-09-15',id==='alex'?days('2026-08-25','2026-08-27'):id==='maya'?days('2026-08-21','2026-08-24'):[]);
+ seed('alex','2026-09-16','2026-10-15',days('2026-09-26','2026-09-28'));
+ seed('maya','2026-09-16','2026-10-15',[...days('2026-09-20','2026-09-24'),...days('2026-10-08','2026-10-09')]);
+ seed('jay','2026-09-16','2026-10-05',days('2026-09-30','2026-10-02'));
+ const saved=window.openai?.widgetState?.modelContent;
+ if(saved?.attendanceCalendarVersion===2&&validMonth(saved.month))calendarMonth=saved.month;
+ if([1,2].includes(saved?.attendanceCalendarVersion)&&eligible().some(member=>member.id===saved.resident))selectedPerson=saved.resident;
+ if(saved?.attendanceCalendarVersion===2&&['present','away'].includes(saved.mode))mode=saved.mode;
+ if(eligible().length&&!eligible().some(member=>member.id===selectedPerson))selectedPerson=eligible()[0].id;
+ const key=(id=selectedPerson)=>calendarMonth+':'+id;
+ function draft(){if(!drafts.has(key()))drafts.set(key(),{edits:{},reason:'',history:[]});return drafts.get(key());}
+ const state=day=>Object.hasOwn(draft().edits,day)?draft().edits[day]:records[selectedPerson][day];
+ const stateName=value=>value===true?'Present':value===false?'Away':'Unconfirmed';
+ const statusIcon=value=>icon(value===true?'check':value===false?'minus':'circle-dashed');
+ function summary(member,preview=false){const limits=bounds(member),all=days(limits.start,limits.end),read=day=>preview&&member.id===selectedPerson?state(day):records[member.id][day],present=all.filter(day=>read(day)===true).length,away=all.filter(day=>read(day)===false).length;return {present,away,unknown:all.length-present-away,total:all.length};}
+ function captureReason(){const field=main.querySelector('[name="reason"]');if(field)draft().reason=field.value;}
+ function remember(){window.openai?.setWidgetState?.({modelContent:{attendanceCalendarVersion:2,layout,month:calendarMonth,resident:selectedPerson,mode,changedDays:Object.keys(draft().edits).length},privateContent:{}})?.catch(()=>{});}
+ function toolbar(){const year=Number(calendarMonth.slice(0,4)),picker=`<select class="ac-month-select cursor-interaction" data-month-picker aria-label="Calendar month">${[year-1,year,year+1].map(y=>'<optgroup label="'+y+'">'+Array.from({length:12},(_,i)=>{const value=y+'-'+String(i+1).padStart(2,'0');return '<option value="'+value+'" '+(value===calendarMonth?'selected':'')+'>'+monthLabel(value)+'</option>';}).join('')+'</optgroup>').join('')}</select>`,previous=`<button type="button" class="ac-icon cursor-interaction" data-action="previous-month" aria-label="Previous calendar month">${icon('chevron-left')}</button>`,next=`<button type="button" class="ac-icon cursor-interaction" data-action="next-month" aria-label="Next calendar month">${icon('chevron-right')}</button>`;return `<div class="ac-period-nav ${layout==='focus'?'ac-integrated':'ac-flanked'} ${layout==='bottom'?'ac-bottom-nav':''}" data-month-swipe aria-label="Calendar month navigation">${layout==='focus'?picker+'<div class="ac-arrows">'+previous+next+'</div>':previous+picker+next}</div>`;}
+ function residentControls(){const members=eligible(),complete=members.filter(member=>summary(member).unknown===0).length,heading=`<div class="ac-roster-heading"><h2>${layout==='focus'?'Resident':'Residents'}</h2><span>${monthLabel(calendarMonth)} · ${complete} of ${members.length} confirmed</span></div>`;if(layout==='focus')return heading+`<label class="ac-picker-label"><select class="ac-resident-select cursor-interaction" data-resident-picker aria-label="Resident">${members.map(member=>{const s=summary(member);return `<option value="${member.id}" ${member.id===selectedPerson?'selected':''}>${member.label} · ${s.unknown?s.unknown+' unconfirmed':'Confirmed'}</option>`;}).join('')}</select></label><p class="ac-focus-room">${person().room}${person().start>monthBounds().start?' · From '+short(person().start):''}</p>`;return heading+`<div class="ac-name-tabs" role="group" aria-label="Choose resident">${members.map(member=>{const s=summary(member);return `<button type="button" class="cursor-interaction" data-action="resident" data-person="${member.id}" aria-pressed="${member.id===selectedPerson}" aria-label="${member.label}, ${s.unknown?s.unknown+' unconfirmed days':'attendance confirmed'}">${member.id==='alex'?'You':member.name}</button>`;}).join('')}</div>`;}
+ function calendarWorkspace(){return layout==='bottom'?`<div class="ac-static-month">${new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'Asia/Singapore'}).format(date(calendarMonth+'-01'))}</div>${calendar()}${toolbar()}`:toolbar()+calendar();}
+ function roster(){const members=eligible(),complete=members.filter(member=>summary(member).unknown===0).length;return `<div class="ac-roster-heading"><h2>Residents</h2><span>${monthLabel(calendarMonth)} · ${complete} of ${members.length} confirmed</span></div><div class="ac-roster" role="group" aria-label="Choose resident">${members.map(member=>{const s=summary(member),dirty=Object.keys(drafts.get(key(member.id))?.edits||{}).length;return `<button type="button" class="ac-resident cursor-interaction" aria-pressed="${member.id===selectedPerson}" data-action="resident" data-person="${member.id}" aria-label="${member.label}, ${member.room}, ${s.unknown?s.unknown+' unconfirmed days':'attendance confirmed'}${dirty?', unsaved changes':''}"><span class="ac-resident-name">${member.label}</span><span class="ac-resident-room">${member.room}</span><span class="ac-resident-state ${s.unknown?'ac-missing':''}">${dirty?'<span class="ac-draft-dot" aria-hidden="true"></span>':''}${s.unknown?s.unknown+' unconfirmed':icon('check')+'Confirmed'}</span></button>`;}).join('')}</div>`;}
+ function calendar(){const limits=monthBounds(),first=addDay(limits.start,-((date(limits.start).getUTCDay()+6)%7)),last=layout==='bottom'?addDay(first,41):addDay(limits.end,6-((date(limits.end).getUTCDay()+6)%7)),all=days(first,last),d=draft();return `<div class="ac-calendar"><div class="ac-weekdays" aria-hidden="true">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(label=>'<span>'+label+'</span>').join('')}</div><div class="ac-days" role="group" aria-label="${monthLabel(calendarMonth)} attendance dates">${all.map(day=>{const enabled=permitted(day),value=enabled?state(day):undefined,edited=Object.hasOwn(d.edits,day);return `<button type="button" class="ac-day cursor-interaction" data-action="date" data-date="${day}" data-state="${value===true?'present':value===false?'away':'unknown'}" data-edited="${edited}" aria-label="${long(day)}, ${enabled?stateName(value)+(edited?', unsaved':'')+'. Mark '+(mode==='away'?'Away':'Present'):'outside '+(day.slice(0,7)!==calendarMonth?'displayed month':'tenancy')}" ${enabled?'':'disabled'}><span class="ac-day-number" aria-hidden="true">${Number(day.slice(-2))}</span><span class="ac-day-status" aria-hidden="true">${enabled?statusIcon(value):''}</span></button>`;}).join('')}</div></div>`;}
+ function render(){if(!eligible().length){main.innerHTML='<h1>Attendance</h1>'+toolbar()+'<p class="ac-counts">No residents had a tenancy in this month.</p>';if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});return;}const d=draft(),s=summary(person(),true),changed=Object.keys(d.edits).length,own=selectedPerson==='alex';main.innerHTML=`${notice?'<div class="ac-notice" role="status">'+escape(notice)+'</div>':''}<h1>Attendance</h1>${residentControls()}<div class="ac-calendar-heading"><h2>${person().label}</h2><span>${person().room}${person().start>monthBounds().start?' · From '+short(person().start):''}</span></div><p class="ac-counts" aria-live="polite">${changed?'Preview · ':''}${s.present} present · ${s.away} away · ${s.unknown} unconfirmed</p><div class="ac-mode-row"><span class="ac-mode-caption">Mark as</span><div class="ac-mode-options"><span class="${mode==='present'?'ac-active-present':''}">Present</span><label class="ac-switch-hit cursor-interaction"><input type="checkbox" class="ac-mode-switch cursor-interaction" role="switch" aria-label="Away marking mode" aria-describedby="ac-mode-help-${layout}" ${mode==='away'?'checked':''} data-mode-switch></label><span class="${mode==='away'?'ac-active-away':''}">Away</span></div></div><p class="ac-mode-help" id="ac-mode-help-${layout}" aria-live="polite">Tap or drag dates to mark ${mode==='away'?'Away':'Present'}. Earlier blank days fill as Present.</p>${calendarWorkspace()}<div class="ac-legend" aria-label="Calendar legend"><span class="ac-present-key">${icon('check')}Present</span><span class="ac-away-key">${icon('minus')}Away</span><span>${icon('circle-dashed')}Unconfirmed</span></div><div class="ac-fill-row"><button type="button" class="ac-button cursor-interaction" data-action="fill-unknown" ${s.unknown?'':'disabled'}>Fill unconfirmed</button><button type="button" class="ac-button cursor-interaction" data-action="undo" ${d.history.length?'':'disabled'}>${icon('undo-2')}Undo</button></div>${changed&&!own?`<label class="ac-reason">Reason for owner entry<textarea name="reason" placeholder="For example, dates checked with ${person().name}" required>${escape(d.reason)}</textarea></label>`:''}<div class="ac-error" role="alert">${escape(error)}</div><div class="ac-save"><div><strong>${changed?changed+' '+(changed===1?'day':'days')+' changed':'No changes'}</strong><small>Earlier blanks fill as Present</small></div><button type="button" class="ac-button ac-primary cursor-interaction" data-action="save" ${changed?'':'disabled'}>${changed?'Save '+changed+' '+(changed===1?'day':'days'):'Save attendance'}</button></div>`;if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});}
+ function renderFocused(selector){render();const target=selector?main.querySelector(selector):null;(target&&!target.disabled?target:main.querySelector('[data-mode-switch]')||main.querySelector('[data-month-picker]'))?.focus({preventScroll:true});}
+ function changeMonth(value,focus='[data-month-picker]'){if(!validMonth(value))return;cancelDateGesture(false);captureReason();calendarMonth=value;const members=eligible();if(members.length&&!members.some(member=>member.id===selectedPerson))selectedPerson=members[0].id;notice='';error='';renderFocused(focus);remember();}
+ function paintPlan(base,targets,value,backfill=true){const editable=[...new Set(targets.filter(permitted))].sort(),next={...base};if(!editable.length)return next;const read=day=>Object.hasOwn(next,day)?next[day]:records[selectedPerson][day],assign=(day,present)=>{if(records[selectedPerson][day]===present)delete next[day];else next[day]=present;};if(backfill)for(const day of days(bounds(person()).start,addDay(editable[0],-1)))if(read(day)===undefined)assign(day,true);for(const day of editable)assign(day,value);return next;}
+ function differentEdits(a,b){return Object.keys({...a,...b}).some(day=>a[day]!==b[day]);}
+ function commitPaint(base,next,focus){const d=draft();d.edits=next;if(differentEdits(base,next)){d.history.push({...base});if(d.history.length>30)d.history.shift();notice='';error='';}renderFocused(focus);remember();}
+ function paint(targets,focus,backfill=true){captureReason();const base={...draft().edits};commitPaint(base,paintPlan(base,targets,mode==='present',backfill),focus);}
+ function hitDate(event){const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest('.ac-day');return cell&&root.contains(cell)&&!cell.disabled&&permitted(cell.dataset.date)?cell.dataset.date:null;}
+ function previewGesture(end){const gesture=dateGesture;if(!gesture)return;gesture.end=end;const from=gesture.start<end?gesture.start:end,through=gesture.start>end?gesture.start:end;gesture.draft.edits=paintPlan(gesture.base,days(from,through),gesture.present);let iconsChanged=false;for(const cell of main.querySelectorAll('.ac-day:not(:disabled)')){const day=cell.dataset.date,value=state(day),name=value===true?'present':value===false?'away':'unknown';if(cell.dataset.state!==name){cell.dataset.state=name;cell.querySelector('.ac-day-status').innerHTML=statusIcon(value);iconsChanged=true;}cell.dataset.edited=String(Object.hasOwn(gesture.draft.edits,day));cell.setAttribute('aria-label',long(day)+', '+stateName(value)+(Object.hasOwn(gesture.draft.edits,day)?', unsaved':'')+'. Mark '+(gesture.present?'Present':'Away'));}const summaryNode=main.querySelector('.ac-counts'),s=summary(person(),true);if(summaryNode)summaryNode.textContent='Preview · '+s.present+' present · '+s.away+' away · '+s.unknown+' unconfirmed';if(iconsChanged&&globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});}
+ function releaseDateCapture(gesture){try{if(gesture.grid.hasPointerCapture(gesture.pointerId))gesture.grid.releasePointerCapture(gesture.pointerId);}catch{}}
+ function cancelDateGesture(redraw=true){if(!dateGesture)return;const gesture=dateGesture;dateGesture=null;gesture.draft.edits=gesture.base;releaseDateCapture(gesture);suppressDateClickUntil=performance.now()+650;if(redraw)renderFocused('[data-mode-switch]');}
+ function finishDateGesture(event){if(!dateGesture||event.pointerId!==dateGesture.pointerId)return;const endpoint=hitDate(event);if(endpoint)previewGesture(endpoint);const gesture=dateGesture,next={...gesture.draft.edits};dateGesture=null;releaseDateCapture(gesture);suppressDateClickUntil=performance.now()+650;commitPaint(gesture.base,next,'[data-date="'+gesture.end+'"]');}
+ function save(){captureReason();const d=draft(),changed=Object.keys(d.edits).sort();error='';if(!changed.length)return;if(changed.some(day=>!permitted(day))){error='Choose dates within this calendar month and tenancy.';render();return;}if(selectedPerson!=='alex'&&!d.reason.trim()){error='Add a reason for saving another resident’s attendance.';renderFocused('[name="reason"]');return;}const amendment=changed.some(day=>records[selectedPerson][day]!==undefined),affectsPublished=changed.some(day=>records[selectedPerson][day]!==undefined&&publishedPeriods.some(period=>day>=period.start&&day<=period.end)),groups=[];for(const day of changed){const last=groups.at(-1);if(last&&addDay(last.end,1)===day)last.end=day;else groups.push({start:day,end:day});}for(const group of groups)group.absentDates=days(group.start,group.end).filter(day=>d.edits[day]===false);audit.push({resident:selectedPerson,reason:d.reason,groups,amendment});for(const day of changed)records[selectedPerson][day]=d.edits[day];drafts.delete(key());notice=changed.length+' '+(changed.length===1?'day':'days')+' saved for '+person().name+'.';if(amendment&&selectedPerson!=='alex')notice+=' '+person().name+' is notified in this sample.';if(affectsPublished)notice+=' Published figures are retained; review financial changes in Bills.';render();remember();}
+ function dialog(){captureReason();modal=true;layer.innerHTML=`<button type="button" class="ac-scrim cursor-interaction" data-action="close-dialog" aria-label="Close household menu"></button><section class="ac-dialog" role="dialog" aria-modal="true" aria-label="Household menu"><button type="button" class="ac-icon ac-close cursor-interaction" data-action="close-dialog" aria-label="Close dialog">${icon('x')}</button><h2>Household</h2><div class="ac-dialog-links">${['People & rooms','Household rules','Settings','Notifications','Account'].map(label=>button(label,'menu-item',`data-label="${escape(label)}"`)).join('')}</div></section>`;layer.hidden=false;content.inert=true;if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});layer.querySelector('.ac-close').focus({preventScroll:true});}
+ function closeDialog(){layer.hidden=true;content.inert=false;modal=null;root.querySelector('[data-action="menu"]').focus({preventScroll:true});}
+ root.addEventListener('click',event=>{if(performance.now()<suppressClickUntil){event.preventDefault();return;}const control=event.target.closest('[data-action]');if(!control)return;const action=control.dataset.action;if(action==='date'&&((performance.now()<suppressDateClickUntil&&(event.detail>0||event.pointerType))||dateGesture)){event.preventDefault();return;}if(dateGesture&&action!=='date')cancelDateGesture(false);if(action==='previous-month'||action==='next-month')return changeMonth(shiftMonth(calendarMonth,action==='next-month'?1:-1),'[data-action="'+action+'"]');if(action==='resident'){captureReason();selectedPerson=control.dataset.person;notice='';error='';renderFocused('[data-action="resident"][data-person="'+selectedPerson+'"]');remember();return;}if(action==='date')return paint([control.dataset.date],'[data-date="'+control.dataset.date+'"]');if(action==='fill-unknown'){const limits=bounds(person());return paint(days(limits.start,limits.end).filter(day=>state(day)===undefined),'[data-action="fill-unknown"]',false);}if(action==='undo'){captureReason();const d=draft(),previous=d.history.pop();if(previous){d.edits=previous;error='';notice='';renderFocused('[data-action="undo"]');remember();}return;}if(action==='save')return save();if(action==='menu')return dialog();if(action==='close-dialog')return closeDialog();if(action==='menu-item')layer.querySelector('.ac-dialog-links').innerHTML='<p>'+escape(control.dataset.label)+' is outside this attendance proposal.</p>';});
+ root.addEventListener('change',event=>{if(event.target.matches('[data-resident-picker]')){cancelDateGesture(false);captureReason();selectedPerson=event.target.value;notice='';error='';renderFocused('[data-resident-picker]');remember();return;}if(event.target.matches('[data-month-picker]'))return changeMonth(event.target.value);if(event.target.matches('[data-mode-switch]')){cancelDateGesture(false);captureReason();mode=event.target.checked?'away':'present';renderFocused('[data-mode-switch]');remember();}});
+ root.addEventListener('input',event=>{if(event.target.matches('[name="reason"]'))draft().reason=event.target.value;});
+ root.addEventListener('keydown',event=>{if(dateGesture&&event.key==='Escape'){event.preventDefault();cancelDateGesture();return;}if(modal){if(event.key==='Escape'){event.preventDefault();closeDialog();return;}if(event.key==='Tab'){const buttons=[...layer.querySelector('.ac-dialog').querySelectorAll('button')],first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}return;}if(event.target.matches('.ac-day')&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();const delta=event.key==='ArrowLeft'?-1:event.key==='ArrowRight'?1:event.key==='ArrowUp'?-7:7,target=main.querySelector('[data-date="'+addDay(event.target.dataset.date,delta)+'"]');if(target&&!target.disabled)target.focus({preventScroll:true});}});
+ root.addEventListener('pointerdown',event=>{const cell=event.target.closest('.ac-day');if(cell&&!cell.disabled&&event.isPrimary&&event.button===0){cancelDateGesture(false);captureReason();const grid=cell.closest('.ac-days');dateGesture={pointerId:event.pointerId,start:cell.dataset.date,end:cell.dataset.date,present:mode==='present',base:{...draft().edits},draft:draft(),grid};event.preventDefault();try{grid.setPointerCapture(event.pointerId);}catch{}previewGesture(cell.dataset.date);return;}if(event.target.closest('[data-month-swipe]'))swipeStart={x:event.clientX,y:event.clientY};});
+ root.addEventListener('pointermove',event=>{if(dateGesture&&event.pointerId===dateGesture.pointerId){const endpoint=hitDate(event);if(endpoint&&endpoint!==dateGesture.end)previewGesture(endpoint);}});
+ root.addEventListener('pointerup',event=>{if(dateGesture&&event.pointerId===dateGesture.pointerId){finishDateGesture(event);return;}if(!swipeStart)return;const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){suppressClickUntil=performance.now()+220;changeMonth(shiftMonth(calendarMonth,dx<0?1:-1));}});
+ root.addEventListener('pointercancel',event=>{swipeStart=null;if(dateGesture&&event.pointerId===dateGesture.pointerId)cancelDateGesture();});
+ root.addEventListener('lostpointercapture',event=>{if(dateGesture&&event.pointerId===dateGesture.pointerId)cancelDateGesture();});
+ window.addEventListener('openai:set_globals',event=>{const next=event.detail?.globals?.widgetState?.modelContent;if(next?.attendanceCalendarVersion!==2||(next.layout&&next.layout!==layout))return;const targetMonth=validMonth(next.month)?next.month:calendarMonth,members=eligible(targetMonth),targetPerson=members.some(member=>member.id===next.resident)?next.resident:members.some(member=>member.id===selectedPerson)?selectedPerson:members[0]?.id||selectedPerson,targetMode=['present','away'].includes(next.mode)?next.mode:mode;if(targetMonth!==calendarMonth||targetPerson!==selectedPerson||targetMode!==mode){cancelDateGesture(false);captureReason();calendarMonth=targetMonth;selectedPerson=targetPerson;mode=targetMode;notice='';error='';render();}});
+ render();
+ }
+})();
+</script>
+
+
+
+
+
+

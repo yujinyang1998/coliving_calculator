@@ -1,0 +1,10 @@
+<script>
+(() => {
+ const root=document.getElementById('owner-mobile-simple'),payments=window.ownerMobilePayments;
+ if(!root||!payments||!globalThis.Tweak)return;
+ root.setAttribute('aria-label','Payment button wording');
+ const wording={label:payments.inspect().actionDesign.label};
+ const tweak=new Tweak({container:root,onChange:()=>payments.setActionLabel(wording.label)});
+ tweak.addSelect(wording,'label',{label:'Button wording',options:['Add payment','Record payment','Log payment'],reference:'payment-action-label'});
+})();
+</script>

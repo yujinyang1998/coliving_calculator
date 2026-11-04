@@ -1,0 +1,53 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1026-487-0_26.1026.487.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
+
+// Actual local prototype interactions only; no live data, upload service or receipt.
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||'C:/Users/lshar/AppData/Local/ms-playwright/chromium_headless_shell-1247/chrome-headless-shell-win64/chrome-headless-shell.exe'});
+ const page=await browser.newPage({viewport:{width:390,height:1050},isMobile:true,hasTouch:true,ignoreHTTPSErrors:true});
+ page.setDefaultTimeout(10000);
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href);
+  const frame=page.frameLocator('iframe'),anchor=frame.locator('#owner-mobile-simple'),setup=frame.locator('#owner-household-setup');
+  const a=(action,id)=>setup.locator(`[data-hs-action="${action}"]${id?`[data-id="${id}"]`:''}`);
+  const f=name=>setup.locator(`[data-hs-field="${name}"]`);
+  const hi=name=>setup.locator(`[data-hi-field="${name}"]`);
+  const setupState=()=>anchor.evaluate(()=>window.ownerMobileSetup.getState());
+  const householdState=()=>anchor.evaluate(()=>window.ownerMobileHouseholds.getState());
+  const data=()=>anchor.evaluate(()=>window.ownerMobileHouseholds.getActivePreview().getExportData());
+  const shell=async()=>frame.locator('#'+await anchor.evaluate(()=>window.ownerMobileHouseholds.getActiveRootId()));
+  const drawer=()=>frame.getByRole('dialog',{name:'Household menu',exact:true});
+  const openDrawer=async()=>{await(await shell()).locator('[data-action="menu"]').tap();await drawer().waitFor();return drawer();};
+  const create=async name=>{const menu=await openDrawer();await menu.locator('[data-hw-action="create"]').tap();await setup.getByRole('heading',{name:'Create your household',exact:true}).waitFor();await f('name').fill(name);await a('continue').tap();await setup.getByRole('heading',{name:'How would you like to start?',exact:true}).waitFor();};
+  const finish=async()=>{await a('finish').tap();await setup.waitFor({state:'hidden'});await(await shell()).getByRole('heading',{name:'Overview',exact:true}).waitFor();};
+  const addResident=async name=>{await a('add-resident').tap();await f('name').fill(name);const room=(await setupState()).rooms[0];await a('choose-room',room.id).tap();await f('start').fill('2026-01-01');await a('save-resident').tap();return (await setupState()).residents.find(person=>person.name===name);};
+  const fit=async width=>{await page.setViewportSize({width,height:1050});const sizes=await setup.evaluate(root=>{const phone=root.querySelector('.ac-phone').getBoundingClientRect(),main=root.querySelector('[data-hs-main]');return {left:phone.left,right:phone.right,width:innerWidth,scroll:main.scrollWidth,client:main.clientWidth};});assert.ok(sizes.left>=-1&&sizes.right<=sizes.width+1,JSON.stringify(sizes));assert.ok(sizes.scroll<=sizes.client+1,JSON.stringify(sizes));};
+  const original=await anchor.evaluate(()=>window.ownerMobilePreview.getExportData());
+  await anchor.getByRole('heading',{name:'Overview',exact:true}).waitFor();
+
+  // Fresh is explicit and keeps the existing short setup path and empty finances.
+  await create('Fresh branch');await a('hi-route','fresh').tap();await a('continue').tap();await a('continue').tap();await finish();
+  let exported=await data();assert.equal(exported.household.name,'Fresh branch');assert.equal(exported.periods.length,0);assert.equal(exported.payments.records.length,0);assert.equal(exported.payments.context.periods.length,0);assert.deepEqual(exported.attendance.historicalCounts,[]);assert.deepEqual(Object.values(exported.attendance.records).flatMap(values=>Object.keys(values)),[]);
+
+  // A combined starting amount works without recreating bills or attendance.
+  await create('Balances branch');await a('hi-route','balances').tap();await a('hi-method','manual').tap();await a('continue').tap();const maya=await addResident('Maya');await a('continue').tap();await setup.getByRole('heading',{name:'Starting balances',exact:true}).waitFor();await a('hi-add-balance').tap();await a('hi-balance-from',maya.id).tap();await a('hi-balance-to','setup-owner').tap();await hi('balance-amount').fill('80.00');await a('hi-save-balance').tap();await a('hi-finish-balances').tap();await finish();
+  exported=await data();assert.equal(exported.periods.length,0);assert.deepEqual(exported.attendance.historicalCounts,[]);assert.deepEqual(Object.values(exported.attendance.records).flatMap(values=>Object.keys(values)),[]);assert.equal(exported.payments.records.length,0,'Starting debt is not a payment receipt');const opening=exported.payments.context.periods.flatMap(period=>period.obligations);assert.equal(opening.length,1);assert.equal(opening[0].fromId,maya.id);assert.equal(opening[0].toId,'setup-owner');assert.equal(opening[0].amountCents,8000);
+
+  // An unsupported selected file must not silently turn into the sample records.
+  await create('Manual history branch');await a('hi-route','records').tap();await a('hi-method','sample').tap();const choose=page.waitForEvent('filechooser');await a('hi-file').tap();await(await choose).setFiles({name:'my-history.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from('A deliberately unsupported local file')});await setup.getByRole('alert').waitFor();assert.match(await setup.getByRole('alert').innerText(),/parsing is not connected/i);assert.equal((await setupState()).historical.bills.length,0);assert.equal((await setupState()).residents.length,0);await a('back').tap();await a('hi-method','manual').tap();await a('continue').tap();const jay=await addResident('Jay');await a('continue').tap();await setup.getByRole('heading',{name:'Add a billing period',exact:true}).waitFor();
+
+  // Per-bill dates/GST survive Save & exit, then the next period starts blank.
+  await hi('manual-start').fill('2026-01-01');await hi('manual-end').fill('2026-01-31');await setup.getByRole('spinbutton',{name:'Electricity amount',exact:true}).fill('100.00');await a('hi-manual-detail','Electricity').tap();await hi('manual-bill-start:Electricity').fill('2026-01-05');await hi('manual-bill-end:Electricity').fill('2026-01-20');await setup.getByRole('switch',{name:'GST included for Electricity',exact:true}).uncheck();await a('hi-evidence').tap();await setup.getByRole('spinbutton',{name:'Jay present days',exact:true}).fill('20');await setup.getByRole('spinbutton',{name:'Jay guest days',exact:true}).fill('0');const pendingId=await anchor.evaluate(()=>window.ownerMobileSetup.getContextId());await a('save-exit').tap();await setup.waitFor({state:'hidden'});const menu=await openDrawer();const toggle=menu.locator('[data-hw-action="toggle"]');if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.tap();await menu.locator(`[data-hw-action="resume"][data-hw-id="${pendingId}"]`).tap();await setup.getByRole('heading',{name:'Add a billing period',exact:true}).waitFor();assert.equal(await setup.getByRole('spinbutton',{name:'Electricity amount',exact:true}).inputValue(),'100.00');assert.equal(await hi('manual-bill-start:Electricity').inputValue(),'2026-01-05');assert.equal(await hi('manual-bill-end:Electricity').inputValue(),'2026-01-20');assert.equal(await setup.getByRole('switch',{name:'GST included for Electricity',exact:true}).isChecked(),false);assert.equal(await setup.getByRole('spinbutton',{name:'Jay present days',exact:true}).inputValue(),'20');
+  for(const width of [320,390,736])await fit(width);await fit(390);
+  await a('hi-save-next').tap();let state=await setupState();assert.equal(state.historical.bills.length,1);assert.equal(state.historical.bills[0].start,'2026-01-05');assert.equal(state.historical.bills[0].end,'2026-01-20');assert.equal(state.historical.bills[0].taxBasis,'exclusive');assert.equal(state.historical.manualDraft.start,'2026-02-01');assert.equal(state.historical.manualDraft.end,'2026-02-28','Closing day is clamped to February month-end');assert.deepEqual(state.historical.manualDraft.amounts,{});assert.deepEqual(state.historical.manualDraft.counts,{});assert.equal(await setup.getByRole('spinbutton',{name:'Electricity amount',exact:true}).inputValue(),'');assert.equal(state.historical.counts[0].presentDays,20);assert.equal(state.historical.counts[0].guestDays,0);assert.equal(state.historical.counts[0].start,'2026-01-01');assert.equal(state.historical.counts[0].end,'2026-01-31');
+
+  // Optional historical shares stay distinct from starting amounts currently owed.
+  await a('back').tap();await a('hi-expand-period','2026-01').tap();const savedBill=(await setupState()).historical.bills[0];await a('hi-edit-bill',savedBill.id).tap();await hi('bill-share:'+savedBill.id+':'+jay.id).fill('109.00');await a('hi-save-bill',savedBill.id).tap();await a('hi-confirm-history').tap();await a('hi-settled').tap();await a('hi-finish-balances').tap();await finish();exported=await data();assert.equal(exported.periods.length,1);const invoice=exported.periods[0].invoices[0],row=invoice.rows[0];assert.equal(exported.periods[0].historyOnly,true);assert.equal(row.cents,10900);assert.equal(row.start,'2026-01-05');assert.equal(row.end,'2026-01-20');assert.equal(row.allocation.shares[jay.id],10900);assert.equal(exported.payments.records.length,0);assert.equal(exported.payments.context.periods.length,0,'Kept historical shares are not new debt');assert.deepEqual(Object.values(exported.attendance.records).flatMap(values=>Object.keys(values)),[],'Count evidence must never create calendar dates');assert.equal(exported.attendance.historicalCounts[0].presentDays,20);
+  assert.equal((await householdState()).setups.filter(entry=>entry.snapshot?.finished).length,3);assert.deepEqual(await anchor.evaluate(()=>window.ownerMobilePreview.getExportData()),original,'Other household sample records stay unchanged');assert.deepEqual(errors,[]);
+  console.log('PASS: Explicit fresh setup; balances-only manual debt without bills/attendance; truthful unconnected file selection; manual bill dates/GST/recorded shares and count evidence; Save & exit/resume; blank next-period amounts/counts and February closing-day clamp; preserved original household; 320/390/736px manual layout. Local prototype only.');
+ }catch(error){console.error('HISTORICAL ENTRY RUNTIME ERRORS',errors);throw error;}finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

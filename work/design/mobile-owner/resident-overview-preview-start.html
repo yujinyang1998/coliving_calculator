@@ -1,0 +1,9 @@
+<script>
+(() => {
+ const saved=window.ownerMobileHouseholdStore.getJoinState();
+ const hasSavedExample=saved?.data?.households?.some(home=>home.id==='willow-house');
+ const fixture=window.ownerResidentBillsData.prepareFixture();
+ if(hasSavedExample&&saved?.version===1)window.ownerRecipientJoin.open();
+ else window.ownerRecipientJoin.openHousehold({...fixture,page:'overview'});
+})();
+</script>

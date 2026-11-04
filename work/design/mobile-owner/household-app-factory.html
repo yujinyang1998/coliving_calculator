@@ -1,0 +1,34 @@
+<div id="owner-household-app-mounts"></div>
+<script>
+(() => {
+ const template=document.getElementById('owner-household-app-template'),mounts=document.getElementById('owner-household-app-mounts'),apps=new Map();
+ function mount(options){
+  const {id,prefix}=options;
+  if(apps.has(id))return apps.get(id);
+  if(!/^[a-z][a-z0-9-]*$/.test(id)||!/^[A-Za-z][A-Za-z0-9]*$/.test(prefix))throw new Error('Invalid household context.');
+  const rootId=id==='main'?'owner-mobile-simple':id==='fern'?'owner-mobile-fern':'owner-mobile-'+id;
+  const billsRootId=id==='main'?'owner-bills-proposal':id==='fern'?'owner-bills-fern':'owner-bills-'+id;
+  window[prefix+'Config']=structuredClone(options);
+  let source=template.innerHTML;
+  source=source.replaceAll('owner-mobile-simple',rootId).replaceAll('owner-bills-proposal',billsRootId);
+  if(id!=='main')source=source.replaceAll('owner-notifications-panel','owner-notifications-panel-'+id)
+   .replaceAll('ac-household-drawer','ac-household-drawer-'+id)
+   .replaceAll("'bp-drawer-'+layout","'bp-drawer-"+id+"-'+layout")
+   .replaceAll('owner-payments-dialog','owner-payments-dialog-'+id);
+  for(const suffix of ['Preview','Bills','Payments','Settings','Rules','People','Notifications','Config'])source=source.replaceAll('window.ownerMobile'+suffix,'window.'+prefix+suffix);
+  if(id!=='main')source=source.replace("'bottom','minimal'","'bottom','household-"+id+"'");
+  source=source.replaceAll('window.openai?.widgetState?.modelContent',"window.ownerMobileHouseholdStore.getContext('"+id+"')")
+   .replaceAll('event.detail?.globals?.widgetState?.modelContent',"window.ownerMobileHouseholdStore.eventContext(event,'"+id+"')")
+   .replace('window.openai?.setWidgetState?.({modelContent:{...combinedState},privateContent:{}})?.catch(()=>{});',"window.ownerMobileHouseholdStore.saveContext('"+id+"',{...combinedState});");
+  const content=document.createElement('template');content.innerHTML=source;
+  const scripts=[...content.content.querySelectorAll('script')];for(const script of scripts)script.remove();
+  const container=document.createElement('div');container.dataset.householdApp=id;container.append(content.content);mounts.append(container);
+  for(const original of scripts){const script=document.createElement('script');script.textContent=original.textContent;container.append(script);}
+  const app={id,name:options.name,role:'Owner',rootId,billsRootId,prefix,previewApi:prefix+'Preview',notificationsApi:prefix+'Notifications',settingsApi:prefix+'Settings'};
+  apps.set(id,app);return app;
+ }
+ window.ownerMobileAppFactory={mount,get:id=>apps.get(id)||null,inspect:()=>[...apps.values()].map(app=>({...app}))};
+ mount({id:'main',prefix:'ownerMobile',name:'Household',empty:false});
+ mount({id:'fern',prefix:'ownerFern',name:'Fern House',empty:false});
+})();
+</script>

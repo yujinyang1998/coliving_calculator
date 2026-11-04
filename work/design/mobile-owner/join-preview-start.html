@@ -1,0 +1,6 @@
+<script>
+(() => {
+ const saved=window.ownerMobileHouseholdStore.getJoinState(),fixtures=window.ownerRecipientData.fixtures();
+ window.ownerRecipientJoin.open(saved?.version===1?{}:{token:fixtures.defaultInvitation,account:fixtures.defaultAccount});
+})();
+</script>

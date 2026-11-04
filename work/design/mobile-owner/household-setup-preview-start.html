@@ -1,0 +1,4 @@
+<script>
+if(window.ownerMobileSetup.getLegacyState().finished&&window.ownerMobileHouseholds)window.ownerMobileHouseholds.resume('setup-legacy');
+else window.ownerMobileSetup.open({originRoots:window.ownerMobileHouseholds?.inspect().contexts.flatMap(app=>[app.rootId,app.billsRootId])||['owner-mobile-simple','owner-bills-proposal']});
+</script>

@@ -1,0 +1,109 @@
+<div id="owner-household-switcher-store" hidden></div>
+<style>
+.ac-dialog:has([data-hw-switcher]),.bp-drawer:has([data-hw-switcher]) { height:100%; overflow-y:auto; }
+[data-hw-switcher] { --hw-paper:var(--ac-paper,var(--bp-paper)); --hw-ink:var(--ac-ink,var(--bp-ink)); --hw-muted:var(--ac-muted,var(--bp-muted)); --hw-line:var(--ac-line,var(--bp-line)); --hw-accent:var(--ac-accent,var(--bp-accent)); --hw-soft:var(--ac-soft,var(--bp-soft)); margin:0 0 18px; color:var(--hw-ink); }
+[data-hw-switcher] button { width:100%; min-height:48px; display:flex; align-items:center; gap:10px; padding:10px 12px; border:0; background:transparent; color:inherit; font:inherit; text-align:left; }
+[data-hw-switcher] button>span { min-width:0; flex:1; }
+[data-hw-switcher] strong { display:block; font-size:14px; font-weight:500; overflow-wrap:anywhere; }
+[data-hw-switcher] small { display:block; margin-top:3px; color:var(--hw-muted); font-size:12px; overflow-wrap:anywhere; }
+[data-hw-switcher] .lucide { width:17px; height:17px; flex:none; }
+[data-hw-switcher] .hw-current { min-height:62px; border:1px solid var(--hw-line); border-radius:10px; background:var(--hw-paper); }
+[data-hw-switcher] .hw-current strong { font-size:16px; }
+[data-hw-switcher] .hw-current[aria-expanded="true"]>.lucide:last-child { transform:rotate(180deg); }
+[data-hw-switcher] [data-hw-list] { padding:6px 0; }
+[data-hw-switcher] [data-hw-list][hidden] { display:none !important; }
+[data-hw-switcher] .hw-household { min-height:58px; border-radius:8px; }
+[data-hw-switcher] .hw-household[aria-current="true"] { background:var(--hw-soft); }
+[data-hw-switcher] .hw-current-mark { display:flex; flex:none; color:var(--hw-accent); }
+[data-hw-switcher] .hw-setup-word { flex:none; color:var(--hw-accent); font-size:12px; }
+[data-hw-switcher] .hw-create { margin-top:8px; min-height:46px; color:var(--hw-accent); border:1px solid var(--hw-line); border-radius:9px; background:var(--hw-paper); }
+</style>
+<script>
+(() => {
+ const root=document.getElementById('owner-household-switcher-store'),apps=new Map(),expanded=new Set(),visibility=new Map();
+ if(!root)return;
+ const clone=value=>structuredClone(value),escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`;
+ const store=()=>window.ownerMobileHouseholdStore;
+ const incoming=store()?.getRegistry?.()||window.openai?.widgetState?.modelContent?.householdRegistry;
+ let state={version:1,activeId:'main',serial:0,setups:[],...(incoming?.version===1?clone(incoming):{})};
+ if(!Array.isArray(state.setups))state.setups=[];
+ const resolve=value=>typeof value==='string'?window[value]:value;
+ const getState=()=>clone(state);
+ const context=value=>apps.get(value)||[...apps.values()].find(app=>app.rootId===value||app.billsRootId===value)||apps.get(state.activeId)||apps.get('main');
+ const roots=app=>[app.rootId,app.billsRootId].map(id=>document.getElementById(id)).filter(Boolean);
+ const remember=()=>{if(store()?.saveRegistry)store().saveRegistry(getState());else window.ownerMobilePreview?.rememberSection?.('householdRegistry',getState());};
+ function register(options){if(!options?.id||!document.getElementById(options.rootId))return false;const app={role:'Owner',...options};apps.set(app.id,app);if(!visibility.has(app.id))visibility.set(app.id,roots(app).map(element=>({id:element.id,hidden:element.hidden})));for(const element of roots(app))for(const label of element.querySelectorAll('.ac-header .ac-brand strong,.bp-header .bp-brand strong'))label.textContent=app.name;return true;}
+ function renderDrawer(value,kind='shared'){
+  const app=context(value);if(!app)return '';const isExpanded=expanded.has(app.id),listId='hw-households-'+app.id+'-'+kind;
+  const attrs=(action,id='')=>`data-hw-action="${action}" data-hw-context="${escape(app.id)}" ${id?'data-hw-id="'+escape(id)+'"':''}`;
+  const households=[...apps.values()].map(item=>`<button type="button" class="hw-household cursor-interaction" ${attrs('switch',item.id)} aria-current="${item.id===state.activeId}"><span><strong>${escape(item.name)}</strong><small>${escape(item.role)}</small></span>${item.id===state.activeId?'<span class="hw-current-mark">'+icon('check')+'</span>':''}</button>`).join('');
+  const setups=state.setups.filter(item=>!apps.has(item.id)).map(item=>`<button type="button" class="hw-household cursor-interaction" ${attrs('resume',item.id)} aria-label="Resume setup for ${escape(item.name)}"><span><strong>${escape(item.name)}</strong><small>Owner · Setup incomplete</small></span><span class="hw-setup-word">Resume</span></button>`).join('');
+  return `<section data-hw-switcher data-hw-context="${escape(app.id)}" data-hw-kind="${kind}" aria-label="Household switcher"><button type="button" class="hw-current cursor-interaction" ${attrs('toggle')} aria-expanded="${isExpanded}" aria-controls="${listId}" aria-label="Choose household, current ${escape(app.name)}"><span><strong>${escape(app.name)}</strong><small>${escape(app.role)}</small></span>${icon('chevron-down')}</button><div data-hw-list id="${listId}" ${isExpanded?'':'hidden'}>${households}${setups}</div><button type="button" class="hw-create cursor-interaction" ${attrs('create')}>${icon('plus')}<span>Create household</span></button></section>`;
+ }
+ function syncDrawers(){
+  const active=document.activeElement,focus=active?.dataset.hwAction?{action:active.dataset.hwAction,id:active.dataset.hwId||'',context:active.dataset.hwContext}:null;
+  for(const container of [...document.querySelectorAll('[data-hw-switcher]')])container.outerHTML=renderDrawer(container.dataset.hwContext,container.dataset.hwKind||'shared');
+  if(globalThis.lucide)lucide.createIcons({attrs:{width:20,height:20}});
+  if(focus){const control=[...document.querySelectorAll('[data-hw-action]')].find(button=>button.dataset.hwAction===focus.action&&(button.dataset.hwId||'')===focus.id&&button.dataset.hwContext===focus.context&&button.getClientRects().length);control?.focus({preventScroll:true});}
+ }
+ function showOnly(id,navigate=false){
+  const target=apps.get(id);if(!target)return false;
+  for(const app of apps.values())if(app.id!==id){const elements=roots(app);if(elements.some(element=>!element.hidden))visibility.set(app.id,elements.map(element=>({id:element.id,hidden:element.hidden})));for(const element of elements)element.hidden=true;}
+  if(navigate)resolve(target.previewApi)?.navigate('overview',{silent:true});
+  else for(const item of visibility.get(id)||[]) {const element=document.getElementById(item.id);if(element)element.hidden=item.hidden;}
+  return true;
+ }
+ function closeNotifications(){for(const app of apps.values())resolve(app.notificationsApi)?.close?.({restoreFocus:false});}
+ function switchTo(id){
+  if(!apps.has(id))return false;
+  if(!document.getElementById('owner-household-setup')?.hidden)window.ownerMobileSetup?.close?.();
+  closeNotifications();const changed=state.activeId!==id;state.activeId=id;if(changed)showOnly(id,true);syncDrawers();if(changed)remember();return true;
+ }
+ function setupAppearance(app){return resolve(app?.settingsApi)?.getState?.()?.appearance;}
+ function retainSetup(item,snapshot){item.snapshot=clone(snapshot);item.name=snapshot.name?.trim()||'New household';remember();}
+ function mountCreated(item){
+  if(apps.has(item.id))return apps.get(item.id);
+  const s=item.snapshot;if(!s?.finished)return null;
+  const people=[...(s.livesHere?[{id:'setup-owner',name:'Alex',roomId:s.ownerStay.roomId,start:s.ownerStay.start}]:[]),...(s.residents||[])];
+  const peopleState={version:1,serial:s.serial,rooms:clone(s.rooms),people:people.map(p=>({id:p.id,name:p.name,start:p.start,end:null,assignments:[{roomId:p.roomId,start:p.start,end:null}]})),accounts:{...clone(s.accounts||{}),...(s.livesHere?{'setup-owner':{accountId:'sample-alex',email:'alex@example.invalid',linkedAt:null}}:{})},invitations:clone(s.invitations||[]),inviteSerial:s.inviteSerial||0};
+  const rosterPeople=people.map(p=>({id:p.id,name:p.name,label:p.id==='setup-owner'?'Alex (you)':p.name,room:s.rooms.find(r=>r.id===p.roomId)?.name||'',start:p.start,end:null,participates:true,isResident:true}));
+  const members=s.livesHere?clone(rosterPeople):[{id:'setup-owner',name:'Alex',label:'Alex (you)',room:'',start:null,end:null,participates:false,isResident:false},...clone(rosterPeople)];
+  const app=window.ownerMobileAppFactory.mount({id:item.id,prefix:'ownerCreated'+item.id.replace(/[^a-z0-9]/g,''),name:item.name,empty:true,actorId:'setup-owner',actorName:'Alex',peopleState,rosterPeople,members});
+  register(app);return app;
+ }
+ function complete(item,snapshot){
+  retainSetup(item,snapshot);
+  if(!document.getElementById('owner-household-setup')?.hidden)window.ownerMobileSetup.close();
+  const app=mountCreated(item);if(!app)return false;
+  state.activeId=app.id;showOnly(app.id,true);syncDrawers();remember();return true;
+ }
+ function completeLegacy(snapshot){
+  let item=state.setups.find(item=>item.id==='setup-legacy');
+  if(!item){item={id:'setup-legacy',name:snapshot.name||'Household',snapshot:null};state.setups.push(item);}
+  return complete(item,snapshot);
+ }
+ function openSetup(item,originValue,fresh=false){
+  const app=context(originValue);if(!app||!window.ownerMobileSetup?.openContext)return false;
+  if(!document.getElementById('owner-household-setup')?.hidden)window.ownerMobileSetup.close();
+  closeNotifications();
+  const opened=window.ownerMobileSetup.openContext({contextId:item.id,initialState:item.snapshot||undefined,fresh,originRoots:[...apps.values()].flatMap(entry=>[entry.rootId,entry.billsRootId]),appearance:setupAppearance(app),fromHousehold:true,onChange:snapshot=>retainSetup(item,snapshot),onFinish:snapshot=>complete(item,snapshot),onClose:snapshot=>{retainSetup(item,snapshot);syncDrawers();}});
+  if(opened===false)return false;retainSetup(item,window.ownerMobileSetup.getState());return true;
+ }
+ function create(originValue){
+  if(!window.ownerMobileSetup?.openContext)return false;
+  const item={id:'setup-'+(++state.serial),name:'New household',snapshot:null};state.setups.push(item);
+  if(!openSetup(item,originValue,true)){state.setups=state.setups.filter(entry=>entry!==item);return false;}syncDrawers();return item.id;
+ }
+ function resume(id,originValue){const item=state.setups.find(entry=>entry.id===id);if(item?.snapshot?.finished){mountCreated(item);return switchTo(id);}return item?openSetup(item,originValue,false):false;}
+ function handleAction(action,id,originValue){const app=context(originValue);if(!app)return false;if(action==='toggle'){expanded.has(app.id)?expanded.delete(app.id):expanded.add(app.id);syncDrawers();return true;}if(action==='switch')return switchTo(id);if(action==='create')return create(app.id);if(action==='resume')return resume(id,app.id);return false;}
+ function restore(){for(const item of state.setups)if(item.snapshot?.finished)mountCreated(item);const id=apps.has(state.activeId)?state.activeId:'main';state.activeId=id;showOnly(id,false);syncDrawers();}
+ register({id:'main',name:'Household',rootId:'owner-mobile-simple',billsRootId:'owner-bills-proposal',previewApi:'ownerMobilePreview',notificationsApi:'ownerMobileNotifications',settingsApi:'ownerMobileSettings'});
+ register({id:'fern',name:'Fern House',rootId:'owner-mobile-fern',billsRootId:'owner-bills-fern',previewApi:'ownerFernPreview',notificationsApi:'ownerFernNotifications',settingsApi:'ownerFernSettings'});
+ const legacy=window.ownerMobileSetup?.getLegacyState?.();
+ if(legacy?.version===1&&(legacy.created||legacy.name?.trim())&&!state.setups.some(item=>item.id==='setup-legacy'))state.setups.push({id:'setup-legacy',name:legacy.name?.trim()||'New household',snapshot:clone(legacy)});
+ window.addEventListener('openai:set_globals',event=>{const next=event.detail?.globals?.widgetState?.modelContent?.householdRegistry;if(next?.version!==1||!Array.isArray(next.setups)||JSON.stringify(next)===JSON.stringify(state)||window.ownerMobileSetup?.getContextId?.())return;const changed=next.activeId!==state.activeId;state=clone(next);if(changed)restore();else syncDrawers();});
+ window.ownerMobileHouseholds={register,renderDrawer,handleAction,switchTo,create,resume,completeLegacy,restore,syncDrawers,getState,getActiveId:()=>state.activeId,getActivePreview:()=>resolve(context(state.activeId)?.previewApi),getActiveRootId:()=>context(state.activeId)?.rootId,inspect(){return {state:getState(),contexts:[...apps.values()].map(({id,name,rootId,billsRootId,role})=>({id,name,rootId,billsRootId,role})),expanded:[...expanded],setupContextId:window.ownerMobileSetup?.getContextId?.()||null};}};
+ restore();
+})();
+</script>

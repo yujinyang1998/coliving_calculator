@@ -1,0 +1,28 @@
+<script>
+(() => {
+ // Give the second fictional household its own consistent current invoice.
+ const bills=window.ownerFernBills,preview=window.ownerFernPreview;
+ const period=bills.getExportData().find(period=>period.key==='2026-10');
+ const invoice=period?.invoices.find(invoice=>invoice.rows.some(row=>row.category==='Electricity'));
+ const root=document.getElementById('owner-bills-fern');
+ if(invoice){
+  preview.navigate('bills',{silent:true});
+  bills.openInvoice({periodKey:period.key,invoiceId:invoice.id,category:'Electricity'});
+  root.querySelector('[data-action="edit"][data-row="0"]')?.click();
+  const gst=root.querySelector('[data-action="gst-edit"]');
+  if(gst?.getAttribute('aria-checked')==='false')gst.click();
+  let form=root.querySelector('[data-form="edit"]');
+  form.elements.amount.value='320.00';
+  form.elements.reason.value='Updated electricity total.';
+  form.elements.amount.dispatchEvent(new Event('input',{bubbles:true}));
+  form.querySelector('[data-action="save"]').click();
+  root.querySelector('[data-action="payment"]')?.click();
+  form=root.querySelector('[data-form="payment"]');
+  if(form){form.elements.amount.value='320.00';form.elements.reason.value='Confirmed provider payment.';form.querySelector('[data-action="save"]').click();}
+  bills.choosePeriod(period.key);
+  preview.navigate('overview',{silent:true});
+ }
+ window.ownerMobileHouseholds.restore();
+ window.ownerMobileHouseholdStore.ready();
+})();
+</script>

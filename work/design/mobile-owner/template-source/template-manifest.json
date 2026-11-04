@@ -1,0 +1,876 @@
+{
+  "categories": [
+    "Electricity",
+    "Water",
+    "Gas",
+    "Refuse",
+    "Internet"
+  ],
+  "dateEntry": {
+    "format": "DDMMYY",
+    "numberFormat": "000000",
+    "storage": "numeric or six-digit numeric text input code, not an Excel date serial",
+    "yearBase": 2000,
+    "yearRange": [
+      2000,
+      2099
+    ],
+    "normalization": "Require an integer numeric code or exactly six numeric text digits; pad numeric codes to six digits, split DD, MM, YY, map YY to 2000+YY and validate the calendar date before import.",
+    "calendarPicker": false
+  },
+  "peopleSource": {
+    "sheet": "People",
+    "range": "B13:B112",
+    "capacity": 100,
+    "definedName": "PersonChoices",
+    "formula": "=People!$B$13:INDEX(People!$B$13:$B$112,MAX(1,COUNTA(People!$B$13:$B$112)))"
+  },
+  "verification": {
+    "sourceExpressions": "Artifact calculation tested empty, two names, adding a third, duplicates, whitespace and distinct labels; inputs restored before export.",
+    "dateExpressions": "Artifact calculation tested valid/invalid calendar codes, blanks, zero, decimals, numeric and six-digit text entries, and parsed month/year date ranges. Independent native-formula verification covers malformed text shape; all fixture inputs are restored before export.",
+    "definedName": "Retained on exported-workbook reopen; independent ZIP/XML verification covers its exact range formula.",
+    "limitations": [
+      "Native Excel dropdown/entry/paste interaction not exercised.",
+      "Six-digit date-code inputs intentionally do not provide the native Excel date-cell calendar.",
+      "Artifact RIGHT/TEXT formula evaluation drops leading zeroes in numeric-looking text, so malformed text-shape outcomes are recorded separately for independent native-formula verification. The rendered numeric 10326 fixture correctly displays 010326 with 000000 formatting.",
+      "Artifact COUNTA of an empty dynamic named reference coerces its blank to zero; fixture tests the direct source count and INDEX endpoint instead.",
+      "Enter names contiguously within the 100 reserved People rows."
+    ]
+  },
+  "workbooks": [
+    {
+      "filename": "starting-balances.xlsx",
+      "path": "C:\\Users\\lshar\\OneDrive\\桌面\\coliving_calculator\\outputs\\mobile-onboarding-templates\\starting-balances.xlsx",
+      "sheets": [
+        {
+          "sheet": "People",
+          "table": "PeopleTable",
+          "range": "B12:B112",
+          "input": "B13:B112",
+          "headerRow": 12,
+          "optional": false,
+          "dropdowns": [],
+          "sourceRange": "B13:B112",
+          "capacity": 100,
+          "definedName": "PersonChoices",
+          "definedNameFormula": "=People!$B$13:INDEX(People!$B$13:$B$112,MAX(1,COUNTA(People!$B$13:$B$112)))",
+          "duplicateRule": "OR(B13=\"\",AND(B13=TRIM(B13),COUNTIFS($B$13:$B$112,B13)=1))",
+          "exampleRows": [
+            8,
+            9,
+            10
+          ],
+          "render": "B2:E19"
+        },
+        {
+          "sheet": "Starting balances",
+          "table": "StartingBalancesTable",
+          "range": "B12:E62",
+          "input": "B13:E62",
+          "headerRow": 12,
+          "optional": false,
+          "dropdowns": [
+            {
+              "range": "B13:B62",
+              "values": [
+                "Amount owed",
+                "Unused credit"
+              ]
+            }
+          ],
+          "personDropdowns": [
+            {
+              "range": "C13:D62",
+              "definedName": "PersonChoices"
+            }
+          ],
+          "dateInputs": [
+            "C6"
+          ],
+          "dateGuidance": [
+            "B7"
+          ],
+          "positiveAmounts": [
+            "E13:E62"
+          ],
+          "render": "B2:E19"
+        }
+      ],
+      "peopleEvidence": [
+        {
+          "label": "empty",
+          "source": [],
+          "choices": 0,
+          "lastChoice": "",
+          "firstEntryValid": true
+        },
+        {
+          "label": "two people",
+          "source": [
+            "Alex",
+            "Maya"
+          ],
+          "choices": 2,
+          "lastChoice": "Maya",
+          "firstEntryValid": true
+        },
+        {
+          "label": "add Jay",
+          "source": [
+            "Alex",
+            "Maya",
+            "Jay"
+          ],
+          "choices": 3,
+          "lastChoice": "Jay",
+          "firstEntryValid": true
+        },
+        {
+          "label": "duplicate",
+          "source": [
+            "Jay",
+            "Jay"
+          ],
+          "choices": 2,
+          "lastChoice": "Jay",
+          "firstEntryValid": false
+        },
+        {
+          "label": "extra space",
+          "source": [
+            " Jay"
+          ],
+          "choices": 1,
+          "lastChoice": " Jay",
+          "firstEntryValid": false
+        },
+        {
+          "label": "distinct labels",
+          "source": [
+            "Jay Tan",
+            "Jay Lim"
+          ],
+          "choices": 2,
+          "lastChoice": "Jay Lim",
+          "firstEntryValid": true
+        }
+      ],
+      "dateEvidence": {
+        "cases": [
+          [
+            "blank",
+            null,
+            true,
+            "",
+            ""
+          ],
+          [
+            "typed digits",
+            160926,
+            true,
+            "2026-09-16",
+            "160926"
+          ],
+          [
+            "numeric paste lost zero",
+            10326,
+            true,
+            "2026-03-01",
+            "010326"
+          ],
+          [
+            "six-digit text paste",
+            "010326",
+            true,
+            "2026-03-01",
+            "010326"
+          ],
+          [
+            "numeric text paste",
+            "160926",
+            true,
+            "2026-09-16",
+            "160926"
+          ],
+          [
+            "leap day",
+            290224,
+            true,
+            "2024-02-29",
+            "290224"
+          ],
+          [
+            "leap year 2000",
+            290200,
+            true,
+            "2000-02-29",
+            "290200"
+          ],
+          [
+            "non-leap day",
+            290223,
+            false,
+            "",
+            "290223"
+          ],
+          [
+            "invalid April day",
+            310426,
+            false,
+            "",
+            "310426"
+          ],
+          [
+            "zero",
+            0,
+            false,
+            "",
+            "000000"
+          ],
+          [
+            "seven digits",
+            1160926,
+            false,
+            "",
+            "1160926"
+          ],
+          [
+            "fraction",
+            160926.5,
+            false,
+            "",
+            "160927"
+          ],
+          [
+            "letters",
+            "abcdef",
+            false,
+            "",
+            ""
+          ]
+        ],
+        "ranges": [
+          {
+            "start": 311226,
+            "end": 10127,
+            "inclusiveDays": 2,
+            "reversed": false
+          },
+          {
+            "start": 310126,
+            "end": 10226,
+            "inclusiveDays": 2,
+            "reversed": false
+          },
+          {
+            "start": 160926,
+            "end": 151026,
+            "inclusiveDays": 30,
+            "reversed": false
+          },
+          {
+            "start": 151026,
+            "end": 160926,
+            "inclusiveDays": -28,
+            "reversed": true
+          }
+        ],
+        "evidence": [
+          {
+            "label": "blank",
+            "input": null,
+            "valid": true,
+            "iso": "",
+            "normalizedCode": ""
+          },
+          {
+            "label": "typed digits",
+            "input": 160926,
+            "valid": true,
+            "iso": "2026-09-16",
+            "normalizedCode": "160926"
+          },
+          {
+            "label": "numeric paste lost zero",
+            "input": 10326,
+            "valid": true,
+            "iso": "2026-03-01",
+            "normalizedCode": "010326"
+          },
+          {
+            "label": "six-digit text paste",
+            "input": "010326",
+            "valid": true,
+            "iso": "2026-03-01",
+            "normalizedCode": "010326"
+          },
+          {
+            "label": "numeric text paste",
+            "input": "160926",
+            "valid": true,
+            "iso": "2026-09-16",
+            "normalizedCode": "160926"
+          },
+          {
+            "label": "leap day",
+            "input": 290224,
+            "valid": true,
+            "iso": "2024-02-29",
+            "normalizedCode": "290224"
+          },
+          {
+            "label": "leap year 2000",
+            "input": 290200,
+            "valid": true,
+            "iso": "2000-02-29",
+            "normalizedCode": "290200"
+          },
+          {
+            "label": "non-leap day",
+            "input": 290223,
+            "valid": false,
+            "iso": "",
+            "normalizedCode": "290223"
+          },
+          {
+            "label": "invalid April day",
+            "input": 310426,
+            "valid": false,
+            "iso": "",
+            "normalizedCode": "310426"
+          },
+          {
+            "label": "zero",
+            "input": 0,
+            "valid": false,
+            "iso": "",
+            "normalizedCode": "000000"
+          },
+          {
+            "label": "seven digits",
+            "input": 1160926,
+            "valid": false,
+            "iso": "",
+            "normalizedCode": "1160926"
+          },
+          {
+            "label": "fraction",
+            "input": 160926.5,
+            "valid": false,
+            "iso": "",
+            "normalizedCode": "160927"
+          },
+          {
+            "label": "letters",
+            "input": "abcdef",
+            "valid": false,
+            "iso": "",
+            "normalizedCode": ""
+          }
+        ],
+        "textShapeEvidence": [
+          {
+            "input": "10326",
+            "expectedValid": false,
+            "artifactValid": true,
+            "artifactIso": "2026-03-01"
+          },
+          {
+            "input": "+10326",
+            "expectedValid": false,
+            "artifactValid": true,
+            "artifactIso": "2026-03-01"
+          },
+          {
+            "input": "11e003",
+            "expectedValid": false,
+            "artifactValid": true,
+            "artifactIso": "2000-10-01"
+          },
+          {
+            "input": "1.6E5",
+            "expectedValid": false,
+            "artifactValid": false,
+            "artifactIso": ""
+          }
+        ],
+        "validationExample": "OR(ISBLANK(G13),IFERROR(AND(OR(ISNUMBER(G13),G13=RIGHT(\"000000\"&INT(G13*1),6)),MOD(G13,1)=0,G13*1>0,G13*1<1000000,MOD(INT(G13/100),100)>0,MOD(INT(G13/100),100)<13,DAY(DATE(2000+MOD(G13,100),MOD(INT(G13/100),100),INT(G13/10000)))=INT(G13/10000)),FALSE))",
+        "validationLength": 252
+      }
+    },
+    {
+      "filename": "past-records.xlsx",
+      "path": "C:\\Users\\lshar\\OneDrive\\桌面\\coliving_calculator\\outputs\\mobile-onboarding-templates\\past-records.xlsx",
+      "sheets": [
+        {
+          "sheet": "People",
+          "table": "PeopleTable",
+          "range": "B12:B112",
+          "input": "B13:B112",
+          "headerRow": 12,
+          "optional": false,
+          "dropdowns": [],
+          "sourceRange": "B13:B112",
+          "capacity": 100,
+          "definedName": "PersonChoices",
+          "definedNameFormula": "=People!$B$13:INDEX(People!$B$13:$B$112,MAX(1,COUNTA(People!$B$13:$B$112)))",
+          "duplicateRule": "OR(B13=\"\",AND(B13=TRIM(B13),COUNTIFS($B$13:$B$112,B13)=1))",
+          "exampleRows": [
+            8,
+            9,
+            10
+          ],
+          "render": "B2:E19"
+        },
+        {
+          "sheet": "Bills",
+          "table": "PastBillsTable",
+          "range": "B12:K112",
+          "input": "B13:K112",
+          "headerRow": 12,
+          "optional": false,
+          "dropdowns": [
+            {
+              "range": "D13:D112",
+              "values": [
+                "Electricity",
+                "Water",
+                "Gas",
+                "Refuse",
+                "Internet"
+              ]
+            },
+            {
+              "range": "F13:F112",
+              "values": [
+                "Yes",
+                "No"
+              ]
+            },
+            {
+              "range": "J13:J112",
+              "values": [
+                "Yes",
+                "No",
+                "Unknown"
+              ]
+            },
+            {
+              "range": "K13:K112",
+              "values": [
+                "Keep as history",
+                "Split after setup"
+              ]
+            }
+          ],
+          "personDropdowns": [
+            {
+              "range": "I13:I112",
+              "definedName": "PersonChoices"
+            }
+          ],
+          "dateInputs": [
+            "G13:H112"
+          ],
+          "dateGuidance": [
+            "B6"
+          ],
+          "positiveAmounts": [
+            "E13:E112"
+          ],
+          "exampleRows": [
+            8,
+            9
+          ],
+          "render": "B2:K19"
+        },
+        {
+          "sheet": "Attendance",
+          "table": "AttendanceCountsTable",
+          "range": "B12:F112",
+          "input": "B13:F112",
+          "headerRow": 12,
+          "optional": true,
+          "dropdowns": [],
+          "personDropdowns": [
+            {
+              "range": "B13:B112",
+              "definedName": "PersonChoices"
+            }
+          ],
+          "dateInputs": [
+            "C13:D112"
+          ],
+          "dateGuidance": [
+            "B6"
+          ],
+          "wholeCounts": [
+            "E13:F112"
+          ],
+          "exampleRows": [
+            8
+          ],
+          "render": "B2:F19"
+        },
+        {
+          "sheet": "Recorded shares",
+          "table": "RecordedSharesTable",
+          "range": "B12:D112",
+          "input": "B13:D112",
+          "headerRow": 12,
+          "optional": true,
+          "dropdowns": [],
+          "personDropdowns": [
+            {
+              "range": "C13:C112",
+              "definedName": "PersonChoices"
+            }
+          ],
+          "nonnegativeAmounts": [
+            "D13:D112"
+          ],
+          "exampleRows": [
+            8,
+            9,
+            10
+          ],
+          "render": "B2:D19"
+        },
+        {
+          "sheet": "Starting balances",
+          "table": "StartingBalancesTable",
+          "range": "B12:E62",
+          "input": "B13:E62",
+          "headerRow": 12,
+          "optional": true,
+          "dropdowns": [
+            {
+              "range": "B13:B62",
+              "values": [
+                "Amount owed",
+                "Unused credit"
+              ]
+            }
+          ],
+          "personDropdowns": [
+            {
+              "range": "C13:D62",
+              "definedName": "PersonChoices"
+            }
+          ],
+          "dateInputs": [
+            "C6"
+          ],
+          "dateGuidance": [
+            "B7"
+          ],
+          "positiveAmounts": [
+            "E13:E62"
+          ],
+          "render": "B2:E19"
+        }
+      ],
+      "peopleEvidence": [
+        {
+          "label": "empty",
+          "source": [],
+          "choices": 0,
+          "lastChoice": "",
+          "firstEntryValid": true
+        },
+        {
+          "label": "two people",
+          "source": [
+            "Alex",
+            "Maya"
+          ],
+          "choices": 2,
+          "lastChoice": "Maya",
+          "firstEntryValid": true
+        },
+        {
+          "label": "add Jay",
+          "source": [
+            "Alex",
+            "Maya",
+            "Jay"
+          ],
+          "choices": 3,
+          "lastChoice": "Jay",
+          "firstEntryValid": true
+        },
+        {
+          "label": "duplicate",
+          "source": [
+            "Jay",
+            "Jay"
+          ],
+          "choices": 2,
+          "lastChoice": "Jay",
+          "firstEntryValid": false
+        },
+        {
+          "label": "extra space",
+          "source": [
+            " Jay"
+          ],
+          "choices": 1,
+          "lastChoice": " Jay",
+          "firstEntryValid": false
+        },
+        {
+          "label": "distinct labels",
+          "source": [
+            "Jay Tan",
+            "Jay Lim"
+          ],
+          "choices": 2,
+          "lastChoice": "Jay Lim",
+          "firstEntryValid": true
+        }
+      ],
+      "dateEvidence": {
+        "cases": [
+          [
+            "blank",
+            null,
+            true,
+            "",
+            ""
+          ],
+          [
+            "typed digits",
+            160926,
+            true,
+            "2026-09-16",
+            "160926"
+          ],
+          [
+            "numeric paste lost zero",
+            10326,
+            true,
+            "2026-03-01",
+            "010326"
+          ],
+          [
+            "six-digit text paste",
+            "010326",
+            true,
+            "2026-03-01",
+            "010326"
+          ],
+          [
+            "numeric text paste",
+            "160926",
+            true,
+            "2026-09-16",
+            "160926"
+          ],
+          [
+            "leap day",
+            290224,
+            true,
+            "2024-02-29",
+            "290224"
+          ],
+          [
+            "leap year 2000",
+            290200,
+            true,
+            "2000-02-29",
+            "290200"
+          ],
+          [
+            "non-leap day",
+            290223,
+            false,
+            "",
+            "290223"
+          ],
+          [
+            "invalid April day",
+            310426,
+            false,
+            "",
+            "310426"
+          ],
+          [
+            "zero",
+            0,
+            false,
+            "",
+            "000000"
+          ],
+          [
+            "seven digits",
+            1160926,
+            false,
+            "",
+            "1160926"
+          ],
+          [
+            "fraction",
+            160926.5,
+            false,
+            "",
+            "160927"
+          ],
+          [
+            "letters",
+            "abcdef",
+            false,
+            "",
+            ""
+          ]
+        ],
+        "ranges": [
+          {
+            "start": 311226,
+            "end": 10127,
+            "inclusiveDays": 2,
+            "reversed": false
+          },
+          {
+            "start": 310126,
+            "end": 10226,
+            "inclusiveDays": 2,
+            "reversed": false
+          },
+          {
+            "start": 160926,
+            "end": 151026,
+            "inclusiveDays": 30,
+            "reversed": false
+          },
+          {
+            "start": 151026,
+            "end": 160926,
+            "inclusiveDays": -28,
+            "reversed": true
+          }
+        ],
+        "evidence": [
+          {
+            "label": "blank",
+            "input": null,
+            "valid": true,
+            "iso": "",
+            "normalizedCode": ""
+          },
+          {
+            "label": "typed digits",
+            "input": 160926,
+            "valid": true,
+            "iso": "2026-09-16",
+            "normalizedCode": "160926"
+          },
+          {
+            "label": "numeric paste lost zero",
+            "input": 10326,
+            "valid": true,
+            "iso": "2026-03-01",
+            "normalizedCode": "010326"
+          },
+          {
+            "label": "six-digit text paste",
+            "input": "010326",
+            "valid": true,
+            "iso": "2026-03-01",
+            "normalizedCode": "010326"
+          },
+          {
+            "label": "numeric text paste",
+            "input": "160926",
+            "valid": true,
+            "iso": "2026-09-16",
+            "normalizedCode": "160926"
+          },
+          {
+            "label": "leap day",
+            "input": 290224,
+            "valid": true,
+            "iso": "2024-02-29",
+            "normalizedCode": "290224"
+          },
+          {
+            "label": "leap year 2000",
+            "input": 290200,
+            "valid": true,
+            "iso": "2000-02-29",
+            "normalizedCode": "290200"
+          },
+          {
+            "label": "non-leap day",
+            "input": 290223,
+            "valid": false,
+            "iso": "",
+            "normalizedCode": "290223"
+          },
+          {
+            "label": "invalid April day",
+            "input": 310426,
+            "valid": false,
+            "iso": "",
+            "normalizedCode": "310426"
+          },
+          {
+            "label": "zero",
+            "input": 0,
+            "valid": false,
+            "iso": "",
+            "normalizedCode": "000000"
+          },
+          {
+            "label": "seven digits",
+            "input": 1160926,
+            "valid": false,
+            "iso": "",
+            "normalizedCode": "1160926"
+          },
+          {
+            "label": "fraction",
+            "input": 160926.5,
+            "valid": false,
+            "iso": "",
+            "normalizedCode": "160927"
+          },
+          {
+            "label": "letters",
+            "input": "abcdef",
+            "valid": false,
+            "iso": "",
+            "normalizedCode": ""
+          }
+        ],
+        "textShapeEvidence": [
+          {
+            "input": "10326",
+            "expectedValid": false,
+            "artifactValid": true,
+            "artifactIso": "2026-03-01"
+          },
+          {
+            "input": "+10326",
+            "expectedValid": false,
+            "artifactValid": true,
+            "artifactIso": "2026-03-01"
+          },
+          {
+            "input": "11e003",
+            "expectedValid": false,
+            "artifactValid": true,
+            "artifactIso": "2000-10-01"
+          },
+          {
+            "input": "1.6E5",
+            "expectedValid": false,
+            "artifactValid": false,
+            "artifactIso": ""
+          }
+        ],
+        "validationExample": "OR(ISBLANK(G13),IFERROR(AND(OR(ISNUMBER(G13),G13=RIGHT(\"000000\"&INT(G13*1),6)),MOD(G13,1)=0,G13*1>0,G13*1<1000000,MOD(INT(G13/100),100)>0,MOD(INT(G13/100),100)<13,DAY(DATE(2000+MOD(G13,100),MOD(INT(G13/100),100),INT(G13/10000)))=INT(G13/10000)),FALSE))",
+        "validationLength": 252
+      }
+    }
+  ]
+}

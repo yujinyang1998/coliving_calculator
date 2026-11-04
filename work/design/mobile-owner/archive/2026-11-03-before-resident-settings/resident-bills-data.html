@@ -1,0 +1,113 @@
+<script>
+(() => {
+ const clone=value=>structuredClone(value),householdId='willow-house';
+ const account={accountId:'sample-bills-jay',email:'bills-jay@example.invalid',verified:true};
+ const people=[['jay','Jay','Room 2'],['maya','Maya','Room 1'],['alex','Alex','Room 3']].map(([key,name,roomName])=>({id:'willow-'+key,name,roomName,start:'2026-06-01',end:null,assignments:[{roomId:'willow-room-'+key,start:'2026-06-01',end:null}]}));
+ const participantIds=people.map(person=>person.id),weighted=new Set(['room-max-days','room-union-days','person-days']);
+ const dateRange=(start,end)=>{const result=[];for(let day=Date.parse(start+'T00:00:00Z');day<=Date.parse(end+'T00:00:00Z');day+=86400000)result.push(new Date(day).toISOString().slice(0,10));return result;};
+ const money=cents=>'$'+(cents/100).toFixed(2);
+ const monthLabel=date=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(date.slice(5,7))-1];
+ const label=key=>{const period=definitions.find(period=>period.key===key),start=monthLabel(period.periodStart),end=monthLabel(period.periodEnd);return (start===end?start:start+'–'+end)+' '+period.periodEnd.slice(0,4);};
+ const definitions=[
+  {key:'2026-09',status:'published',periodStart:'2026-08-16',periodEnd:'2026-09-15',serviceStart:'2026-08-16',serviceEnd:'2026-09-15',end:'2026-09-30',amounts:[9300,9300,930,6000,1500],publishedAt:'2026-10-02T10:00:00.000Z'},
+  {key:'2026-10',status:'published',periodStart:'2026-09-16',periodEnd:'2026-10-15',serviceStart:'2026-09-16',serviceEnd:'2026-10-15',end:'2026-10-31',amounts:[9000,6000,3000,6000,1500],publishedAt:'2026-11-01T10:00:00.000Z'},
+  {key:'2026-11',status:'unpublished',periodStart:'2026-10-16',periodEnd:'2026-11-15',serviceStart:'2026-10-17',serviceEnd:'2026-11-15',end:'2026-11-30',amounts:[9200,4600,2300,6000,1500]}
+ ];
+ const categories=['Electricity','Water','Gas','Internet','Refuse'];
+ const methods=['room-max-days','person-days','person-days','equal-rooms','equal-rooms'];
+ function billsFor(period){return categories.map((category,index)=>({id:'willow-'+period.key+'-'+category.toLowerCase(),category,cents:period.amounts[index],start:index<3?period.serviceStart:period.key+'-01',end:index<3?period.serviceEnd:period.end,method:methods[index],roomSplits:{},participantIds:[...participantIds],payerId:period.key==='2026-10'&&category==='Internet'?'willow-jay':'willow-alex',taxBasis:'inclusive'}));}
+ function initialCalendar(){
+  const records=Object.fromEntries(people.map(person=>[person.id,Object.fromEntries(dateRange('2026-08-16','2026-11-15').map(day=>[day,true]))]));
+  for(const day of dateRange('2026-09-16','2026-10-15'))records['willow-jay'][day]=false;
+  delete records['willow-jay']['2026-10-16'];
+  for(const day of dateRange('2026-11-01','2026-11-15'))delete records['willow-jay'][day];
+  return {records,guests:{'willow-jay':{'2026-11-02':2}}};
+ }
+ function prepareFixture(){
+  const source=window.ownerRecipientData;if(!source)throw new Error('Load recipient sample data first.');
+  const saved=source.getState();
+  if(!saved.households.some(home=>home.id===householdId)){
+   const calendar=initialCalendar();
+   saved.households.push({id:householdId,name:'Willow House',ownerName:'Alex',setupIncomplete:false,residents:people.map(person=>({id:person.id,name:person.name,roomName:person.roomName,start:person.start,end:person.end,records:calendar.records[person.id],guests:calendar.guests[person.id]||{}})),accounts:{'willow-jay':{accountId:account.accountId,email:account.email,linkedAt:'2026-06-01T00:00:00.000Z',invitationId:null}},invitations:[]});
+   if(!source.hydrate(saved))throw new Error('The isolated Bills sample could not be prepared.');
+  }
+  return {account:clone(account),householdId,residentId:'willow-jay'};
+ }
+ function calculate(bill,records,guests){
+  const calculator=window.ownerBillCalculation?.calculateCharge;
+  if(typeof calculator!=='function')throw new Error('Load the saved bill calculator before Resident Bills.');
+  return calculator({charge:clone(bill),people:clone(people),attendance:records,guests});
+ }
+ // These are fictional issued records. Their calculation source is static,
+ // separate from the editable recipient calendar, and is never recalculated
+ // from live attendance, guest edits or a currently selected period.
+ let issued=null;
+ function published(){
+  if(issued)return issued;
+  const calendar=initialCalendar();
+  issued=definitions.filter(period=>period.status==='published').map(period=>({period:clone(period),id:'willow-settlement-'+period.key+'-v1',version:1,bills:billsFor(period).map(bill=>{const allocation=calculate(bill,calendar.records,calendar.guests);if(!allocation.ready)throw new Error('The saved issued sample must have complete calculation evidence.');return {...bill,allocation:clone(allocation)};})}));
+  return issued;
+ }
+ const name=id=>people.find(person=>person.id===id)?.name||'Resident';
+ const receipts=[{id:'willow-receipt-september-30',fromId:'willow-jay',toId:'willow-alex',amountCents:3000,status:'confirmed',allocations:[{settlementId:'willow-settlement-2026-09-v1',periodKey:'2026-09',amountCents:3000}]}];
+ // Read-only issued source for the resident payment ledger. Amounts and bill
+ // composition come from retained allocations, never current attendance.
+ function paymentSource(requestedHouseholdId){
+  if(requestedHouseholdId!==householdId)return {people:[],obligations:[],payments:[]};
+  const obligations=[];
+  for(const settlement of published()){
+   const pairs=new Map();
+   for(const bill of settlement.bills)for(const [fromId,cents]of Object.entries(bill.allocation.shares))if(cents>0&&fromId!==bill.payerId){
+    const key=fromId+'|'+bill.payerId;
+    if(!pairs.has(key))pairs.set(key,{id:settlement.id+'|'+key,fromId,toId:bill.payerId,amountCents:0,periodKey:settlement.period.key,label:label(settlement.period.key),start:settlement.period.periodStart,end:settlement.period.periodEnd,settlementId:settlement.id,bills:[]});
+    const pair=pairs.get(key);pair.amountCents+=cents;pair.bills.push({id:bill.id,category:bill.category,start:bill.start,end:bill.end,cents});
+   }
+   obligations.push(...pairs.values());
+  }
+  return clone({people:people.map(person=>({id:person.id,name:person.name})),obligations,payments:receipts.map(receipt=>({...receipt,kind:'payment',paidOn:'2026-10-03',recordedBy:receipt.toId,creditCents:0,creditApplications:[],allocations:receipt.allocations.map(row=>({...row,obligationId:row.settlementId+'|'+receipt.fromId+'|'+receipt.toId,label:label(row.periodKey)})),history:[{status:'confirmed',actorId:receipt.toId,at:'2026-10-03',reason:''}]}))});
+ }
+ function balances(residentId){
+  const obligations=[];
+  for(const settlement of published()){
+   const pairs=new Map();
+   for(const bill of settlement.bills)for(const [fromId,cents]of Object.entries(bill.allocation.shares))if(cents>0&&fromId!==bill.payerId){const key=fromId+'|'+bill.payerId;pairs.set(key,{fromId,toId:bill.payerId,cents:(pairs.get(key)?.cents||0)+cents});}
+   for(const pair of pairs.values()){
+    const received=receipts.filter(receipt=>receipt.status==='confirmed'&&receipt.fromId===pair.fromId&&receipt.toId===pair.toId).reduce((sum,receipt)=>sum+receipt.allocations.filter(row=>row.settlementId===settlement.id).reduce((part,row)=>part+row.amountCents,0),0);
+    if(pair.fromId===residentId||pair.toId===residentId)obligations.push({...pair,cents:Math.max(0,pair.cents-received),periodKey:settlement.period.key,settlementId:settlement.id});
+   }
+  }
+  const group=direction=>{
+   const groups=new Map();
+   for(const row of obligations.filter(row=>row.cents>0&&(direction==='out'?row.fromId===residentId:row.toId===residentId))){const id=direction==='out'?row.toId:row.fromId;if(!groups.has(id))groups.set(id,{id,name:name(id),cents:0,periods:[]});const entry=groups.get(id);entry.cents+=row.cents;entry.periods.push({key:row.periodKey,label:label(row.periodKey),cents:row.cents,settlementId:row.settlementId});}
+   return [...groups.values()];
+  };
+  const byRecipient=group('out'),bySender=group('in');
+  return {obligations,summary:{outstandingCents:byRecipient.reduce((sum,row)=>sum+row.cents,0),receivableCents:bySender.reduce((sum,row)=>sum+row.cents,0),byRecipient,bySender}};
+ }
+ function maximumMonth(){const parts=new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'2-digit',timeZone:'Asia/Singapore'}).formatToParts(new Date()),year=Number(parts.find(part=>part.type==='year').value),month=Number(parts.find(part=>part.type==='month').value);return new Date(Date.UTC(year,month,1)).toISOString().slice(0,7);}
+ function projectionBill(bill,calculation,residentId,visible,publishedBill){
+  const isWeighted=weighted.has(bill.method),selfPayer=bill.payerId===residentId;
+  const share=visible?calculation.shares[residentId]??0:null,days=calculation.actualDays[residentId]??0,guestDays=calculation.guestDays[residentId]??0;
+  let explanation='Your estimate will appear after all required attendance for this period is saved.';
+  if(visible&&!isWeighted)explanation=money(bill.cents)+' ÷ '+calculation.rooms.length+' occupied rooms = '+money(share)+' for your room after rounding.';
+  if(visible&&isWeighted){
+   const byPerson=bill.method==='person-days',room=calculation.rooms.find(room=>room.roomId===people.find(person=>person.id===residentId)?.assignments[0].roomId),ownBase=byPerson?(calculation.effectiveDays[residentId]??0):(room?.baseWeight??0),total=byPerson?Object.values(calculation.effectiveDays).reduce((sum,value)=>sum+value,0)+Object.values(calculation.guestDays).reduce((sum,value)=>sum+value,0):calculation.rooms.reduce((sum,room)=>sum+room.baseWeight+room.guestDays,0),basis=calculation.fallbackApplied?'eligible tenancy days':byPerson?'Present days':'room Present days';
+   explanation=(calculation.fallbackApplied?'All saved resident days are Away and no guests are recorded, so eligible tenancy days are used. ':'')+money(bill.cents)+' × ('+ownBase+' '+basis+' + '+guestDays+' guest-days) ÷ '+total+' chargeable days = '+money(share)+' after rounding.';
+  }
+  return {id:bill.id,category:bill.category,cents:bill.cents,start:bill.start,end:bill.end,payer:{id:bill.payerId,name:name(bill.payerId)},method:bill.method,methodLabel:bill.method==='equal-rooms'?'Fixed share by room':bill.method==='person-days'?'Present days and guests':'Room Present days and guests',taxBasis:bill.taxBasis,taxLabel:'GST included',personalShareCents:share,published:publishedBill,personalDays:visible&&isWeighted?days:null,effectiveDays:visible&&isWeighted?calculation.effectiveDays[residentId]??0:null,guestDays:visible?guestDays:null,periodDays:calculation.periodDays,fallbackApplied:visible?calculation.fallbackApplied:false,engineVersion:calculation.engineVersion,explanation:explanation+(selfPayer?' You paid the provider; your own share is not a debt to yourself.':'')};
+ }
+ function get(accountId,requestedHouseholdId){
+  const source=window.ownerRecipientData,member=source?.getMembership?.(accountId,requestedHouseholdId);if(!member)return null;
+  const empty={householdId:member.householdId,householdName:member.householdName,residentId:member.residentId,residentName:member.residentName,haveBills:false,defaultPeriodKey:null,summary:{outstandingCents:0,receivableCents:0,byRecipient:[],bySender:[]},periods:[],receipts:[]};
+  if(requestedHouseholdId!==householdId||!people.some(person=>person.id===member.residentId))return empty;
+  const home=source.getState().households.find(home=>home.id===householdId),residentId=member.residentId,records=Object.fromEntries(home.residents.map(person=>[person.id,person.records])),guests=Object.fromEntries(home.residents.map(person=>[person.id,person.guests])),balance=window.ownerResidentPaymentsData?.balances(accountId,requestedHouseholdId)||balances(residentId),maximum=maximumMonth();
+  const periods=definitions.filter(period=>period.key<=maximum).map(period=>{
+   const saved=published().find(settlement=>settlement.period.key===period.key),rows=saved?saved.bills:billsFor(period),calculations=rows.map(bill=>saved?bill.allocation:calculate(bill,records,guests)),attendanceBlockers=saved?[]:calculations.flatMap(result=>result.blockers.filter(blocker=>blocker.type==='attendance')),attendanceReady=!attendanceBlockers.length,estimateReady=!!saved||attendanceReady&&calculations.every(result=>result.ready),missingOwnDates=[...new Set(attendanceBlockers.filter(blocker=>blocker.id===residentId).flatMap(blocker=>blocker.missing))].sort(),ownObligations=balance.obligations.filter(row=>row.periodKey===period.key);
+   return {key:period.key,label:label(period.key),start:period.periodStart,end:period.periodEnd,status:period.status,householdTotalCents:rows.reduce((sum,bill)=>sum+bill.cents,0),personalShareCents:estimateReady?calculations.reduce((sum,result)=>sum+(result.shares[residentId]??0),0):null,estimateReady,attendanceReady,missingOwnDates,waitingForOthers:attendanceBlockers.some(blocker=>blocker.id!==residentId),outstandingCents:ownObligations.filter(row=>row.fromId===residentId).reduce((sum,row)=>sum+row.cents,0),receivableCents:ownObligations.filter(row=>row.toId===residentId).reduce((sum,row)=>sum+row.cents,0),bills:rows.map((bill,index)=>projectionBill(bill,calculations[index],residentId,estimateReady,!!saved)),settlement:saved?{id:saved.id,version:saved.version,includedPeriods:[{key:period.key,label:label(period.key),start:period.periodStart,end:period.periodEnd}],publishedAt:period.publishedAt}:null};
+  });
+  const currentReceipts=window.ownerResidentPaymentsData?.get(accountId,requestedHouseholdId)?.payments||receipts;
+  return clone({...empty,haveBills:true,defaultPeriodKey:periods.at(-1)?.key||null,summary:balance.summary,periods,receipts:currentReceipts.filter(receipt=>receipt.fromId===residentId||receipt.toId===residentId).map(receipt=>({id:receipt.id,status:receipt.status,amountCents:receipt.amountCents,from:{id:receipt.fromId,name:name(receipt.fromId)},to:{id:receipt.toId,name:name(receipt.toId)},allocations:clone(receipt.allocations)}))});
+ }
+ window.ownerResidentBillsData={prepareFixture,get,paymentSource};
+})();
+</script>

@@ -1,0 +1,15 @@
+<script>
+(() => {
+ const files={};/* TEMPLATE_BYTES */
+ window.ownerMobileOnboardingTemplates={
+  download(route){
+   const key=route==='balances'?'starting-balances':'past-records',data=files[key];
+   if(!data)throw new Error('The Excel template is unavailable. Rebuild the saved preview.');
+   const bytes=Uint8Array.from(atob(data),character=>character.charCodeAt(0));
+   const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+   const link=document.createElement('a');link.href=url;link.download=key+'.xlsx';link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+ };
+})();
+</script>

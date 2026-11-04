@@ -1,0 +1,57 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+
+const source=path.join(__dirname,'recipient-data.html');
+assert.ok(fs.existsSync(source),'The isolated recipient data source must exist.');
+let now=Date.UTC(2026,10,3,4);
+class FixtureDate extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
+const window={};
+vm.runInNewContext([...fs.readFileSync(source,'utf8').matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(match=>match[1]).join('\n'),{window,structuredClone,Date:FixtureDate,Intl,URL});
+const data=window.ownerRecipientData;
+assert.ok(data,'The recipient data API must load without any owner controller or network.');
+const fixtures=data.fixtures(),account=fixtures.defaultAccount,original=data.getState();
+assert.equal(fixtures.defaultInvitation,fixtures.maple.token);
+assert.equal(account.accountId,'sample-jay');assert.equal(account.verified,true);
+assert.equal(data.memberships(account.accountId).length,0);
+for(const value of [fixtures.defaultInvitation,fixtures.code,fixtures.code.toLowerCase(),fixtures.url]){
+ const inspected=data.inspectInvitation(value);assert.equal(inspected.valid,true);assert.equal(inspected.residentId,fixtures.maple.residentId);
+ assert.equal(Date.parse(inspected.expiresAt)-Date.parse(inspected.invitation.createdAt),7*86400000);
+ assert.ok(!/"(?:records|guests|balanceCents|haveBills|accounts|password)"/.test(JSON.stringify(inspected)),'Invitation preview cannot expose household records.');
+}
+assert.equal(data.accept(fixtures.defaultInvitation,{...account,verified:false}).ok,false);
+assert.equal(JSON.stringify(data.getState()),JSON.stringify(original));
+assert.equal(data.accept(fixtures.defaultInvitation,fixtures.accounts.maya).status,'account-already-linked');
+for(const status of ['expired','revoked','used','linked'])assert.equal(data.inspectInvitation(fixtures[status].token).status,status);
+for(const status of ['expired','revoked','used'])assert.equal(data.accept(fixtures[status].token,account).status,status);
+assert.equal(data.accept(fixtures.linked.token,account).status,'linked');
+let accepted=data.accept(fixtures.url,{...account,name:'Different account name',password:'never save this'});
+assert.equal(accepted.ok,true);assert.equal(accepted.status,'joined');assert.equal(accepted.membership.residentName,'Jay');assert.equal(accepted.membership.setupIncomplete,true);
+assert.equal(accepted.membership.residentId,fixtures.maple.residentId);assert.equal(accepted.membership.balanceCents,0);assert.equal(accepted.membership.haveBills,false);
+const joined=JSON.stringify(data.getState());
+assert.equal(data.accept(fixtures.code,account).status,'already-joined');assert.equal(JSON.stringify(data.getState()),joined);
+assert.equal(data.memberships(account.accountId).length,1);
+now+=8*86400000;assert.equal(data.accept(fixtures.defaultInvitation,account).status,'already-joined');now=Date.UTC(2026,10,3,4);
+assert.equal(data.getMembership('not-a-member',fixtures.maple.householdId),null);
+let before=JSON.stringify(data.getState());
+assert.equal(data.saveAttendance('not-a-member',fixtures.maple.householdId,{edits:{'2026-11-03':true}}).ok,false);
+assert.equal(data.saveAttendance(account.accountId,fixtures.maple.householdId,{residentId:fixtures.linked.residentId,edits:{'2026-11-03':true}}).ok,false);
+for(const date of ['2026-10-31','2027-01-01','2026-11-31'])assert.equal(data.saveAttendance(account.accountId,fixtures.maple.householdId,{edits:{[date]:true}}).ok,false);
+for(const count of [-1,0.5,100,'2'])assert.equal(data.saveAttendance(account.accountId,fixtures.maple.householdId,{edits:{'2026-11-03':true},guestEdits:{'2026-11-03':count}}).ok,false);
+assert.equal(JSON.stringify(data.getState()),before,'Rejected changes must be atomic.');
+assert.equal(data.saveAttendance(account.accountId,fixtures.maple.householdId,{edits:{'2026-11-03':false,'2026-12-31':true},guestEdits:{'2026-11-03':2}}).status,'saved');
+let member=data.getMembership(account.accountId,fixtures.maple.householdId);
+assert.equal(member.records['2026-11-03'],false);assert.equal(member.records['2026-11-02'],undefined);assert.equal(member.guests['2026-11-03'],2);
+data.saveAttendance(account.accountId,fixtures.maple.householdId,{guestEdits:{'2026-11-03':0}});assert.equal(data.getMembership(account.accountId,fixtures.maple.householdId).records['2026-11-03'],false);
+data.saveAttendance(account.accountId,fixtures.maple.householdId,{edits:{'2026-11-03':null},guestEdits:{'2026-11-03':3}});member=data.getMembership(account.accountId,fixtures.maple.householdId);assert.equal(member.records['2026-11-03'],undefined);assert.equal(member.guests['2026-11-03'],3);
+assert.equal(data.accept(fixtures.cedar.token,account).status,'joined');assert.equal(data.memberships(account.accountId).length,2);
+data.saveAttendance(account.accountId,fixtures.cedar.householdId,{edits:{'2026-11-04':true},guestEdits:{'2026-11-04':1}});
+assert.equal(data.getMembership(account.accountId,fixtures.maple.householdId).records['2026-11-04'],undefined);
+const ownBefore=data.getMembership(account.accountId,fixtures.maple.householdId);assert.equal(data.finishSetup(fixtures.maple.householdId),true);const ownAfter=data.getMembership(account.accountId,fixtures.maple.householdId);assert.equal(ownAfter.setupIncomplete,false);assert.equal(JSON.stringify({...ownAfter,setupIncomplete:true}),JSON.stringify(ownBefore));
+ownAfter.guests['2026-11-03']=99;assert.equal(data.getMembership(account.accountId,fixtures.maple.householdId).guests['2026-11-03'],3);
+const snapshot=data.getState();snapshot.password='do not persist';snapshot.households[0].residents[0].password='do not persist';snapshot.households[0].accounts[fixtures.maple.residentId].password='do not persist';
+assert.equal(data.hydrate(snapshot),true);assert.ok(!JSON.stringify(data.getState()).includes('password'));assert.equal(data.getMembership(account.accountId,fixtures.maple.householdId).guests['2026-11-03'],3);
+before=JSON.stringify(data.getState());assert.equal(data.hydrate({version:1,households:[{id:'bad'}]}),false);assert.equal(JSON.stringify(data.getState()),before);
+assert.equal(Object.keys(window).length,1,'The module must not create or modify owner APIs.');
+console.log('PASS: recipient invitation privacy/validity/verified linking, same-account retries, membership isolation, atomic dated self-only presence/guests, setup completion, credential-free hydration and owner independence.');

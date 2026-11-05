@@ -49,7 +49,7 @@ export function parseHistoricalArguments(args) {
   return result;
 }
 
-function targetShape(value) {
+export function targetShape(value) {
   return value?.formatVersion === 1 && value.kind === 'current-v3-historical-cohort-target'
     && ['householdId', 'settlementId', 'periodId', 'runId'].every(key => typeof value[key] === 'string' && value[key])
     && ['settlementSha256', 'sourceMarkersSha256'].every(key => /^[a-f\d]{64}$/.test(value[key] || ''))

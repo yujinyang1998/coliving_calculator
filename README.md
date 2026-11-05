@@ -37,15 +37,32 @@ The supported client is the responsive website. Weixin support and the previous 
 
 ## Verify and deploy
 
+Run local application checks with `npm test`. For complete staging acceptance,
+prepare the private plan in [release verification](docs/RELEASE_VERIFICATION.md),
+then use:
+
 ~~~text
-npm test
-npm run deploy:staging:check
-npm run deploy:staging
-npm run deploy:check
-npm run deploy
+npm run verify:staging -- --check
+npm run verify:staging
 ~~~
 
-Deployment uses explicit pinned v3 configurations, tests, a web build and a Wrangler dry run. It does not automatically change the database. The approved testing release on the current paid plan requires fresh financial, authentication, browser, native CPU and recovery evidence. Free-capacity qualification remains a separate requirement before paid access ends on 23 November 2026; see the release status for unresolved findings.
+The full staging command runs the existing guarded deployment once, followed by
+authentication, labelled financial/historical test writes, native recovery,
+browser/performance checks and five identical cold uploads. It retains private
+progress and evidence and supports guarded `--resume RUN_ID`. Read the guide
+before running it; `--check` validates local prerequisites without cloud calls.
+
+The existing `deploy:staging:check` and `deploy:staging` aliases remain available
+for deployment-only work. Production checking (`npm run deploy:check`) and
+deployment (`npm run deploy`) are separate choices under the hosting procedures.
+Each deployment runs its own tests, web build and Wrangler dry run; the commands
+are not a sequence that must all be run.
+
+The approved testing release on the current paid plan requires fresh financial,
+authentication, browser, native CPU and recovery evidence. The separate
+`npm run verify:capacity` command assesses existing Free-capacity evidence offline;
+it does not collect a complete Free study. Qualification remains required before
+paid access ends on 23 November 2026; see release status for unresolved findings.
 
 Active Firebase web configuration is private under .private/firebase/firebase-production.json and firebase-staging.json. Set COLIVING_FIREBASE_CONFIG to select an explicit matching file. The files contain projectId, apiKey, authDomain, appId and appOrigin; they must match the chosen target. Passwords and approved identity mappings never belong in browser assets or source control. Hosted verification reads authorized credentials from the Git-ignored root .env only after validating its pinned target.
 

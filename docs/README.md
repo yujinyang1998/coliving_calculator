@@ -8,6 +8,7 @@ copying status lists, setup procedures or test counts into multiple documents.
 | [Cline guide](../CLINE.md) | Agent development guardrails; loaded through the project rule pointer |
 | [Project plan](PROJECT_PLAN.md) | Scope, priorities, requirements, milestones and unresolved decisions |
 | [Engineering plan](ENGINEERING_PLAN.md) | Architecture, migration policy and verification strategy |
+| [Release verification](RELEASE_VERIFICATION.md) | Staging coordinator, private plans, checkpoints and separate offline capacity assessment |
 | [Settlement plan](SETTLEMENT_PLAN.md) | Dates, charges, bill payers, reimbursements and persistence semantics |
 | [Implementation status](IMPLEMENTATION_STATUS.md) | Actual capabilities, integration gaps and recorded test evidence |
 | [Cloud setup](CLOUD_SETUP.md) | Local and hosted provisioning/deployment procedures |

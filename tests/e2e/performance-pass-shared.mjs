@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
+import { resolveBrowserRuntime } from '../../tools/browser-runtime.js';
 export const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
   ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
 export const hash = value => createHash('sha256').update(typeof value === 'string' || ArrayBuffer.isView(value) ? value : JSON.stringify(canonical(value))).digest('hex');
-export const runtimeDirectory = process.env.BILLING_UI_PLAYWRIGHT_DIR || 'C:/Users/lshar/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright';
-export const browserExecutable = process.env.BILLING_UI_BROWSER_EXECUTABLE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browserRuntime = resolveBrowserRuntime({ allowMissing: true });
+export const runtimeDirectory = browserRuntime.moduleDir;
+export const browserExecutable = browserRuntime.executablePath;
 export const safePath = value => {
   const url = new URL(value), path = url.pathname;
   if (path.startsWith('/api/')) return /^\/api\/v3\/(session|startup|periods|period|attendance|balances|notifications)$/.test(path) || path === '/api/backup' ? path : '/api/other';

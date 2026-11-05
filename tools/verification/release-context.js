@@ -1,13 +1,12 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parseEnv } from 'node:util';
 import { validateHostedTarget } from './billing-v3-hosted.js';
 import { artifactManifestFromVersions } from './merge-cloud-cpu.js';
 import { MAINTENANCE_TARGETS, hash, operatorToken, readRemoteInspection } from '../migration/billing-v3-maintenance.js';
-import { runtimeDirectory, browserExecutable } from '../../tests/e2e/performance-pass-shared.mjs';
+import { resolveBrowserRuntime } from '../browser-runtime.js';
 
 const uuid = value => typeof value === 'string' && /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(value);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -41,19 +40,9 @@ function requireFile(file, message) {
 }
 
 function browserSettings(root, env) {
-  let moduleDir = env.BILLING_UI_PLAYWRIGHT_DIR;
-  if (!moduleDir) {
-    try { moduleDir = dirname(createRequire(resolve(root, 'apps/client/package.json')).resolve('playwright/package.json')); }
-    catch { moduleDir = runtimeDirectory; }
-  }
-  moduleDir = resolve(moduleDir);
-  let runtime;
-  try { runtime = createRequire(join(moduleDir, 'package.json'))('playwright'); }
-  catch { throw Error('Provide an installed Playwright runtime with BILLING_UI_PLAYWRIGHT_DIR.'); }
-  const bundled = runtime.chromium?.executablePath?.();
-  const executablePath = resolve(env.BILLING_UI_BROWSER_EXECUTABLE || (bundled && existsSync(bundled) ? bundled : browserExecutable));
-  requireFile(executablePath, 'Provide an installed browser with BILLING_UI_BROWSER_EXECUTABLE.');
-  return { moduleDir, executablePath };
+  const browser = resolveBrowserRuntime({ root, env });
+  requireFile(browser.executablePath, 'Run npm run setup to install Chromium, or review BILLING_UI_BROWSER_EXECUTABLE.');
+  return browser;
 }
 
 export function soleStagingVersion(value) {

@@ -4,8 +4,8 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import http from 'node:http';
-import os from 'node:os';
 import assert from 'node:assert/strict';
+import { resolveBrowserRuntime } from '../../tools/browser-runtime.js';
 import { build } from '../../node_modules/esbuild/lib/main.js';
 import { emptyModel } from '../../packages/billing-v3/storage-schema.js';
 import { executeWorkflow, repeatSourceFingerprint } from '../../packages/billing-v3/workflow.js';
@@ -151,8 +151,6 @@ function installObserver() {
   requestAnimationFrame(frame);
 }
 
-const runtimeRoot = process.env.BILLING_UI_PLAYWRIGHT_DIR || path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-const browserExecutable = process.env.BILLING_UI_BROWSER_EXECUTABLE || path.join(process.env['ProgramFiles(x86)'] || 'C:/Program Files (x86)', 'Microsoft/Edge/Application/msedge.exe');
 const title = value => value[0].toUpperCase() + value.slice(1);
 async function navigate(page, section) {
   const selector = await page.locator('.v3-bottom').isVisible() ? '.v3-bottom' : '.v3-sidebar';
@@ -215,6 +213,8 @@ async function cycle(browser, origin, variant, width, delay, data, sample) {
 }
 
 export async function runComparison({ smoke = false, baselineOnly = false } = {}) {
+  const { moduleDir: runtimeRoot, executablePath: browserExecutable } = resolveBrowserRuntime({ root });
+  if (!fs.existsSync(browserExecutable)) throw new Error('Run npm run setup to install Chromium, or review BILLING_UI_BROWSER_EXECUTABLE.');
   const variants = baselineOnly ? ['baseline'] : ['baseline', 'candidate'];
   const captures = Object.fromEntries(variants.map(label => [label, JSON.parse(fs.readFileSync(path.join(output, label + '.json'), 'utf8'))]));
   for (const value of Object.values(captures)) { assert.equal(hash(value.javascript), value.javascriptHash); assert.equal(hash(value.css), value.cssHash); }

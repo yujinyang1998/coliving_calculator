@@ -8,9 +8,26 @@ accepted artifact and [the engineering plan](ENGINEERING_PLAN.md) owns the gates
 
 ## Prepare once
 
-Use Node.js 24 or newer, install the root and client dependencies, and provide the
-existing approved staging owner and resident credentials in the ignored root
-`.env`. The required keys are `COLIVING_STAGING_OWNER_EMAIL`,
+With Node.js 24 or newer and a cloned checkout, start with the guided command:
+
+~~~text
+npm run setup
+~~~
+
+It prepares root/client dependencies and matching Chromium, guides Cloudflare
+and Google authorization, fetches both existing Firebase app configurations
+(with a private-file import fallback), and fills the ignored root `.env` through
+hidden password prompts. It also performs read-only application sign-in/role
+checks. Existing valid settings can be reused on later runs. Setup never deploys
+or writes household data, and does not create the release plan or historical
+evidence below.
+
+`npm run setup -- --check` inspects local prerequisites without installations,
+login, network requests or file changes. It is separate from the release-plan
+check described under [Check, then run](#check-then-run).
+
+Staging verification uses the approved staging owner and resident credentials.
+The required keys remain `COLIVING_STAGING_OWNER_EMAIL`,
 `COLIVING_STAGING_OWNER_PASSWORD`, `COLIVING_STAGING_RESIDENT_EMAIL` and
 `COLIVING_STAGING_RESIDENT_PASSWORD`. The identities must be distinct.
 
@@ -19,18 +36,18 @@ Keep the matching private Firebase configuration at
 `COLIVING_FIREBASE_CONFIG`. A full run also needs current Wrangler authorization
 for the pinned staging deployment, D1 inspection and native capture.
 
-The coordinator uses an existing Playwright installation and Chromium browser.
-If automatic discovery does not find them, set these PowerShell environment
-variables to real installed paths:
+The coordinator normally discovers the repository's pinned Playwright package and
+its managed Chromium installed by setup. No machine-specific browser paths are
+needed. Existing advanced installations may still override discovery with:
 
 ~~~powershell
 $env:BILLING_UI_PLAYWRIGHT_DIR = 'C:\path\to\node_modules\playwright'
 $env:BILLING_UI_BROWSER_EXECUTABLE = 'C:\path\to\browser.exe'
 ~~~
 
-The runtime directory contains Playwright's `package.json`. These settings may
-also be supplied in the ignored `.env`. The coordinator does not install a
-browser or dependency.
+The runtime directory contains Playwright's `package.json`. These optional
+settings may also be supplied in the ignored `.env`. The release coordinator
+does not install a browser or dependency; run setup if either is missing.
 
 Create `.private/verification/release-plan.json` with the following shape:
 

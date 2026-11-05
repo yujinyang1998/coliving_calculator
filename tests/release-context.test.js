@@ -67,6 +67,19 @@ test('browser preflight resolves an explicitly supplied runtime and passes the s
   await assert.rejects(stagingContext({ ...f.options, checkBrowser: true, env: { BILLING_UI_PLAYWRIGHT_DIR: join(f.root, '.private/runtime'), BILLING_UI_BROWSER_EXECUTABLE: join(f.root, 'missing.exe') } }), /BILLING_UI_BROWSER_EXECUTABLE/);
 });
 
+test('browser preflight uses repository Playwright and managed Chromium without machine-specific overrides', async t => {
+  const f = fixture(t), executable = f.write('.private/browser-cache/chromium.exe', 'synthetic browser');
+  f.write('node_modules/playwright/package.json', { name: 'playwright', main: 'index.cjs' });
+  f.write('node_modules/playwright/index.cjs', `module.exports={chromium:{executablePath:()=>${JSON.stringify(executable)}}}`);
+  const context = await stagingContext({ ...f.options, checkBrowser: true });
+  assert.deepEqual(context.browser, { moduleDir: join(f.root, 'node_modules/playwright'), executablePath: executable });
+  assert.equal(context.env.BILLING_UI_PLAYWRIGHT_DIR, context.browser.moduleDir);
+  assert.equal(context.env.BILLING_UI_BROWSER_EXECUTABLE, executable);
+  unlinkSync(executable);
+  await assert.rejects(stagingContext({ ...f.options, checkBrowser: true }), /npm run setup/);
+  assert.equal(f.reads.length, 0, 'Browser readiness must be checked before any cloud observation.');
+});
+
 test('fresh observations bind sole native deployment, artifact, configuration and exact current data without copying secrets', async t => {
   const f = fixture(t), context = await stagingContext(f.options), observed = await context.observe();
   assert.equal(observed.deploymentId, firstId); assert.equal(observed.revision, 37);

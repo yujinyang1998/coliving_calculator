@@ -6,6 +6,39 @@ To continue after the 29 October release on another computer, start with the
 [handoff guide](docs/HANDOFF.md). It records completed work, remaining Free
 qualification and the private files needed for hosted verification.
 
+## Maintainer setup
+
+After cloning this repository, use Node.js 24 or newer and run:
+
+~~~text
+npm run setup
+~~~
+
+On a Mac, use macOS 14 (Sonoma) or newer with Node.js 24+. Both Apple Silicon
+and Intel use Playwright's matching Chromium download. See the
+[Mac verification steps](docs/CLOUD_SETUP.md#verify-setup-on-a-mac) for the checks
+to run on the actual machine; Windows test results do not establish Mac support.
+
+The guided command prepares both existing hosted environments. It installs
+missing project dependencies and matching Chromium, guides Cloudflare and Google
+authorization, fetches the Firebase app configurations, and prompts for the
+existing staging owner, staging resident and production owner logins. Password
+entry is hidden; the command fills the ignored `.env` without requiring you to
+edit variable names. Existing valid settings can be reused. If Firebase discovery
+is unavailable, import the existing private configuration files when prompted.
+
+Setup checks the logins using read-only application requests and reports each
+prerequisite separately. It never deploys or changes household records. A full
+release still needs its reviewed private plan and historical evidence; see
+[release verification](docs/RELEASE_VERIFICATION.md).
+
+To inspect local prerequisites without installing, logging in, contacting a
+service or changing files:
+
+~~~text
+npm run setup -- --check
+~~~
+
 ## Local development
 
 Use Node.js 24 or newer:

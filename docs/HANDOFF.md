@@ -1,6 +1,6 @@
 # Continue after the 29 October cleanup deployment
 
-Updated 29 October 2026 (Singapore). Branch: **`codex/checkpoint-v3-cleanup-20261028`**. Cleanup source commit: **`8d49be3422365dcaf47146addbc3d9dcb622e157`**; inspect Git HEAD for the later release-record commit.
+Release state recorded 29 October 2026 (Singapore); workstation setup instructions updated 5 November 2026. Branch: **`codex/checkpoint-v3-cleanup-20261028`**. Cleanup source commit: **`8d49be3422365dcaf47146addbc3d9dcb622e157`**; inspect Git HEAD for later changes.
 
 Read [CLINE.md](../CLINE.md), [release evidence](V3_ONLY_RELEASE.md), [database maintenance](DATABASE.md) and [capacity policy](BILLING_V3_FREE_CAPACITY.md). Do not replay completed deletion, retirement or purge operations.
 
@@ -26,33 +26,51 @@ Original staging Worker/D1/Durable Object retirement and the earlier classified 
 Gateway CPU maximum remains 11 ms inclusive, P95 below 5 ms; object limits are unchanged. Keep correctness, auth, browser, performance, recovery and preservation checks for changed artifacts. This deployment did not establish Free eligibility.
 ## Another computer and credentials
 
-Use Node.js 24.16.0 for retained harnesses (the app permits Node >=24):
+Use Node.js 24 or newer for current setup (the retained harnesses were recorded
+with Node.js 24.16.0):
 
 ~~~text
 git clone -c core.autocrlf=false --branch codex/checkpoint-v3-cleanup-20261028 https://github.com/yujinyang1998/coliving_calculator.git
 cd coliving_calculator
-npm ci
-npm ci --prefix apps/client
-npm test
-npm run build:web
-npm run dev
+npm run setup
 ~~~
+
+The helper prepares dependencies and matching Chromium, guides Cloudflare and
+Google authorization for both existing environments, and retrieves their
+Firebase configurations. If discovery is unavailable, import the existing
+private Firebase files when prompted. Enter the three existing app-account
+logins through hidden password prompts: staging owner, staging resident and
+production owner. The helper fills `.env`, preserves unrelated entries and
+comments, and validates account roles with read-only application requests.
+Rerun it to reuse completed steps or update credentials.
+
+For local checks without installations, login, network requests or file changes,
+use `npm run setup -- --check`. Setup does not deploy, change household data,
+provision identities, reset passwords or change permissions/billing. A complete
+release still needs its reviewed private plan and historical evidence; follow
+[release verification](RELEASE_VERIFICATION.md) separately.
 
 Fictional local development needs no hosted credentials. It serves frontend
 `127.0.0.1:5173`, API `5184`, and persists in `.wrangler/local-billing-v3`.
 Preserve that dataset across transfer. `npm run dev:reset` deliberately resets only
 that fictional dataset; stop the server first and do not run it for continuation.
+Use `npm run dev` after installing dependencies as described in the
+[local development quickstart](../README.md#local-development); cloud setup is
+optional for that workflow.
 
-Securely transfer the ignored root `.env`, active `.private/firebase/`,
-`.private/deploy-configs/`, `.private/current-v3/` and exact external evidence
-referenced by frozen catalogues. Retain original workbooks and active configuration.
+For retained release work, securely transfer `.private/deploy-configs/`,
+`.private/current-v3/` and the exact external evidence referenced by frozen
+catalogues. Existing `.env` and `.private/firebase/` files can also be transferred
+securely for reuse by setup; they are not required to be copied when starting
+with known account logins and authorized Firebase discovery. Retain original
+workbooks and active configuration.
 Use `.private/current-v3/checkpoints/20261029-release/README.md` and its newest
 catalogue. The older `20261028` manifest predates the completed release. All 183
 original source references are preserved, with the original UI verifier in
 `preserved-sources/checkpoint-ed2610d-supplement-01/`. Never publish private data
 or credentials to GitHub.
 
-The six existing hosted credential keys are:
+For compatibility, setup writes the six existing hosted credential keys:
 
 ~~~text
 COLIVING_STAGING_OWNER_EMAIL
@@ -63,14 +81,16 @@ COLIVING_PRODUCTION_OWNER_EMAIL
 COLIVING_PRODUCTION_OWNER_PASSWORD
 ~~~
 
-Obtain their values through a secure copy of the existing private `.env` or the
-owner's password manager. Firebase cannot reveal existing passwords; ask the owner
-if a value is missing. Do not rotate passwords or provision replacement identities.
-Active Firebase client configuration is in `.private/firebase/firebase-staging.json`
-and `firebase-production.json`; preserve both projects and matching configuration.
+Obtain the account logins through a secure copy of the existing private `.env` or
+the owner's password manager. Firebase cannot reveal existing passwords; ask the
+owner if one is missing. Setup does not rotate passwords or provision replacement
+identities. Active Firebase client configuration remains in
+`.private/firebase/firebase-staging.json` and `firebase-production.json`;
+preserve both projects and matching configuration.
 
-Wrangler authorization is machine-local: sign in and verify the actual pinned
-account and targets. Existing gcloud credentials do not authorize the staging
-Firebase project; do not change IAM implicitly. Frozen evidence uses absolute paths
+Wrangler authorization is machine-local; setup guides login and verifies the
+actual pinned account and targets. Existing gcloud credentials do not authorize
+the staging Firebase project; discovery requires an authorized Google account,
+or use the private-file import fallback. Do not change IAM implicitly. Frozen evidence uses absolute paths
 rooted at `C:\Users\lshar\OneDrive\桌面\coliving_calculator`: preserve that path
 or use a verified read-only mapping. Never rewrite frozen paths/hashes to relocate it.

@@ -4,7 +4,7 @@ import { importedFingerprint } from '../calculation/imported-fingerprint.js';
 import { billDays } from '../calculation/manual-billing.js';
 
 export const categories = ['electricity', 'water', 'gas', 'refuse', 'internet'];
-export const policyFor = (state, bill) => ({ ...state.household.policies[bill.category], ...(bill.method ? { method: bill.method } : {}), ...(bill.roomSplits ? { roomSplits: bill.roomSplits } : {}) });
+const policyFor = (state, bill) => ({ ...state.household.policies[bill.category], ...(bill.method ? { method: bill.method } : {}), ...(bill.roomSplits ? { roomSplits: bill.roomSplits } : {}) });
 export const overlapsTenancy = (member, bill) => (!member.tenancyStart || member.tenancyStart <= bill.end) && (!member.tenancyEnd || member.tenancyEnd >= bill.start);
 export function datesBetween(start, end) {
   billDays({ start, end });
@@ -159,11 +159,12 @@ export function calculateOrdinaryBill(state, bill) {
   const namedSplits = roomSplitsFor(participants, input.participantIds, policy);
   const enginePolicy = { ...policy, roomSplits: Object.fromEntries(Object.entries(namedSplits).map(([id, weights]) => [roomAlias.get(id), Object.fromEntries(Object.entries(weights).map(([member, weight]) => [memberAlias.get(member), weight]))])) };
   const result = calculateHouseholdBill({ residents: enginePeople }, engineBill, enginePolicy);
-  const originalMember = alias => memberIds.find(id => memberAlias.get(id) === alias), originalRoom = alias => roomIds.find(id => roomAlias.get(id) === alias);
+  const memberIdByAlias = new Map([...memberAlias].map(([id, alias]) => [alias, id]));
+  const roomIdByAlias = new Map([...roomAlias].map(([id, alias]) => [alias, id]));
   result.id = bill.id;
-  result.shares = Object.fromEntries(Object.entries(result.shares).map(([alias, value]) => [originalMember(alias), value]));
-  if (result.lines) result.lines = result.lines.map(line => ({ ...line, memberId: originalMember(line.memberId), roomId: originalRoom(line.roomId) }));
-  result.members = result.members.map(member => ({ ...member, id: originalMember(member.id) }));
-  result.rooms = result.rooms.map(room => ({ ...room, id: originalRoom(room.id) }));
+  result.shares = Object.fromEntries(Object.entries(result.shares).map(([alias, value]) => [memberIdByAlias.get(alias), value]));
+  if (result.lines) result.lines = result.lines.map(line => ({ ...line, memberId: memberIdByAlias.get(line.memberId), roomId: roomIdByAlias.get(line.roomId) }));
+  result.members = result.members.map(member => ({ ...member, id: memberIdByAlias.get(member.id) }));
+  result.rooms = result.rooms.map(room => ({ ...room, id: roomIdByAlias.get(room.id) }));
   return { ...result, billIds: [bill.id], billId: bill.id, sourceInput: { bill: input, participants, policy } };
 }

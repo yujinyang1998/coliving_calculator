@@ -1,12 +1,17 @@
 import { readFileSync, openSync, writeFileSync, closeSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomUUID, createHash } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { validateStagingConfig } from '../deploy.js';
 import { privateEvidencePath } from './capture-cloud-cpu.js';
 import { safeApiPath, safeApiAction, safeTraceId } from '../../apps/api/telemetry.js';
+import { apiBudget } from './hosted-budget.js';
+import { superviseHostedCli, freezeHostedWorkload, hostedCheckpoint, hostedTimeout } from './hosted-runtime.js';
+import { readHostedJson, fetchHosted } from './hosted-http.js';
+import { diagnosticSnapshot } from './hosted-diagnostics.js';
 import { repeatInvoiceComposer, composerCommand } from '../../apps/client/src/billing-v3-client.js';
+import { canonicalJSON as canonical, hash } from '../migration/billing-v3-operator.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const HOSTED_V3_TARGET = Object.freeze({ origin: 'https://coliving-calculator-v3-staging.yujinyang1998.workers.dev',
@@ -16,10 +21,6 @@ const issuer = `https://securetoken.google.com/${HOSTED_V3_TARGET.projectId}`;
 const runPattern = /^[a-zA-Z0-9-]{1,20}$/;
 const usage = 'node tools/verification/billing-v3-hosted.js --output .private/verification/v3-preflight.json [--writes --run-id UNIQUE_ID] [--pace-ms 1100]. Default: read-only preflight; no ledger writes.';
 const clone = value => structuredClone(value);
-const stable = value => Array.isArray(value) ? value.map(stable) : value && typeof value === 'object'
-  ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
-const canonical = value => JSON.stringify(stable(value));
-const hash = value => createHash('sha256').update(canonical(value)).digest('hex');
 const shiftDay = (day, amount) => new Date(Date.parse(`${day}T00:00:00Z`) + amount * 86400000).toISOString().slice(0,10);
 const shiftMonth = (month, amount) => new Date(Date.UTC(Number(month.slice(0,4)), Number(month.slice(5))-1+amount,1)).toISOString().slice(0,7);
 class JourneyFailure extends Error { constructor(code) { super(code); this.code = code; } }
@@ -51,12 +52,9 @@ export function validateHostedTarget(config, production, firebase, env={}) {
   return { ...HOSTED_V3_TARGET, apiKey:firebase.apiKey };
 }
 
-async function boundedJson(response,maxBytes=8*1024*1024) {
-  if(!response.body) stop('EMPTY_RESPONSE');
-  const reader=response.body.getReader(),parts=[];let length=0;
-  while(true){const {value,done}=await reader.read();if(done)break;length+=value.length;if(length>maxBytes){await reader.cancel();stop('RESPONSE_TOO_LARGE');}parts.push(value);}
-  const joined=new Uint8Array(length);let at=0;for(const part of parts){joined.set(part,at);at+=part.length;}
-  try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(joined));}catch{stop('INVALID_JSON_RESPONSE');}
+async function boundedJson(response, maxBytes = 8 * 1024 * 1024) {
+  try { return await readHostedJson(response, { maxBytes }); }
+  catch (error) { if (['EMPTY_RESPONSE', 'RESPONSE_TOO_LARGE', 'INVALID_JSON_RESPONSE'].includes(error.code)) stop(error.code); throw error; }
 }
 
 /** Official Firebase REST password sign-in and current-account lookup only:
@@ -68,10 +66,11 @@ async function signIn(role, credentials, settings, fetcher, now) {
     || typeof credential.password!=='string' || !credential.password || credential.password.length>10000) stop('STAGING_CREDENTIALS_REQUIRED');
   async function auth(action,body) {
     let response;
-    try { response=await fetcher(`${authOrigin}/v1/accounts:${action}?key=${encodeURIComponent(settings.apiKey)}`,{
-      method:'POST',redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); }
+    try { response=await fetchHosted(fetcher, `${authOrigin}/v1/accounts:${action}?key=${encodeURIComponent(settings.apiKey)}`,{
+      method:'POST',redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(hostedTimeout(15000)),headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}, 15000,
+      { role, operation: action === 'lookup' ? 'firebase-account-lookup' : 'firebase-password-sign-in' }); }
     catch { stop('FIREBASE_SIGN_IN_UNAVAILABLE'); }
-    if(response.status!==200){await response.body?.cancel();stop('FIREBASE_SIGN_IN_REJECTED');}
+    if(response.status!==200){void response.body?.cancel().catch(() => {});stop('FIREBASE_SIGN_IN_REJECTED');}
     return boundedJson(response);
   }
   const signed=await auth('signInWithPassword',{email:credential.email,password:credential.password,returnSecureToken:true});
@@ -120,7 +119,7 @@ export async function hostedJourney({mode='preflight',runId,settings,credentials
   now=()=>new Date().toISOString(),pause=delay,onProgress=()=>{}}={}) {
   const report={formatVersion:1,kind:'billing-v3-genuine-auth-api',environment:'staging',mode,startedAt:now(),status:'running',checks:[],requests:[],counts:{},
     scope:'API verification only. Browser/device usability, native CPU and quota acceptance remain separate.'};
-  let lastRequest=0,revision,householdId,baseline;
+  let lastRequest=0,revision,householdId,baseline,requestLimit=313;
   function check(condition,id){report.checks.push({id,passed:!!condition});if(!condition)stop(id);}
   try {
     if(!['preflight','writes'].includes(mode) || mode==='writes'&&!runPattern.test(runId||'') || !Number.isInteger(paceMs)||paceMs<0||paceMs>2000)stop('INVALID_JOURNEY_OPTIONS');
@@ -131,20 +130,22 @@ export async function hostedJourney({mode='preflight',runId,settings,credentials
     check(contexts.owner.subject!==contexts.resident.subject,'independent-firebase-identities');
     async function request(role,path,{body,expected=200,discard=false,phase='read'}={}) {
       if(!path.startsWith('/api/') || path.startsWith('//') || new URL(path,settings.origin).origin!==settings.origin)stop('FORBIDDEN_REQUEST_TARGET');
-      if(report.requests.length>=300)stop('REQUEST_BUDGET_EXCEEDED');
+      if(report.requests.length>=requestLimit)stop('REQUEST_BUDGET_EXCEEDED');
       if(lastRequest && paceMs)await pause(paceMs);lastRequest++;
       const context=contexts[role],method=body?'POST':'GET',entry={phase,startedAt:now(),method,path:safeApiPath(new URL(path,settings.origin).pathname),
         action:body?safeApiAction(body.type)||'read':path==='/api/backup'?'backup':'read',expectedStatus:expected};
       report.requests.push(entry);
+      hostedCheckpoint('api-request', { completed: report.requests.length - 1, total: requestLimit });
       let response;
-      try{response=await fetcher(settings.origin+path,{method,redirect:'manual',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000),
+      try{response=await fetchHosted(fetcher, settings.origin+path,{method,redirect:'manual',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(hostedTimeout(15000)),
         headers:{'X-Coliving-Request':'1','X-Coliving-Trace':randomUUID(),Origin:settings.origin,...(context?{Authorization:`Bearer ${context.token}`}:{}) ,
-          ...(body?{'Content-Type':'application/json','X-Coliving-Actor':context.actor}:{})},...(body?{body:JSON.stringify(body)}:{})});}
-      catch{entry.endedAt=now();entry.status=0;stop('API_REQUEST_UNAVAILABLE');}
+          ...(body?{'Content-Type':'application/json','X-Coliving-Actor':context.actor}:{})},...(body?{body:JSON.stringify(body)}:{})}, 15000,
+        { role: role || 'unknown', operation: body ? 'staging-api-command' : path === '/api/backup' ? 'owner-backup' : 'staging-api-read' });}
+      catch(error){entry.endedAt=now();entry.status=0;entry.failureCode=/^(?:HTTP|HOSTED)_[A-Z_]+$/.test(error.code||'')?error.code:'HTTP_FETCH_FAILED';stop('API_REQUEST_UNAVAILABLE');}
       entry.endedAt=now();entry.status=response.status;entry.traceId=safeTraceId(response.headers.get('X-Coliving-Trace'))||null;
-      if(response.status!==expected){await response.body?.cancel();stop('UNEXPECTED_HTTP_STATUS');}
-      if(!entry.traceId){await response.body?.cancel();stop('NATIVE_TRACE_HEADER_REQUIRED');}
-      if(discard){await response.body?.cancel();return null;}
+      if(response.status!==expected){void response.body?.cancel().catch(() => {});stop('UNEXPECTED_HTTP_STATUS');}
+      if(!entry.traceId){void response.body?.cancel().catch(() => {});stop('NATIVE_TRACE_HEADER_REQUIRED');}
+      if(discard){void response.body?.cancel().catch(() => {});return null;}
       const value=await boundedJson(response,method==='GET'&&path==='/api/backup'?16*1024*1024:8*1024*1024);
       if(expected===200 && path!=='/api/backup') {
         check(value.apiVersion===3&&value.environment==='staging'&&Number.isSafeInteger(value.household?.revision),'staging-envelope');
@@ -165,7 +166,9 @@ export async function hostedJourney({mode='preflight',runId,settings,credentials
     check(baseline.household.revision===revision,'baseline-revision-consistent');
     const index=await request('owner','/api/v3/periods'),residentIndex=await request('resident','/api/v3/periods');
     check(canonical(index.data.billingPeriods)===canonical(residentIndex.data.billingPeriods),'shared-period-index');
-    if(index.data.billingPeriods.length>100)stop('PERIOD_READ_BUDGET_EXCEEDED');
+    if(index.data.billingPeriods.length<1 || index.data.billingPeriods.length>100)stop('PERIOD_READ_BUDGET_EXCEEDED');
+    const budget=apiBudget({ periods:index.data.billingPeriods.length, mode, paceMs, completedRequests:report.requests.length, firebaseRequests:0 });
+    requestLimit=budget.counts.requests;report.verification={budget};freezeHostedWorkload(budget);
     for(const period of index.data.billingPeriods) {
       const path=`/api/v3/period?periodId=${encodeURIComponent(period.id)}`,a=await request('owner',path),b=await request('resident',path);
       check(canonical(a.data.calculations)===canonical(b.data.calculations)&&canonical(a.data.historicalBreakdown)===canonical(b.data.historicalBreakdown),'resident-charge-transparency');
@@ -350,7 +353,7 @@ export async function hostedJourney({mode='preflight',runId,settings,credentials
     report.counts.committedCommands=end.household.revision-baseline.household.revision;
     report.retainedTestRun=runId;report.status='passed';return report;
   } catch(error) { report.status='failed';report.failure=error instanceof JourneyFailure?error.code:'UNEXPECTED_LOCAL_FAILURE';return report; }
-  finally { report.endedAt=now();report.counts.requests=report.requests.length;report.counts.checks=report.checks.length;report.counts.passedChecks=report.checks.filter(row=>row.passed).length; }
+  finally { report.diagnostics=diagnosticSnapshot();report.endedAt=now();report.counts.requests=report.requests.length;report.counts.checks=report.checks.length;report.counts.passedChecks=report.checks.filter(row=>row.passed).length; }
 }
 
 export async function runHostedVerification(options,{root=ROOT,env=process.env,loadEnv=process.loadEnvFile,readText=path=>readFileSync(path,'utf8'),fetcher=globalThis.fetch,log=console.log,pause,now}={}) {
@@ -373,6 +376,6 @@ export async function runHostedVerification(options,{root=ROOT,env=process.env,l
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
-  try {const options=parseHostedArguments(process.argv.slice(2));if(options.help)console.log(usage);else process.exitCode=(await runHostedVerification(options)).exitCode;}
+  try {const options=parseHostedArguments(process.argv.slice(2));if(options.help)console.log(usage);else process.exitCode=(await superviseHostedCli({name:'billing-v3-api',root:ROOT,output:options.output},()=>runHostedVerification(options))).exitCode;}
   catch(error){console.error(`Hosted v3 verification stopped: ${error instanceof JourneyFailure?error.code:'Check the local configuration, credentials and new private output path.'}`);process.exitCode=1;}
 }

@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,14 +14,17 @@ export function resolveBrowserRuntime({ root = repositoryRoot, env = process.env
   let moduleDir = resolve(root, env.BILLING_UI_PLAYWRIGHT_DIR || 'node_modules/playwright');
   const overriddenExecutable = env.BILLING_UI_BROWSER_EXECUTABLE ? resolve(root, env.BILLING_UI_BROWSER_EXECUTABLE) : '';
   try {
-    let runtime;
+    let packagePath = join(moduleDir, 'package.json');
     if (env.BILLING_UI_PLAYWRIGHT_DIR) {
-      runtime = createRequire(join(moduleDir, 'package.json'))('playwright');
+      // An explicit anchor may be the package itself or contain its own
+      // node_modules. Neither form may silently fall back to NODE_PATH.
+      const anchor = JSON.parse(readFileSync(packagePath, 'utf8'));
+      if (anchor.name !== 'playwright') packagePath = join(moduleDir, 'node_modules/playwright/package.json');
     } else {
-      const require = createRequire(resolve(root, 'apps/client/package.json'));
-      moduleDir = dirname(require.resolve('playwright/package.json'));
-      runtime = require('playwright');
+      moduleDir = dirname(realpathSync(packagePath));
     }
+    if (JSON.parse(readFileSync(packagePath, 'utf8')).name !== 'playwright') throw Error();
+    const runtime = createRequire(packagePath)(dirname(realpathSync(packagePath)));
     if (typeof runtime.chromium?.executablePath !== 'function') throw Error();
     const executablePath = overriddenExecutable || runtime.chromium.executablePath();
     if (typeof executablePath !== 'string' || !executablePath) throw Error();

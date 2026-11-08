@@ -66,7 +66,7 @@ async function boundedCloudJson(response) {
       chunks.push(value);
     }
     return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
-  } finally { await reader.cancel().catch(() => {}); }
+  } finally { void reader.cancel().catch(() => {}); }
 }
 
 /** Load secrets only after validating the explicit staging target. Returned
@@ -117,20 +117,25 @@ export async function stagingContext({ root, env = process.env, fetchImpl = fetc
       if (body.success !== true || !body.result || typeof body.result !== 'object') throw Error();
       return body.result;
     } catch { throw Error('Staging deployment read failed. Check current Wrangler authorization; private details were suppressed.'); }
-    finally { await response?.body?.cancel().catch(() => {}); }
+    finally { void response?.body?.cancel().catch(() => {}); }
   }
+  let workload;
   async function observe() {
     const path = `/workers/scripts/${target.worker}/deployments`, deploymentId = soleStagingVersion(await api(path));
     const version = await api(`/workers/scripts/${target.worker}/versions/${deploymentId}`);
     const artifact = artifactManifestFromVersions([version])[deploymentId];
     if (!artifact) throw Error('The active native version export does not match staging.');
     const inspection = await inspect(target, await getToken({ root, env: settingsEnv }));
-    const revision = inspection?.billing?.tables?.household?.[0]?.revision;
+    const tables = inspection?.billing?.tables;
+    const revision = tables?.household?.[0]?.revision;
+    workload = { periods: tables?.billingPeriods?.length || 0,
+      rows: Object.values(tables || {}).reduce((sum, rows) => sum + (Array.isArray(rows) ? rows.length : 0), 0),
+      bytes: Buffer.byteLength(JSON.stringify(inspection)) };
     if (!Number.isSafeInteger(revision) || revision < 0) throw Error('A complete current staging data inspection is required.');
     if (soleStagingVersion(await api(path)) !== deploymentId) throw Error('Staging deployment changed during inspection.');
     return { deploymentId, artifact, stateSha256: hash(inspection), revision, configSha256: hash({ config, firebase }) };
   }
-  return { root, env: settingsEnv, firebase, target, config: { ...config, vars: { ...config.vars, FIREBASE_API_KEY: firebase.apiKey } }, browser, api, observe };
+  return { root, env: settingsEnv, firebase, target, config: { ...config, vars: { ...config.vars, FIREBASE_API_KEY: firebase.apiKey } }, browser, api, observe, getWorkload: () => workload && { ...workload } };
 }
 
 /** Hash source, emitted assets and private plans without copying their content. */

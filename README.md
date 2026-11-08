@@ -85,11 +85,16 @@ browser/performance checks and five identical cold uploads. It retains private
 progress and evidence and supports guarded `--resume RUN_ID`. Read the guide
 before running it; `--check` validates local prerequisites without cloud calls.
 
-The existing `deploy:staging:check` and `deploy:staging` aliases remain available
+The `deploy:staging:check` and `deploy:staging` commands remain available
 for deployment-only work. Production checking (`npm run deploy:check`) and
 deployment (`npm run deploy`) are separate choices under the hosting procedures.
 Each deployment runs its own tests, web build and Wrangler dry run; the commands
 are not a sequence that must all be run.
+
+Use `npm run deploy:verify` for a production shell/API protection check without
+deploying. The former `deploy:v3:*` aliases are retired. Full read-only account
+and browser checks use `npm run verify:hosted`; add `-- --diagnose` for required
+Cloudflare collection and strict persisted-native reconciliation.
 
 The approved testing release on the current paid plan requires fresh financial,
 authentication, browser, native CPU and recovery evidence. The separate

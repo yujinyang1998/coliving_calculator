@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, 
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { digest, executeRelease, readJson, saveNew } from '../tools/verification/release-runner.js';
+import { withNativeCapture } from '../tools/verification/release-capture.js';
 
 const versionA = '11111111-1111-4111-8111-111111111111';
 const versionB = '22222222-2222-4222-8222-222222222222';
@@ -163,4 +164,86 @@ test('a running coordinator excludes another coordinator and releases its lock a
   } finally { release(); }
   assert.equal((await running).report.status, 'passed');
   assert.equal(existsSync(join(f.root, '.private/verification/release-lock.json')), false);
+});
+
+test('a hung stage stops at its frozen budget and cannot start a later stage or replay writes', async t => {
+  const f = fixture(t); let release, timer;
+  const gate = new Promise(resolve => { release = resolve; });
+  const budget = { phase: 'financial', workMs: 20, cleanupMs: 15000, timeoutMs: 15020 };
+  const stages = [f.stage('financial', { mutates: true, writesData: true, budget, work: () => gate }), f.stage('later')];
+  const running = f.run(stages, { cleanupTimeoutMs: 20 });
+  const testDeadline = new Promise((_, reject) => { timer = setTimeout(() => reject(Error('Stage exceeded test watchdog')), 200); });
+  try {
+    const result = await Promise.race([running, testDeadline]);
+    assert.equal(result.exitCode, 1);
+    assert.deepEqual(f.calls, ['financial']);
+    const checkpoint = readJson(join(result.directory, 'attempt-0001/completed.json'));
+    assert.equal(checkpoint.status, 'failed');
+    assert.equal(checkpoint.budget.workMs, 20);
+    assert.equal(checkpoint.evidenceFinalized, false);
+    assert.deepEqual(checkpoint.outputs, [], 'unfinished writers never receive a reusable evidence hash');
+    await assert.rejects(f.run(stages, { resume: result.report.runId }), /automatic replay is refused/i);
+  } finally { clearTimeout(timer); release(); await running.catch(() => {}); }
+});
+
+test('planned period growth is rejected before a deployment or financial stage can start', async t => {
+  const f = fixture(t); f.context.getWorkload = () => ({ periods: 99 });
+  await assert.rejects(f.run([f.stage('deploy', { mutates: true }), f.stage('financial', { mutates: true })]), /capacity for its remaining labelled test periods/i);
+  assert.deepEqual(f.calls, []);
+  assert.equal(existsSync(join(f.root, '.private/verification/release-lock.json')), false);
+});
+
+test('a release that already created its labelled periods resumes at capacity without extra writes', async t => {
+  const f = fixture(t); let periods = 98, failUi = true;
+  f.context.getWorkload = () => ({ periods });
+  const stages = [f.stage('financial', { mutates: true, writesData: true, work: () => {
+    periods += 2; f.observation.stateSha256 = digest('state with two labelled periods');
+  } }), f.stage('ui', { work: () => { if (failUi) throw Error('Read-only UI failure'); } })];
+  const first = await f.run(stages);
+  assert.equal(first.report.status, 'failed'); assert.equal(periods, 100);
+  const financialBytes = readFileSync(join(first.directory, 'attempt-0001/completed.json'));
+  failUi = false;
+  const resumed = await f.run(stages, { resume: first.report.runId });
+  assert.equal(resumed.report.status, 'failed', 'the original failure remains in the append-only report');
+  assert.deepEqual(f.calls, ['financial', 'ui', 'ui']); assert.equal(periods, 100);
+  assert.equal(resumed.report.steps[0].reused, true);
+  assert.equal(Buffer.compare(readFileSync(join(first.directory, 'attempt-0001/completed.json')), financialBytes), 0);
+  const final = await f.run(stages, { resume: first.report.runId });
+  assert(final.report.steps.every(step => step.reused));
+  assert.deepEqual(f.calls, ['financial', 'ui', 'ui']); assert.equal(periods, 100);
+  assert(final.report.budget.workMs < resumed.report.budget.workMs, 'a completed no-op resume budgets no stage again');
+});
+
+test('a timed-out collector cannot leave mutable files with acceptance hashes', async t => {
+  const f = fixture(t); let release, collectorTask;
+  const gate = new Promise(resolve => { release = resolve; });
+  const stage = f.stage('ui', { work: ({ directory }) => withNativeCapture({
+    context: { root: f.root, env: {} }, output: join(directory, 'native.json'), work: async () => {}, log() {},
+  }, { attachMs: 0, settleMs: 0, cleanupMs: 20, capture: async ({ output }) => {
+    saveNew(output, { status: 'collecting' });
+    collectorTask = gate.then(() => writeFileSync(output, JSON.stringify({ status: 'late finalization' })));
+    await collectorTask; return { exitCode: 0 };
+  } }) });
+  try {
+    const result = await f.run([stage, f.stage('later')], { cleanupTimeoutMs: 20 });
+    const checkpoint = readJson(join(result.directory, 'attempt-0001/completed.json'));
+    assert.equal(result.exitCode, 1); assert.deepEqual(f.calls, ['ui']);
+    assert.equal(checkpoint.evidenceFinalized, false);
+    assert.deepEqual(checkpoint.outputs, [], 'an exited wrapper does not prove that its collector finished writing');
+    release(); await collectorTask;
+    assert.deepEqual(readJson(join(result.directory, 'attempt-0001/completed.json')).outputs, []);
+  } finally { release(); await collectorTask; }
+});
+
+test('a child exit without proved writer finalization cannot pass or receive evidence hashes', async t => {
+  const f = fixture(t);
+  const stage = { id: 'deploy', mutates: true, async run({ directory }) {
+    saveNew(join(directory, 'child.json'), { status: 'passed' });
+    return { exitCode: 0, evidenceFinalized: false };
+  } };
+  const result = await f.run([stage, f.stage('later')]);
+  const checkpoint = readJson(join(result.directory, 'attempt-0001/completed.json'));
+  assert.equal(result.exitCode, 1); assert.equal(checkpoint.evidenceFinalized, false);
+  assert.deepEqual(checkpoint.outputs, []); assert.deepEqual(f.calls, []);
+  await assert.rejects(f.run([stage], { resume: result.report.runId }), /automatic replay is refused/i);
 });

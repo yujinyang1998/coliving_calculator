@@ -2,7 +2,7 @@ import { amountCents, billDays, calculateManualBill } from '../calculation/manua
 import { calculateBilling } from '../calculation/billing.js';
 
 export const attendanceRequired = method => ['person-days', 'room-max-days', 'room-union-days'].includes(method);
-export function normalizePresentDates(values, bill) {
+function normalizePresentDates(values, bill) {
   if (!Array.isArray(values) || values.length > 366) throw new Error('Invalid attendance dates');
   for (const value of values) {
     billDays({ start: value, end: value });

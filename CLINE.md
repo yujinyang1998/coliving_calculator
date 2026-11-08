@@ -68,6 +68,14 @@ Choose checks appropriate to the change; inspect package.json before using comma
 - `python tools\skills\verify_skills.py` for skill integrity.
 - Use Playwright for browser journeys and responsive/touch coverage when changing UI.
   Keep physical Android checks separate; desktop emulation does not prove native readiness.
+- Use `npm run verify:hosted` for full read-only deployed checks. Custom live
+  probes must use the shared hosted runner, frozen budgets and bounded cleanup;
+  see [verification deadlines](docs/RELEASE_VERIFICATION.md#deadlines-and-cleanup).
+- Use `npm run verify:hosted -- --diagnose` when correlated cloud evidence is
+  required. Each selected target must prove collector readiness before journey
+  work. Await finalization on failure, retain the original failure code, and do
+  not reconnect or replay automatically. Keep diagnostic metadata private and
+  exclude tokens, credentials, raw headers/queries, proxy URLs and household bodies.
 - For persistence changes test household isolation, stale revisions, retries, migration
   constraints and restore behavior. Do not run remote checks as a routine local test.
 

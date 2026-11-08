@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { modelInsert } from '../packages/billing-v3/repository.js';
 import { importedModel } from './helpers/billing-v3.js';
-import { MAINTENANCE_TARGETS, BILLING_V3_CAPTURE_SQL, MAINTENANCE_CAPTURE_SQL, SCHEMA_SQL,
+import { MAINTENANCE_TARGETS, BILLING_V3_CAPTURE_SQL, MAINTENANCE_CAPTURE_SQL,
   BASE_MIGRATIONS, CLEANUP_MIGRATION, MIGRATIONS_TABLE_SQL, collectionNames, schemaStatements,
   encodeModel, decodeBillingV3Capture, hash, readBillingV3Capture, readRemoteInspection, createV3Backup,
   adoptionStatements, maintenanceStatements, restoreIntoEmptyLocalD1 } from '../tools/migration/billing-v3-maintenance.js';

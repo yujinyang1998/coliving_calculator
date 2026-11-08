@@ -6,10 +6,35 @@ import { readFileSync } from 'node:fs';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { modelInsert } from '../packages/billing-v3/repository.js';
 import { importedModel, nativeD1 } from './helpers/billing-v3.js';
-import { MAINTENANCE_TARGETS, BILLING_V3_CAPTURE_SQL, MAINTENANCE_CAPTURE_SQL, SCHEMA_SQL, schemaStatements, expectedV3Schema, schemaHash, verifyCurrentSchema,
+import { canonicalJSON } from '../tools/migration/billing-v3-operator.js';
+import { digest } from '../tools/verification/release-runner.js';
+import { MAINTENANCE_TARGETS, BILLING_V3_CAPTURE_SQL, MAINTENANCE_CAPTURE_SQL, SCHEMA_SQL, schemaStatements, verifyCurrentSchema,
   createV3Backup, verifyV3Backup, restoreBackupInMemory, restoreIntoEmptyLocalD1, restoreDataStatements, decodeBillingV3Capture, encodeModel, hash,
   BASE_MIGRATIONS, CURRENT_MIGRATIONS, LEGACY_MIGRATIONS, LEGACY_TABLES, MIGRATIONS_TABLE_SQL, splitSQL, adoptionStatements, maintenanceStatements,
   applyMaintenance, assertMaintenanceTarget, queryMaintenance, privateOutput, verifyNativeRecoveryProof, runMaintenanceCLI } from '../tools/migration/billing-v3-maintenance.js';
+
+test('canonical evidence JSON and SHA-256 retain known nested bytes', () => {
+  const value = { z: 1, a: [3, { z: 2, a: 1 }], b: null };
+  assert.equal(canonicalJSON(value), '{"a":[3,{"a":1,"z":2}],"b":null,"z":1}');
+  assert.equal(hash(value), 'f348ea1d2e284bbd6d26fbe821291cc1ae64dd0fb931d2c5901d1fbef50ff313');
+});
+
+test('canonical evidence ignores object insertion order and preserves array order', () => {
+  const first = { z: 1, a: [3, { z: 2, a: 1 }], b: null };
+  const reordered = { b: null, a: [3, { a: 1, z: 2 }], z: 1 };
+  assert.equal(canonicalJSON(first), canonicalJSON(reordered));
+  assert.equal(hash(first), hash(reordered));
+  assert.notEqual(hash(first), hash({ ...first, a: [{ a: 1, z: 2 }, 3] }));
+});
+
+test('raw artifact digests remain distinct from canonical JSON value hashes', () => {
+  const expectedRaw = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+  assert.equal(digest('abc'), expectedRaw);
+  assert.equal(digest(Buffer.from('abc')), expectedRaw);
+  assert.equal(canonicalJSON('abc'), '"abc"');
+  assert.equal(hash('abc'), '6cc43f858fbb763301637b5af970e2a46b46f461f27e5a0f41e009c59b827b25');
+  assert.notEqual(hash('abc'), digest('abc'));
+});
 
 const target = MAINTENANCE_TARGETS['v3-staging'];
 const config = () => ({ name: target.worker, account_id: target.accountId, vars: { APP_ENV: 'staging', APP_ORIGIN: target.origin, AUTH_PROVIDER: 'firebase', FIREBASE_PROJECT_ID: target.firebaseProjectId, BILLING_MODEL: 'v3' }, d1_databases: [{ binding: 'DB', database_id: target.databaseId, database_name: target.databaseName }] });

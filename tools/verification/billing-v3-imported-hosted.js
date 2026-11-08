@@ -1,18 +1,20 @@
 import { readFileSync, openSync, writeFileSync, closeSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { HOSTED_V3_TARGET, validateHostedTarget } from './billing-v3-hosted.js';
 import { privateEvidencePath } from './capture-cloud-cpu.js';
 import { safeApiPath, safeApiAction, safeTraceId } from '../../apps/api/telemetry.js';
 import { validateImportedTestPlan, verifyImportedTestCopy } from '../migration/billing-v3-test-copy.js';
+import { canonicalJSON as canonical, hash } from '../migration/billing-v3-operator.js';
+
+import { importedBudget } from './hosted-budget.js';
+import { superviseHostedCli, freezeHostedWorkload, hostedCheckpoint, hostedTimeout } from './hosted-runtime.js';
+import { readHostedJson, fetchHosted } from './hosted-http.js';
+import { diagnosticSnapshot } from './hosted-diagnostics.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const stable = value => Array.isArray(value) ? value.map(stable) : value && typeof value === 'object'
-  ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
-const canonical = value => JSON.stringify(stable(value));
-const hash = value => createHash('sha256').update(canonical(value)).digest('hex');
 const same = (a, b) => canonical(a) === canonical(b);
 const usage = 'node tools/verification/billing-v3-imported-hosted.js --plan PRIVATE_REVIEWED_TEST_COPY_PLAN --output PRIVATE_NEW_EVIDENCE [--writes --test-paid-on YYYY-MM-DD | --receipts-only --run-id UNIQUE_ID --test-paid-on YYYY-MM-DD] [--partial-cents 100] [--pace-ms 1100]. Default: read-only; pinned v3 staging test copy only.';
 const runPattern = /^[A-Za-z0-9-]{1,20}$/;
@@ -47,23 +49,25 @@ export function parseImportedArguments(args) {
 }
 
 async function json(response, request) {
-  if (!response.body) stop('EMPTY_RESPONSE');
-  const limit = request?.method === 'GET' && request.url === HOSTED_V3_TARGET.origin + '/api/backup' ? 16 * 1024 * 1024 : 8 * 1024 * 1024;
-  const reader = response.body.getReader(), chunks = []; let length = 0;
-  while (true) { const { value, done } = await reader.read(); if (done) break; length += value.length; if (length > limit) { void reader.cancel().catch(() => {}); stop('RESPONSE_TOO_LARGE'); } chunks.push(value); }
-  try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, length))); } catch { stop('INVALID_RESPONSE'); }
+  const maxBytes = request?.method === 'GET' && request.url === HOSTED_V3_TARGET.origin + '/api/backup' ? 16 * 1024 * 1024 : 8 * 1024 * 1024;
+  try { return await readHostedJson(response, { maxBytes }); }
+  catch (error) {
+    if (error.code === 'INVALID_JSON_RESPONSE') stop('INVALID_RESPONSE');
+    if (['EMPTY_RESPONSE', 'RESPONSE_TOO_LARGE'].includes(error.code)) stop(error.code);
+    throw error;
+  }
 }
-
 // Official Firebase REST password sign-in and current-account lookup. These
 // tokens stay in memory; the deployed API still verifies their real signatures.
-async function signIn(credential, settings, fetcher, now) {
+async function signIn(role, credential, settings, fetcher, now) {
   if (!credential || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(credential.email || '') || typeof credential.password !== 'string' || !credential.password || credential.password.length > 10000) stop('STAGING_CREDENTIALS_REQUIRED');
   async function auth(action, body) {
     let response;
-    try { response = await fetcher(`https://identitytoolkit.googleapis.com/v1/accounts:${action}?key=${encodeURIComponent(settings.apiKey)}`, {
-      method: 'POST', redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+    try { response = await fetchHosted(fetcher, `https://identitytoolkit.googleapis.com/v1/accounts:${action}?key=${encodeURIComponent(settings.apiKey)}`, {
+      method: 'POST', redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(hostedTimeout(15000)), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 15000,
+      { role, operation: action === 'lookup' ? 'firebase-account-lookup' : 'firebase-password-sign-in' }); }
     catch { stop('FIREBASE_SIGN_IN_UNAVAILABLE'); }
-    if (response.status !== 200) { await response.body?.cancel(); stop('FIREBASE_SIGN_IN_REJECTED'); }
+    if (response.status !== 200) { void response.body?.cancel().catch(() => {}); stop('FIREBASE_SIGN_IN_REJECTED'); }
     return json(response);
   }
   const signed = await auth('signInWithPassword', { email: credential.email, password: credential.password, returnSecureToken: true });
@@ -104,22 +108,25 @@ export async function importedHostedJourney({ plan, mode = 'preflight', runId, s
     if (settings?.origin !== HOSTED_V3_TARGET.origin || settings.worker !== HOSTED_V3_TARGET.worker || settings.projectId !== HOSTED_V3_TARGET.projectId
       || settings.databaseId !== HOSTED_V3_TARGET.databaseId || !/^[A-Za-z0-9_-]{20,128}$/.test(settings.apiKey || '')) stop('PINNED_STAGING_TARGET_REQUIRED');
     validateImportedTestPlan(plan);
+    const budget = importedBudget({ mode, invoices: plan.manifest.invoiceIds.length, attendance: plan.manifest.attendanceIds.length, paceMs });
+    report.verification = { budget }; freezeHostedWorkload(budget);
     if (credentials?.owner?.email?.toLowerCase() === credentials?.resident?.email?.toLowerCase()) stop('DISTINCT_TEST_IDENTITIES_REQUIRED');
-    const contexts = { owner: await signIn(credentials?.owner, settings, fetcher, now), resident: await signIn(credentials?.resident, settings, fetcher, now) };
+    const contexts = { owner: await signIn('owner', credentials?.owner, settings, fetcher, now), resident: await signIn('resident', credentials?.resident, settings, fetcher, now) };
     check(contexts.owner.subject !== contexts.resident.subject, 'independent-verified-identities');
     async function request(role, path, { body, expected = 200, phase = 'read' } = {}) {
-      if (!path.startsWith('/api/') || new URL(path, settings.origin).origin !== settings.origin || calls >= 160) stop('FORBIDDEN_OR_EXCESSIVE_REQUEST');
+      if (!path.startsWith('/api/') || new URL(path, settings.origin).origin !== settings.origin || calls >= budget.counts.requests) stop('FORBIDDEN_OR_EXCESSIVE_REQUEST');
       if (calls++ && paceMs) await pause(paceMs);
       const context = contexts[role], entry = { phase, startedAt: now(), method: body ? 'POST' : 'GET', path: safeApiPath(new URL(path, settings.origin).pathname),
         action: body ? safeApiAction(body.type) || 'read' : path === '/api/backup' ? 'backup' : 'read', expectedStatus: expected };
-      report.requests.push(entry); let response;
-      try { response = await fetcher(settings.origin + path, { method: entry.method, redirect: 'manual', credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(15000),
+      report.requests.push(entry); hostedCheckpoint('imported-request', { completed: calls - 1, total: budget.counts.requests }); let response;
+      try { response = await fetchHosted(fetcher, settings.origin + path, { method: entry.method, redirect: 'manual', credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(hostedTimeout(15000)),
         headers: { 'X-Coliving-Request': '1', 'X-Coliving-Trace': randomUUID(), Origin: settings.origin, ...(context ? { Authorization: `Bearer ${context.token}` } : {}),
-          ...(body ? { 'Content-Type': 'application/json', 'X-Coliving-Actor': context.actor } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }); }
-      catch { entry.endedAt = now(); entry.status = 0; stop('API_REQUEST_UNAVAILABLE'); }
+          ...(body ? { 'Content-Type': 'application/json', 'X-Coliving-Actor': context.actor } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }, 15000,
+        { role, operation: body ? 'imported-api-command' : path === '/api/backup' ? 'imported-owner-backup' : 'imported-api-read' }); }
+      catch (error) { entry.endedAt = now(); entry.status = 0; entry.failureCode = /^(?:HTTP|HOSTED)_[A-Z_]+$/.test(error.code || '') ? error.code : 'HTTP_FETCH_FAILED'; stop('API_REQUEST_UNAVAILABLE'); }
       entry.endedAt = now(); entry.status = response.status; entry.traceId = safeTraceId(response.headers.get('X-Coliving-Trace')) || null;
-      if (response.status !== expected) { await response.body?.cancel(); stop('UNEXPECTED_HTTP_STATUS'); }
-      if (!entry.traceId) { await response.body?.cancel(); stop('NATIVE_TRACE_HEADER_REQUIRED'); }
+      if (response.status !== expected) { void response.body?.cancel().catch(() => {}); stop('UNEXPECTED_HTTP_STATUS'); }
+      if (!entry.traceId) { void response.body?.cancel().catch(() => {}); stop('NATIVE_TRACE_HEADER_REQUIRED'); }
       const value = await json(response, { url: settings.origin + path, method: entry.method });
       if (expected === 200 && path !== '/api/backup') {
         check(value.apiVersion === 3 && value.environment === 'staging' && Number.isSafeInteger(value.household?.revision), 'staging-envelope');
@@ -243,7 +250,7 @@ export async function importedHostedJourney({ plan, mode = 'preflight', runId, s
     report.counts.testProviderPayments = end.payments.filter(row => invoiceIds.includes(row.invoiceId)).length;
     report.counts.testHistoricalReceipts = 1; report.snapshotSha256 = snapshotHash; report.status = 'passed'; return report;
   } catch (error) { report.status = 'failed'; report.failure = error instanceof Failure ? error.code : 'REVIEWED_TEST_COPY_OR_LOCAL_FAILURE'; return report; }
-  finally { report.endedAt = now(); report.counts.requests = report.requests.length; report.counts.checks = report.checks.length; report.counts.passedChecks = report.checks.filter(row => row.passed).length; }
+  finally { report.diagnostics = diagnosticSnapshot(); report.endedAt = now(); report.counts.requests = report.requests.length; report.counts.checks = report.checks.length; report.counts.passedChecks = report.checks.filter(row => row.passed).length; }
 }
 
 export async function runImportedVerification(options, { root = ROOT, env = process.env, loadEnv = process.loadEnvFile, fetcher = globalThis.fetch, log = console.log, pause, now } = {}) {
@@ -264,6 +271,6 @@ export async function runImportedVerification(options, { root = ROOT, env = proc
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { const options = parseImportedArguments(process.argv.slice(2)); if (options.help) console.log(usage); else process.exitCode = (await runImportedVerification(options)).exitCode; }
+  try { const options = parseImportedArguments(process.argv.slice(2)); if (options.help) console.log(usage); else process.exitCode = (await superviseHostedCli({ name: 'imported-api', root: ROOT, output: options.output }, () => runImportedVerification(options))).exitCode; }
   catch { console.error('Imported verification stopped. Review the pinned config, private test-copy plan, credentials and new output path. No private details were printed.'); process.exitCode = 1; }
 }

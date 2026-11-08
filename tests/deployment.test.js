@@ -26,6 +26,22 @@ test('deployment requires exactly one explicit current environment', () => {
   for (const args of [[], ['--production', '--staging'], ['--access-protected'], ['--production', '--billing-v3'], ['--production', '--check', '--verify-protection'], ['--staging', '--staging']]) assert.throws(() => parseArguments(args), /Unknown/);
 });
 
+test('canonical npm commands retain deployment behavior and expose a protection-only check', async () => {
+  const { scripts } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(scripts).filter(name => name.startsWith('deploy:v3:')), []);
+  assert.equal(scripts.deploy, 'node tools/deploy.js --production');
+  assert.equal(scripts['deploy:check'], 'node tools/deploy.js --production --check');
+  assert.equal(scripts['deploy:staging'], 'node tools/deploy.js --staging');
+  assert.equal(scripts['deploy:staging:check'], 'node tools/deploy.js --staging --check');
+  assert.equal(scripts['deploy:verify'], 'node tools/deploy.js --production --verify-protection');
+  const h = harness(parseArguments(scripts['deploy:verify'].split(' ').slice(2)));
+  assert.equal((await runDeployment(h.options)).verified, true);
+  assert.equal(h.runs.length, 0); assert.equal(h.frozen.length, 0); assert(h.probes.length > 1);
+  const suites = scripts.test.split(' ');
+  assert(suites.includes('tests/billing-v3-historical-hosted.test.js'));
+  assert(!suites.includes('tests/hosted-log-query.test.js'));
+});
+
 test('only reviewed Firebase v3 resources are deployable', () => {
   assert.equal(validateProductionV3Config(configured(production)).databaseId, '6e2c8baf-8468-4bfa-83e2-08313d52f41d');
   assert.equal(validateStagingConfig(configured(staging), production).databaseId, 'a715fda2-e2a5-4f2e-aa7b-ceeb8a9e1ebc');

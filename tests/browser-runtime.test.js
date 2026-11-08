@@ -72,3 +72,21 @@ test('shared pure performance helpers import when a browser runtime override is 
   });
   assert.equal(result.status, 0, result.stderr);
 });
+
+test('global NODE_PATH cannot satisfy a missing repository or explicit runtime', t => {
+  const f = fixture(t), globalBrowser = join(f.root, 'global-browser');
+  f.runtime('global/playwright', globalBrowser);
+  f.write('custom/package.json', { name: 'unconfigured-anchor' });
+  const source = new URL('../tools/browser-runtime.js', import.meta.url).href;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import assert from 'node:assert/strict';
+    import {createRequire} from 'node:module';
+    const {resolveBrowserRuntime}=await import(${JSON.stringify(source)});
+    const root=${JSON.stringify(f.root)};
+    assert.equal(createRequire(root+'/apps/client/package.json')('playwright').chromium.executablePath(),${JSON.stringify(globalBrowser)},'global fixture must actually be resolvable');
+    assert.throws(()=>resolveBrowserRuntime({root,env:{}}),/npm run setup/);
+    assert.equal(resolveBrowserRuntime({root,env:{},allowMissing:true}).executablePath,'');
+    for(const anchor of ['missing','custom'])assert.throws(()=>resolveBrowserRuntime({root,env:{BILLING_UI_PLAYWRIGHT_DIR:anchor}}),/BILLING_UI_PLAYWRIGHT_DIR/);
+  `], { encoding: 'utf8', env: { ...process.env, NODE_PATH: join(f.root, 'global') }, windowsHide: true });
+  assert.equal(result.status, 0, result.stderr);
+});

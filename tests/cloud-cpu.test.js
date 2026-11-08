@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeInvocation, parseCpuArguments, parseCpuEvidence, reportCpuEvidence, runCpuReport, measuredRead, REQUIRED_PAYMENT_ACTIONS, REQUIRED_V3_PAYMENT_ACTIONS } from '../tools/verification/cloud-cpu.js';
+import { normalizeInvocation, parseCpuArguments, parseCpuEvidence, reportCpuEvidence, runCpuReport, measuredRead, REQUIRED_V3_PAYMENT_ACTIONS } from '../tools/verification/cloud-cpu.js';
 import { safeApiAction, safeApiPath } from '../apps/api/telemetry.js';
 
 const event = (kind, id, extra = {}) => ({ id: `${kind}-${id}`, kind, phase: 'warm', activationId: `${kind}-activation`,
@@ -10,7 +10,7 @@ function evidence() {
   for (const kind of ['gateway', 'object']) {
     for (let n = 0; n < 5; n++) events.push(event(kind, `cold-${n}`, { phase: 'cold', activationId: `${kind}-activation-${n}` }));
     for (let n = 0; n < 30; n++) events.push(event(kind, `read-${n}`));
-    for (let n = 0; n < 30; n++) events.push(event(kind, `write-${n}`, { path: '/api/v3/commands', action: REQUIRED_PAYMENT_ACTIONS[n % REQUIRED_PAYMENT_ACTIONS.length] }));
+    for (let n = 0; n < 30; n++) events.push(event(kind, `write-${n}`, { path: '/api/v3/commands', action: REQUIRED_V3_PAYMENT_ACTIONS[n % REQUIRED_V3_PAYMENT_ACTIONS.length] }));
   }
   return { formatVersion: 1, source: 'cloudflare-native', environment: 'staging', worker: 'test-worker', deploymentId: 'deployment-one', events };
 }
@@ -22,7 +22,7 @@ test('complete native invocation evidence passes separate gateway/object counts 
     assert.equal(report.measurements[kind].cold.distinctActivations, 5);
     assert.equal(report.measurements[kind].warmReads.count, 30);
     assert.equal(report.measurements[kind].warmWrites.count, 30);
-    assert.deepEqual(report.measurements[kind].paymentActionsCovered, REQUIRED_PAYMENT_ACTIONS);
+    assert.deepEqual(report.measurements[kind].paymentActionsCovered, REQUIRED_V3_PAYMENT_ACTIONS);
   }
   assert.equal(report.measurements.gateway.all.cpuMs.p95, 0.5);
   assert.equal(report.measurements.object.all.cpuMs.p95, 20);

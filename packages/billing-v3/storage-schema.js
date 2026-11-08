@@ -7,7 +7,7 @@ const boolean = (options = {}) => ({ type: 'INTEGER', boolean: true, ...options 
 const json = (options = {}) => ({ type: 'TEXT', json: true, ...options });
 const id = text({ required: true });
 const fields = value => ({ id, ...value });
-export const MODEL_VERSION = 3;
+const MODEL_VERSION = 3;
 export const MODEL_CONTRACT = Object.freeze({
   household: { table: 'bv3_households', fields: fields({ revision: integer({ required: true }), primaryOwnerId: text(), name: text(), currency: text({ required: true }), writesPaused: boolean({ required: true }), roomNames: json(), policies: json(), entryPresets: json(), checklistTemplate: json(), sourceFingerprint: text(), sourceEvidence: json(), updatedAt: text() }) },
   members: { table: 'bv3_members', fields: fields({ name: text({ required: true }), role: text({ required: true }), active: boolean({ required: true }), current: boolean({ required: true }), roomId: text(), tenancyStart: text(), tenancyEnd: text(), legacyActorId: text(), legacyResidentId: text(), sourceEvidence: json() }) },

@@ -7,9 +7,10 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=2 tests/bill-prefetch-genuine.test.js tests/billing-v3-api.test.js tests/billing-v3-client.test.js tests/billing-v3-hosted-ui-harness.test.js tests/billing-v3-hosted.test.js tests/billing-v3-history-reads.test.js tests/billing-v3-identities.test.js tests/billing-v3-imported-hosted.test.js tests/billing-v3-native.test.js tests/billing-v3-operator.test.js tests/billing-v3-read-cache.test.js tests/billing-v3-review.test.js tests/billing-v3-scope-cache.test.js tests/billing-v3-shared.test.js tests/billing-v3-startup.test.js tests/billing-v3-test-copy.test.js tests/billing-v3-ui-loading.test.js tests/billing-v3-workflow.test.js tests/billing.test.js tests/calculation-dates.test.js tests/calculation.test.js tests/calendar-selection.test.js tests/capacity-meter.test.js tests/capture-cloud-cpu.test.js tests/capture-current-v3.test.js tests/cloud-cpu.test.js tests/date-picker.test.js tests/date-range.test.js tests/deployment.test.js tests/development-capacity.test.js tests/development-collection.test.js tests/development-manual-cohort.test.js tests/development-server.test.js tests/enrich-cloud-cpu.test.js tests/firebase-auth.test.js tests/free-capacity.test.js tests/free-platform-capacity.test.js tests/gateway.test.js tests/merge-cloud-cpu.test.js tests/mobile-dialog.test.js tests/page-routes.test.js tests/performance-pass.test.js tests/performance-response-lifecycle.test.js tests/response-proof.test.js tests/observe-development-traffic.test.js tests/server-timing.test.js tests/web-accessibility.test.js tests/web-mobile.test.js tests/release-context.test.js tests/release-capture.test.js tests/release-cold.test.js tests/release-runner.test.js tests/release.test.js tests/release-capacity.test.js tests/release-native.test.js tests/browser-runtime.test.js tests/setup.test.js tests/setup-cloud.test.js tests/setup-files.test.js tests/setup-prompts.test.js tests/setup-runner.test.js",
+    "test": "node --test --test-concurrency=2 tests/bill-prefetch-genuine.test.js tests/billing-v3-api.test.js tests/billing-v3-client.test.js tests/billing-v3-hosted-ui-harness.test.js tests/billing-v3-hosted.test.js tests/billing-v3-historical-hosted.test.js tests/billing-v3-history-reads.test.js tests/billing-v3-identities.test.js tests/billing-v3-imported-hosted.test.js tests/billing-v3-native.test.js tests/billing-v3-operator.test.js tests/billing-v3-read-cache.test.js tests/billing-v3-review.test.js tests/billing-v3-scope-cache.test.js tests/billing-v3-shared.test.js tests/billing-v3-startup.test.js tests/billing-v3-test-copy.test.js tests/billing-v3-ui-loading.test.js tests/billing-v3-workflow.test.js tests/billing.test.js tests/calculation-dates.test.js tests/calculation.test.js tests/calendar-selection.test.js tests/capacity-meter.test.js tests/capture-cloud-cpu.test.js tests/capture-current-v3.test.js tests/cloud-cpu.test.js tests/date-picker.test.js tests/date-range.test.js tests/deployment.test.js tests/development-capacity.test.js tests/development-collection.test.js tests/development-manual-cohort.test.js tests/development-server.test.js tests/enrich-cloud-cpu.test.js tests/firebase-auth.test.js tests/free-capacity.test.js tests/free-platform-capacity.test.js tests/gateway.test.js tests/merge-cloud-cpu.test.js tests/mobile-dialog.test.js tests/page-routes.test.js tests/performance-pass.test.js tests/performance-response-lifecycle.test.js tests/response-proof.test.js tests/observe-development-traffic.test.js tests/server-timing.test.js tests/web-accessibility.test.js tests/web-mobile.test.js tests/release-context.test.js tests/release-capture.test.js tests/release-cold.test.js tests/release-runner.test.js tests/release.test.js tests/release-capacity.test.js tests/release-native.test.js tests/browser-runtime.test.js tests/setup.test.js tests/setup-cloud.test.js tests/setup-files.test.js tests/setup-prompts.test.js tests/setup-runner.test.js tests/hosted-budget.test.js tests/hosted-runtime.test.js tests/hosted-http.test.js tests/hosted-suite.test.js tests/production-hosted.test.js tests/hosted-diagnostics.test.js tests/hosted-browser-diagnostics.test.js tests/hosted-cloud-diagnostics.test.js tests/hosted-proxy.test.js tests/hosted-tls-check.test.js tests/hosted-client-evidence.test.js tests/hosted-persisted-evidence.test.js",
     "test:scope-cache": "node --test tests/billing-v3-scope-cache.test.js",
     "deploy:check": "node tools/deploy.js --production --check",
+    "deploy:verify": "node tools/deploy.js --production --verify-protection",
     "verify:workbook": "node --test tests/workbook.test.js",
     "dev": "node tools/dev-server.js",
     "dev:web": "node tools/dev-server.js",
@@ -17,21 +18,19 @@
     "deploy": "node tools/deploy.js --production",
     "deploy:staging": "node tools/deploy.js --staging",
     "deploy:staging:check": "node tools/deploy.js --staging --check",
-    "deploy:v3:staging": "node tools/deploy.js --staging",
-    "deploy:v3:staging:check": "node tools/deploy.js --staging --check",
-    "deploy:v3:production": "node tools/deploy.js --production",
-    "deploy:v3:production:check": "node tools/deploy.js --production --check",
-    "deploy:v3:production:verify": "node tools/deploy.js --production --verify-protection",
     "dev:reset": "node tools/dev-server.js --reset",
     "setup": "node tools/setup.js",
     "verify:staging": "node tools/verification/release.js",
-    "verify:capacity": "node tools/verification/release-capacity.js"
+    "verify:capacity": "node tools/verification/release-capacity.js",
+    "verify:hosted": "node tools/verification/hosted.js"
   },
   "devDependencies": {
     "firebase-tools": "15.35.0",
     "miniflare": "5.20261006.1-alpha",
     "playwright": "1.64.1",
-    "wrangler": "4.149.0"
+    "wrangler": "4.149.0",
+    "ws": "8.21.0",
+    "https-proxy-agent": "7.0.6"
   },
   "dependencies": {
     "jose": "6.2.13"

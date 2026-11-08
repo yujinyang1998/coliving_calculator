@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { hostedTimeout, boundedHostedOperation } from '../../tools/verification/hosted-runtime.js';
 import { resolveBrowserRuntime } from '../../tools/browser-runtime.js';
 export const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object'
   ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
@@ -93,8 +94,9 @@ export function installPerformanceObserver({ freezeTime } = {}) {
   requestAnimationFrame(frame);
 }
 export async function begin(page, spec) { await page.evaluate(spec => __performancePass.begin(spec), spec); }
-export async function finish(page) {
-  await page.waitForFunction(() => __performancePass.current.value?.done, null, { timeout: 60000, polling: 'raf' });
+export async function finish(page) { return boundedHostedOperation(() => finishWork(page), { timeoutMs: 60000, name: 'browser-measurement' }); }
+async function finishWork(page) {
+  await page.waitForFunction(() => __performancePass.current.value?.done, null, { timeout: hostedTimeout(60000), polling: 'raf' });
   return page.evaluate(() => {
     const m = __performancePass.current.value, reads = __performancePass.api.slice(m.from);
     const readyCutoff = m.start + m.readyMs;
@@ -122,4 +124,4 @@ export async function navigate(page, section) {
   else if (section === 'household') await page.locator('.v3-header').getByRole('button', { name: 'Household', exact: true }).click();
   else await page.locator(selector).getByRole('button', { name: section[0].toUpperCase() + section.slice(1), exact: true }).click();
 }
-export async function measure(page, spec, action) { await begin(page, spec); await action(); return finish(page); }
+export async function measure(page, spec, action) { return boundedHostedOperation(async () => { await begin(page, spec); await action(); return finish(page); }, { timeoutMs: 60000, name: 'browser-action' }); }

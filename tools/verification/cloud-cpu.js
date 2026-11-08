@@ -28,7 +28,6 @@ export const CPU_REQUIREMENTS = Object.freeze({ coldActivations: 5, warmReads: 3
   gatewayLimitMs: 10, gatewayP95TargetMs: 5, objectLimitMs: 30000, objectTargetMs: 1000 });
 export const REQUIRED_V3_PAYMENT_ACTIONS = Object.freeze(['createInvoice', 'publishSettlement', 'recordProviderPayment',
   'recordTransfer', 'confirmTransfer', 'reverseTransfer', 'recordHistoricalTransfer', 'correctProviderPayment']);
-export const REQUIRED_PAYMENT_ACTIONS = REQUIRED_V3_PAYMENT_ACTIONS;
 export const MAX_UNMARKED_INVOCATIONS = 10000;
 
 export function normalizeInvocation(input) {

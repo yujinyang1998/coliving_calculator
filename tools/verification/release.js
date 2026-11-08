@@ -1,5 +1,4 @@
-import { spawn } from 'node:child_process';
-import { closeSync, existsSync, openSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { privateEvidencePath } from './capture-cloud-cpu.js';
@@ -11,6 +10,7 @@ import { assessNative } from './release-native.js';
 export { assessNative } from './release-native.js';
 import { schemaHash } from '../migration/billing-v3-maintenance.js';
 import { targetShape } from './billing-v3-historical-hosted.js';
+import { runSupervisedChild, superviseHostedCli } from './hosted-runtime.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const releaseUsage = 'npm run verify:staging -- [--plan .private/verification/release-plan.json] [--check | --resume RUN_ID]. --check validates local prerequisites only. A full run deploys to staging, writes labelled staging test records, performs five identical cold uploads and keeps all evidence. Production and Free capacity are separate.';
@@ -60,63 +60,46 @@ export function readReleasePlan(root, path) {
 
 /** Child logs remain private; only fixed step names/progress reach the console. */
 export async function runReleaseChild(context, args, output, signal) {
-  signal?.throwIfAborted();
-  const descriptor = openSync(output, 'wx', 0o600);
-  let child;
-  const stop = () => {
-    if (!child?.pid || child.exitCode !== null) return;
-    if (process.platform === 'win32') {
-      const killer = spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', shell: false });
-      killer.on('error', () => child.kill());
-    } else { try { process.kill(-child.pid, 'SIGTERM'); } catch { child.kill(); } }
-  };
-  try {
-    const exitCode = await new Promise((done, reject) => {
-      child = spawn(process.execPath, args, { cwd: context.root, env: context.env, shell: false, windowsHide: true,
-        detached: process.platform !== 'win32', stdio: ['ignore', descriptor, descriptor] });
-      signal?.addEventListener('abort', stop, { once: true });
-      child.once('error', () => reject(Error('Verification process could not start. Inspect its private log.')));
-      child.once('close', code => done(code ?? 1));
-      if (signal?.aborted) stop();
-    });
-    return { exitCode };
-  } finally { signal?.removeEventListener('abort', stop); closeSync(descriptor); }
+  return runSupervisedChild(context, args, output, signal, { budget: context.hostedBudget, name: context.hostedStage || 'release-child' });
 }
 
 export function stagingStages(context, plan, { child = runReleaseChild, capture = withNativeCapture, cold = runColdChecks, log = console.log } = {}) {
   function journey(id, script, extra, writesData = false) {
-    return { id, mutates: writesData, writesData, async run({ directory, observation, signal, runId }) {
+    return { id, mutates: writesData, writesData, async run({ directory, observation, signal, runId, budget }) {
       const output = join(directory, `${id}.json`), artifacts = join(directory, 'artifacts.json');
       saveNew(artifacts, { [observation.deploymentId]: observation.artifact });
       const env = { ...context.env, CAPACITY_NETWORK_EVENTS_FILE: join(directory, 'network.jsonl') };
-      const result = await capture({ context, output: join(directory, 'native.json'), artifacts, signal, log,
-        work: phaseSignal => child({ ...context, env }, ['--import', resolve(context.root, 'tools/verification/observe-development-traffic.js'),
+      const hostedContext = { ...context, env, hostedBudget: budget, hostedStage: id };
+      const result = await capture({ context: hostedContext, output: join(directory, 'native.json'), artifacts, signal, log,
+        work: phaseSignal => child(hostedContext, ['--import', resolve(context.root, 'tools/verification/observe-development-traffic.js'),
           resolve(context.root, script), '--output', output, ...extra(runId)], join(directory, 'process.log'), phaseSignal) });
+      if (result.result.exitCode !== 0 || result.result.evidenceFinalized === false) return result.result;
       return { ...result.result, report: readJson(output) };
     } };
   }
   return [
-    { id: 'deploy', mutates: true, async run({ directory, signal }) {
-      return child(context, [resolve(context.root, 'tools/deploy.js'), '--staging'], join(directory, 'process.log'), signal);
+    { id: 'deploy', mutates: true, async run({ directory, signal, budget }) {
+      return child({ ...context, hostedBudget: budget, hostedStage: 'deploy' }, [resolve(context.root, 'tools/deploy.js'), '--staging'], join(directory, 'process.log'), signal);
     } },
     journey('auth', 'tools/verification/billing-v3-hosted.js', () => []),
     journey('historical-preflight', 'tools/verification/billing-v3-historical-hosted.js', id => ['--target', resolve(context.root, plan.historicalTarget), '--run-id', 'h' + id.slice(-16)]),
     journey('financial', 'tools/verification/billing-v3-hosted.js', id => ['--writes', '--run-id', 'r' + id.slice(-16)], true),
     journey('historical', 'tools/verification/billing-v3-historical-hosted.js', id => ['--writes', '--target', resolve(context.root, plan.historicalTarget), '--run-id', 'h' + id.slice(-16), '--test-paid-on', plan.testPaidOn], true),
-    { id: 'recovery', async run({ directory, observation, signal }) {
+    { id: 'recovery', async run({ directory, observation, signal, budget }) {
       const backupDirectory = join(directory, 'capture'), proofPath = join(directory, 'native-recovery.json'), logPath = join(directory, 'capture.log');
       const artifacts = join(directory, 'artifacts.json');
       saveNew(artifacts, { [observation.deploymentId]: observation.artifact });
       // The owner backup is a genuine Worker request; retain its native outcome
       // alongside the other hosted reads, including failures and slow samples.
-      const native = await capture({ context, output: join(directory, 'native.json'), artifacts, signal, log,
-        work: phaseSignal => child({ ...context, env: { ...context.env, CAPACITY_NETWORK_EVENTS_FILE: join(directory, 'network.jsonl') } },
+      const hostedContext = { ...context, hostedBudget: budget, hostedStage: 'recovery' };
+      const native = await capture({ context: hostedContext, output: join(directory, 'native.json'), artifacts, signal, log,
+        work: phaseSignal => child({ ...hostedContext, env: { ...context.env, CAPACITY_NETWORK_EVENTS_FILE: join(directory, 'network.jsonl') } },
           ['--import', resolve(context.root, 'tools/verification/observe-development-traffic.js'),
             resolve(context.root, 'tools/migration/capture-current-v3.js'), 'v3-staging', backupDirectory], logPath, phaseSignal) });
       const captured = native.result;
-      if (captured.exitCode !== 0) return captured;
-      const drilled = await child(context, [resolve(context.root, 'tools/migration/billing-v3-maintenance.js'), 'drill', join(backupDirectory, 'backup.json'), proofPath], join(directory, 'drill.log'), signal);
-      if (drilled.exitCode !== 0) return drilled;
+      if (captured.exitCode !== 0 || captured.evidenceFinalized === false) return captured;
+      const drilled = await child(hostedContext, [resolve(context.root, 'tools/migration/billing-v3-maintenance.js'), 'drill', join(backupDirectory, 'backup.json'), proofPath], join(directory, 'drill.log'), signal);
+      if (drilled.exitCode !== 0 || drilled.evidenceFinalized === false) return drilled;
       const proof = readJson(proofPath), backup = readJson(join(backupDirectory, 'backup.json'));
       const valid = proof.engine === 'native-local-d1' && proof.restored === true && proof.exactRows === true && proof.exactModel === true
         && proof.backupChecksum === backup.integrity.payload && proof.rowsChecksum === backup.integrity.rows
@@ -130,8 +113,8 @@ export function stagingStages(context, plan, { child = runReleaseChild, capture 
       const stage = journey('performance', 'tests/e2e/performance-pass-hosted.mjs', () => ['--variant', 'candidate', '--deployment', input.observation.deploymentId]);
       return stage.run(input);
     } },
-    { id: 'cold', mutates: true, async run({ directory, observation, assertUnchanged, signal }) {
-      return cold({ context, directory, expected: observation, assertUnchanged, signal, log }, { withCapture: capture });
+    { id: 'cold', mutates: true, async run({ directory, observation, assertUnchanged, signal, budget }) {
+      return cold({ context: { ...context, hostedBudget: budget, hostedStage: 'cold' }, directory, expected: observation, assertUnchanged, signal, log }, { withCapture: capture });
     } },
     { id: 'native', async run({ directory, retainedDirectories, observation }) {
       const { merged, report, outputs } = assessNative(retainedDirectories, observation, { root: context.root, retainedEvidence: plan.retainedEvidence || [] });
@@ -164,9 +147,11 @@ export async function runRelease(options, { root = ROOT, env = process.env, cont
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const controller = new AbortController(), abort = () => controller.abort();
-  process.once('SIGINT', abort); process.once('SIGTERM', abort);
-  try { const options = parseReleaseArguments(process.argv.slice(2)); if (options.help) console.log(releaseUsage); else process.exitCode = (await runRelease(options, { signal: controller.signal })).exitCode; }
+  try {
+    const options = parseReleaseArguments(process.argv.slice(2));
+    if (options.help) console.log(releaseUsage);
+    else if (options.check) process.exitCode = (await runRelease(options)).exitCode;
+    else process.exitCode = (await superviseHostedCli({ name: 'staging-release', root: ROOT }, runtime => runRelease(options, { signal: runtime.signal }))).exitCode;
+  }
   catch { console.error('Release stopped. Check the private plan, prerequisites, retained checkpoints and current staging state. See docs/RELEASE_VERIFICATION.md.'); process.exitCode = 1; }
-  finally { process.off('SIGINT', abort); process.off('SIGTERM', abort); }
 }

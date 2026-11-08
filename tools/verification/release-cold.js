@@ -8,6 +8,9 @@ import { privateEvidencePath, captureCloudCpu } from './capture-cloud-cpu.js';
 import { artifactManifestFromVersions } from './merge-cloud-cpu.js';
 import { parseCpuEvidence, normalizeInvocation } from './cloud-cpu.js';
 import { canonicalJSON } from '../migration/billing-v3-operator.js';
+import { boundedHostedOperation, hostedCheckpoint, hostedCleanup, recordHostedFailure, registerHostedProcess } from './hosted-runtime.js';
+import { fetchHosted, readHostedJson } from './hosted-http.js';
+import { buildHostedBudget } from './hosted-budget.js';
 
 const worker = 'coliving-calculator-v3-staging';
 const uuid = value => typeof value === 'string' && /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(value);
@@ -15,7 +18,16 @@ const sha = value => createHash('sha256').update(typeof value === 'string' || Ar
 class ColdFailure extends Error { constructor(code) { super(code); this.code = code; } }
 const fail = code => { throw new ColdFailure(code); };
 const checkSignal = signal => { if (signal?.aborted) fail('CANCELED'); };
-async function guarded(code, work) { try { return await work(); } catch (error) { if (error instanceof ColdFailure) throw error; fail(code); } }
+async function guarded(code, work, signal) {
+  try { return await boundedHostedOperation(work, { signal, name: `cold-${code}`, timeoutMs: code === 'UPLOAD_FAILED' ? buildHostedBudget('cold-upload', { upload: 1 }).workMs : 60000 }); }
+  catch (error) {
+    if (error instanceof ColdFailure) throw error;
+    const failure = new ColdFailure(code);
+    if (error?.evidenceFinalized === false || /^HOSTED_(?:OPERATION|CLEANUP)_TIMEOUT$/.test(error?.code || '')) failure.evidenceFinalized = false;
+    throw failure;
+  }
+}
+function discardBody(body) { try { body?.cancel()?.catch(() => {}); } catch { /* Preserve the primary failure. */ } }
 
 // Values remain in memory and private native exports. The report contains names and a whole-set hash.
 export function assertReleaseVariables(config, firebase, nativeVersion) {
@@ -60,25 +72,17 @@ export function verifyColdCapture(value, { versionId, traceId }) {
     objectActivationId: pair.find(row => row.kind === 'object').activationId, successfulColdPair: true };
 }
 
-async function boundedJson(response, maxBytes) {
-  if (!response.body) throw Error();
-  const reader = response.body.getReader(), parts = []; let length = 0;
-  try {
-    while (true) { const { value, done } = await reader.read(); if (done) break; length += value.length; if (length > maxBytes) throw Error(); parts.push(value); }
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(parts)));
-  } catch { await reader.cancel().catch(() => {}); throw Error('A complete bounded JSON response is required.'); }
-  finally { reader.releaseLock(); }
-}
 
 async function signInOwner(context, { signal }) {
   const { firebase, env } = context, email = env.COLIVING_STAGING_OWNER_EMAIL, password = env.COLIVING_STAGING_OWNER_PASSWORD;
   if (!email || !password) fail('OWNER_AUTH_FAILED');
   async function auth(action, body) {
-    const response = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${action}?key=${encodeURIComponent(firebase.apiKey)}`, {
+    const response = await fetchHosted(fetch, `https://identitytoolkit.googleapis.com/v1/accounts:${action}?key=${encodeURIComponent(firebase.apiKey)}`, {
       method: 'POST', redirect: 'error', credentials: 'omit', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (response.status !== 200) { await response.body?.cancel(); fail('OWNER_AUTH_FAILED'); }
-    return boundedJson(response, 1024 * 1024);
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 15000,
+      { role: 'owner', operation: action === 'lookup' ? 'cold-firebase-lookup' : 'cold-firebase-sign-in' });
+    if (response.status !== 200) { discardBody(response.body); fail('OWNER_AUTH_FAILED'); }
+    return readHostedJson(response, { maxBytes: 1024 * 1024, timeoutMs: 15000 });
   }
   const signed = await auth('signInWithPassword', { email, password, returnSecureToken: true });
   const claims = JSON.parse(Buffer.from(signed.idToken.split('.')[1], 'base64url').toString('utf8'));
@@ -92,11 +96,11 @@ async function signInOwner(context, { signal }) {
 }
 
 async function readStartup(context, token, { signal }) {
-  const response = await fetch(`${context.target.origin}/api/v3/startup?section=home`, { method: 'GET', redirect: 'error', cache: 'no-store', credentials: 'omit',
+  const response = await fetchHosted(fetch, `${context.target.origin}/api/v3/startup?section=home`, { method: 'GET', redirect: 'error', cache: 'no-store', credentials: 'omit',
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
-    headers: { Authorization: `Bearer ${token}`, Origin: context.target.origin, 'X-Coliving-Request': '1', Connection: 'close' } });
-  if (response.status !== 200) { await response.body?.cancel(); fail('STARTUP_FAILED'); }
-  const value = await boundedJson(response, 8 * 1024 * 1024), traceId = response.headers.get('X-Coliving-Trace');
+    headers: { Authorization: `Bearer ${token}`, Origin: context.target.origin, 'X-Coliving-Request': '1', Connection: 'close' } }, 15000, { role: 'owner', operation: 'cold-startup' });
+  if (response.status !== 200) { discardBody(response.body); fail('STARTUP_FAILED'); }
+  const value = await readHostedJson(response, { maxBytes: 8 * 1024 * 1024, timeoutMs: 15000 }), traceId = response.headers.get('X-Coliving-Trace');
   if (value.apiVersion !== 3 || value.environment !== 'staging' || !Number.isSafeInteger(value.household?.revision) || !uuid(traceId)) fail('STARTUP_FAILED');
   return { value, traceId };
 }
@@ -108,8 +112,8 @@ async function uploadFrozen(context, { configPath, logPath, signal }) {
   const descriptor = openSync(logPath, 'wx', 0o600);
   try {
     return await new Promise((done, reject) => {
-      const child = spawn(process.execPath, [resolve(context.root, 'node_modules/wrangler/bin/wrangler.js'), 'deploy', resolve(context.root, context.config.main),
-        '--config', configPath, '--no-autoconfig'], { cwd: context.root, env, windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+      const child = registerHostedProcess(spawn(process.execPath, [resolve(context.root, 'node_modules/wrangler/bin/wrangler.js'), 'deploy', resolve(context.root, context.config.main),
+        '--config', configPath, '--no-autoconfig'], { cwd: context.root, env, windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'] }));
       let output = '', bytes = 0, oversized = false, hardStop;
       const stop = () => { child.kill('SIGTERM'); hardStop = setTimeout(() => child.kill('SIGKILL'), 3000); };
       const collect = chunk => { bytes += chunk.length; if (bytes > 8 * 1024 * 1024) { oversized = true; stop(); } else output += chunk.toString('utf8'); };
@@ -131,24 +135,52 @@ async function uploadFrozen(context, { configPath, logPath, signal }) {
 
 // No application request is used to warm up or check attachment. The subsequent native pair proves coldness.
 export async function withColdCapture({ context, output, artifacts, work, signal, log = console.log }, { capture = captureCloudCpu,
-  waitForAttach = activeSignal => pause(12000, undefined, { signal: activeSignal }), waitForFlush = () => pause(5000) } = {}) {
+  waitForAttach = activeSignal => pause(12000, undefined, { signal: activeSignal }), waitForFlush = () => pause(5000), cleanupMs = 15000,
+  recordFailure = recordHostedFailure } = {}) {
   const controller = new AbortController(), workController = new AbortController();
   const abort = () => { controller.abort(); workController.abort(); };
   signal?.addEventListener('abort', abort, { once: true }); if (signal?.aborted) abort();
-  let stopped = false, captureResult, captureError, workError, result;
+  let stopped = false, captureResult, captureError, workError, cleanupError, result, workTask;
   const task = Promise.resolve().then(() => capture({ root: context.root, env: context.env, output, artifacts, seconds: 600,
     signal: controller.signal, stdin: null, log })).then(value => { stopped = true; captureResult = value; if (!controller.signal.aborted) workController.abort(); }, error => {
     stopped = true; captureError = error; workController.abort();
   });
-  try { await waitForAttach(workController.signal); if (stopped) fail('COLLECTOR_FAILED'); checkSignal(signal); result = await work(workController.signal); }
-  catch (error) { workError = error; }
-  finally {
-    try { await waitForFlush(); } catch (error) { workError ||= error; }
-    controller.abort(); await task; signal?.removeEventListener('abort', abort);
+  try {
+    hostedCheckpoint('cold-capture-attach');
+    await boundedHostedOperation(() => waitForAttach(workController.signal), { signal: workController.signal, name: 'cold-capture-attach' });
+    if (stopped) fail('COLLECTOR_FAILED'); checkSignal(signal);
+    hostedCheckpoint('cold-capture-work');
+    result = await boundedHostedOperation(activeSignal => {
+      workTask = Promise.resolve().then(() => work(activeSignal));
+      return workTask;
+    }, { signal: workController.signal, name: 'cold-capture-work' });
   }
-  checkSignal(signal);
-  if (captureError || captureResult?.exitCode !== 0) fail('COLLECTOR_FAILED');
-  if (workError) throw workError;
+  catch (error) {
+    workError = stopped && (captureError || captureResult?.exitCode !== 0) && !signal?.aborted
+      ? new ColdFailure('COLLECTOR_FAILED') : error;
+    if (error?.evidenceFinalized === false) workError.evidenceFinalized = false;
+    recordFailure(/^HOSTED_[A-Z_]+$/.test(workError?.code || '') ? workError.code : 'HOSTED_WORK_FAILED', 'cold-capture-work');
+  }
+  finally {
+    const terminal = !!(workError || captureError || signal?.aborted);
+    try {
+      await boundedHostedOperation(async () => {
+        try { await waitForFlush(); } finally { controller.abort(); }
+        await Promise.allSettled([task, ...(workTask ? [workTask] : [])]);
+      }, { timeoutMs: cleanupMs, name: 'cold-capture-finalize', cleanup: terminal, code: 'HOSTED_CLEANUP_TIMEOUT' });
+    } catch (error) {
+      cleanupError = error; controller.abort();
+      if (!terminal) try { await hostedCleanup('cold-capture-aborted-finalize', () => Promise.allSettled([task, ...(workTask ? [workTask] : [])]), { timeoutMs: cleanupMs }); } catch { /* Preserve the first cleanup failure. */ }
+    }
+    signal?.removeEventListener('abort', abort);
+  }
+  const error = workError || (signal?.aborted ? new ColdFailure('CANCELED')
+    : stopped && (captureError || captureResult?.exitCode !== 0) ? new ColdFailure('COLLECTOR_FAILED') : cleanupError);
+  if (error) {
+    const primary = error instanceof Error ? error : new ColdFailure('COLLECTOR_FAILED');
+    if (cleanupError) primary.evidenceFinalized = false;
+    throw primary;
+  }
   return result;
 }
 
@@ -161,9 +193,10 @@ export async function runColdChecks({ context, directory, expected, assertUnchan
     startedAt: new Date().toISOString(), status: 'running', deployments: [], scope: 'Five frozen staging uploads, first-startup native cold pairs and exact native household/schema preservation. No build or ledger command.' };
   const { upload = uploadFrozen, signIn = signInOwner, readStartup: startup = readStartup, withCapture = withColdCapture,
     freezeConfig = writeFrozenDeploymentConfig } = dependencies;
+  const guard = (code, work) => guarded(code, work, signal);
   let finalObservation;
   const save = (path, value) => { writeFileSync(path, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 }); outputs.push(path); };
-  const unchanged = () => guarded('INPUT_CHANGED', () => assertUnchanged());
+  const unchanged = () => guard('INPUT_CHANGED', () => assertUnchanged());
   function verifyObservation(actual, id) {
     if (actual.deploymentId !== id) fail('DEPLOYMENT_CHANGED');
     if (canonicalJSON(actual.artifact) !== canonicalJSON(expected.artifact)) fail('ARTIFACT_CHANGED');
@@ -177,45 +210,49 @@ export async function runColdChecks({ context, directory, expected, assertUnchan
       || !uuid(expected?.deploymentId) || !Number.isSafeInteger(expected.revision) || expected.revision < 0
       || !/^[a-f\d]{64}$/i.test(expected.stateSha256 || '') || typeof assertUnchanged !== 'function') fail('STAGING_TARGET_REQUIRED');
     await unchanged();
-    finalObservation = await guarded('DEPLOYMENT_READ_FAILED', () => context.observe()); verifyObservation(finalObservation, expected.deploymentId);
+    finalObservation = await guard('DEPLOYMENT_READ_FAILED', () => context.observe()); verifyObservation(finalObservation, expected.deploymentId);
     const versionPath = id => `/workers/scripts/${worker}/versions/${id}`;
-    const initial = await guarded('DEPLOYMENT_READ_FAILED', () => context.api(versionPath(expected.deploymentId)));
+    const initial = await guard('DEPLOYMENT_READ_FAILED', () => context.api(versionPath(expected.deploymentId)));
     report.initialVariables = assertReleaseVariables(config, context.firebase, initial);
     if (canonicalJSON(artifactManifestFromVersions([initial])[expected.deploymentId]) !== canonicalJSON(expected.artifact)) fail('ARTIFACT_CHANGED');
     report.initial = expected;
-    const frozenPath = await guarded('FROZEN_CONFIG_FAILED', () => freezeConfig({ config: frozenDeploymentConfig(config, context.root), root: context.root })); outputs.push(frozenPath);
+    const frozenPath = await guard('FROZEN_CONFIG_FAILED', () => freezeConfig({ config: frozenDeploymentConfig(config, context.root), root: context.root })); outputs.push(frozenPath);
     const frozenHash = sha(readFileSync(frozenPath));
     for (let n = 1; n <= 5; n++) {
       checkSignal(signal); await unchanged();
       if (sha(readFileSync(frozenPath)) !== frozenHash) fail('INPUT_CHANGED');
-      verifyObservation(await context.observe(), finalObservation.deploymentId);
-      const ownerToken = await guarded('OWNER_AUTH_FAILED', () => signIn(context, { signal }));
+      verifyObservation(await guard('DEPLOYMENT_READ_FAILED', () => context.observe()), finalObservation.deploymentId);
+      const ownerToken = await guard('OWNER_AUTH_FAILED', () => signIn(context, { signal }));
       checkSignal(signal);
       const base = join(resolve(context.root, directory), `cold-${n}`), paths = { log: base + '.log', version: base + '-version.json', artifacts: base + '-artifacts.json', native: base + '-native.json' };
       outputs.push(paths.log, paths.native);
-      const id = await guarded('UPLOAD_FAILED', () => upload(context, { configPath: frozenPath, logPath: paths.log, signal }));
+      const id = await guard('UPLOAD_FAILED', () => upload(context, { configPath: frozenPath, logPath: paths.log, signal }));
       if (!uuid(id) || id === finalObservation.deploymentId) fail('DEPLOYMENT_CHANGED');
       const row = { number: n, id }; report.deployments.push(row);
-      const version = await guarded('DEPLOYMENT_READ_FAILED', () => context.api(versionPath(id))); save(paths.version, version);
+      const version = await guard('DEPLOYMENT_READ_FAILED', () => context.api(versionPath(id))); save(paths.version, version);
       row.variables = assertReleaseVariables(config, context.firebase, version);
       row.artifact = artifactManifestFromVersions([version])[id];
       if (canonicalJSON(row.artifact) !== canonicalJSON(expected.artifact)) fail('ARTIFACT_CHANGED');
       save(paths.artifacts, { [id]: row.artifact });
-      const captured = await guarded('COLLECTOR_FAILED', () => withCapture({ context, output: paths.native, artifacts: paths.artifacts, signal, log,
+      const captured = await guard('COLLECTOR_FAILED', () => withCapture({ context, output: paths.native, artifacts: paths.artifacts, signal, log,
         work: async activeSignal => {
-          const read = await guarded('STARTUP_FAILED', () => startup(context, ownerToken, { signal: activeSignal || signal }));
+          const read = await guard('STARTUP_FAILED', () => startup(context, ownerToken, { signal: activeSignal || signal }));
           if (read.value?.household?.revision !== expected.revision) fail('STARTUP_REVISION_CHANGED');
-          finalObservation = await guarded('DEPLOYMENT_READ_FAILED', () => context.observe()); verifyObservation(finalObservation, id);
+          finalObservation = await guard('DEPLOYMENT_READ_FAILED', () => context.observe()); verifyObservation(finalObservation, id);
           return { traceId: read.traceId };
         } }));
       const result = captured?.result ?? captured;
       if (Array.isArray(captured?.outputs)) outputs.push(...captured.outputs);
-      row.native = await guarded('NATIVE_COLD_PROOF_REQUIRED', () => verifyColdCapture(JSON.parse(readFileSync(paths.native, 'utf8')), { versionId: id, traceId: result.traceId }));
+      row.native = await guard('NATIVE_COLD_PROOF_REQUIRED', () => verifyColdCapture(JSON.parse(readFileSync(paths.native, 'utf8')), { versionId: id, traceId: result.traceId }));
       await unchanged(); if (sha(readFileSync(frozenPath)) !== frozenHash) fail('INPUT_CHANGED');
       log(`Verified identical staging upload ${n} of 5; household and schema unchanged.`);
     }
     report.final = finalObservation; report.status = 'passed';
-  } catch (error) { report.status = 'failed'; report.failure = signal?.aborted ? 'CANCELED' : error instanceof ColdFailure ? error.code : 'COLD_CHECK_FAILED'; }
+  } catch (error) {
+    report.status = 'failed'; report.failure = error instanceof ColdFailure ? error.code : signal?.aborted ? 'CANCELED' : 'COLD_CHECK_FAILED';
+    if (error?.evidenceFinalized === false) report.evidenceFinalized = false;
+  }
   finally { report.endedAt = new Date().toISOString(); writeFileSync(descriptor, JSON.stringify(report, null, 2) + '\n'); closeSync(descriptor); }
-  return { report, exitCode: report.status === 'passed' ? 0 : 1, outputs: [...new Set(outputs)].filter(existsSync), finalObservation };
+  return { report, exitCode: report.status === 'passed' ? 0 : 1, evidenceFinalized: report.evidenceFinalized !== false,
+    outputs: [...new Set(outputs)].filter(existsSync), finalObservation };
 }

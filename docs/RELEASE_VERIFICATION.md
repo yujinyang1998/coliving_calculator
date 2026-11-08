@@ -220,3 +220,182 @@ meters or storage readings, change billing or refresh old observations. Existing
 freshness limits, fixed windows, declared reserves, fivefold headroom and missing
 evidence rules still apply. A staging release pass does not qualify Free usage;
 see [capacity policy](BILLING_V3_FREE_CAPACITY.md) and current release status.
+
+## Deadlines and cleanup
+
+Hosted API, browser, performance, native capture and release entry points use
+`tools/verification/hosted-runtime.js`. A separate supervisor acquires task-scoped
+sleep protection before cloud work. Missing or denied protection stops preflight
+with no unprotected fallback. Mac uses `caffeinate -i`, Windows holds
+`ES_SYSTEM_REQUIRED | ES_CONTINUOUS`, and Linux uses
+`systemd-inhibit --what=idle:sleep --mode=block`. Display, screen lock and permanent
+settings stay unchanged. A detected host pause invalidates the attempt.
+
+Discovery has a 120-second allowance and reuses existing authentication and
+inventory reads. The frozen, versioned workload budget is fixed waits plus three
+times estimated variable work and a separate 15-second total cleanup allowance.
+Pacing, API quiet waits and collector attachment/flush durations count once.
+Release envelopes sum child allowances without tripling them again. Children
+cannot exceed the parent's deadline. Fifteen-second heartbeats show progress,
+elapsed time and the deadline; progress never extends it.
+
+Full coverage remains the default. No period, warmup, repetition, viewport or
+intentional idempotency case is dropped. The API request ceiling is `2P + 13`
+for preflight or `2P + 113` for financial mode, up to 100 periods/313 requests.
+Unsupported workloads fail before writes. A full release needs room for the two
+labelled periods its financial journey creates.
+
+Private `.supervision.json` evidence records the primary failure before cleanup.
+Progress includes phase names, counts, budgets and timings, never credentials,
+identities or raw household responses. No test attempt is retried automatically.
+Cancellation requests cooperative shutdown, then escalates only against owned
+processes with matching creation identities, including detached Chromium.
+Context/browser close calls each have at most three seconds inside the shared
+cleanup allowance. Forced termination or incomplete response evidence fails the
+attempt; cleanup errors preserve the primary failure. Progress is finalized
+before release completion hashes are recorded.
+
+Custom hosted probes must use `superviseHostedCli`, `freezeHostedWorkload` with a
+budget from `hosted-budget.js`, operation checkpoints, `launchHostedBrowser` for
+Chromium, `registerHostedProcess` for native children and `hostedCleanup` for
+terminal teardown. Do not run unsupervised one-off browser scripts. The
+`hosted-http.js` helpers bound complete bodies as well as headers. Local unit
+commands retain their normal behavior.
+
+`npm run verify:hosted` runs full read-only account/browser checks without deploys
+or financial writes. Add `-- --diagnose` to retain correlated Cloudflare evidence
+for the same complete attempt; `--target staging` or `--target production` still
+selects that environment, and the default remains both. Diagnostic mode requires
+each selected collector to acquire its ephemeral tail, configure its connection,
+and observe its own anonymous `/api/v3/session` HTTP401 probe before any journey
+starts. Discovery also checks access to persisted Workers Logs, which Cloudflare
+labels Workers Observability Write even for dry read-only queries. The existing
+Wrangler credential is reused; if it lacks that scope, set
+`COLIVING_HOSTED_OBSERVABILITY_TOKEN_FILE` to a private local file containing an
+account-scoped token with that permission. The token and file path stay out of
+reports. The file must be private on POSIX systems. No permissions are granted by
+the verification command. Missing authorization, a failed handshake or an unmatched readiness nonce
+stops the attempt. No collector reconnect, journey replay or automatic retry is
+permitted. Read-only tail creation/deletion does not deploy or change application
+policy.
+
+To isolate collection, run `npm run verify:hosted -- --target production
+--diagnose --preflight-only`. This mode requires `--diagnose`, supports the same
+target selection, and checks collector attachment, nonce proof and bounded
+finalization without signing in or starting account journeys. Its report is a
+cloud preflight with account verification explicitly `not-run`; a passing result
+does not pass the deployed account checks. Discovery has its own 120-second
+allowance, each collector readiness operation remains capped at 42 seconds, and
+the shared cleanup allowance remains 15 seconds. Use the normal full diagnostic
+command after the isolated collector check passes.
+
+Client diagnostics distinguish Chromium, Playwright APIRequestContext and Node
+fetch. Private evidence contains operation/route labels, bounded socket and body
+milestones, allowlisted errors, response correlation and runtime/proxy presence
+metadata. A Playwright API request resolves after its complete body; a rejected
+request alone does not prove that headers never arrived. Never capture raw errors,
+headers, proxy URLs, cookies, Firebase query strings, tokens or household bodies.
+The summary retains the original failure code and references separate diagnostic
+artifacts. Collector finalization is awaited after success, failure or cancellation;
+the collectors share one five-second drain inside the existing total 15-second
+cleanup allowance. A collection or finalization failure fails the attempt without
+replacing an earlier primary failure.
+
+Collector reports also count every received WebSocket frame, byte total, first
+and last receipt time, and its registered, unregistered, missing-nonce, native,
+unmarked or ignored disposition. These counters contain no raw payloads. A
+completed browser response with no native match does not identify where the
+native event was lost; absence from a tail alone never proves that the request
+did not reach the Worker.
+
+After successful journeys, a missing live match may be reconciled with persisted
+native invocation evidence. The coordinator reads only its finalized client
+diagnostics, waits at most the remainder of Cloudflare's documented two-minute
+log visibility interval, and makes one dry query per missing request. This work
+runs before cleanup and is frozen in the workload budget. The original method,
+route, response trace and Ray must match a unique gateway marker joined to a
+native provider invocation with matching deployment, status and complete timing
+metadata. Sampling, contradictory or incomplete records fail acceptance.
+Reports preserve live-tail missing counts and explicitly label recovered
+`persisted-native` evidence, including whether the provider retained the nonce.
+An explicit stream error, sampling warning, disconnection or missed pong still
+fails; persisted records cannot clear it. The five-second final drain and
+15-second total cleanup allowance are unchanged.
+
+The completed incident-specific historical query helper and its tests have been
+retired. Their recorded evidence and source snapshots remain preserved. Routine
+diagnostics use the generic persisted-native reconciliation above through
+`npm run verify:hosted -- --diagnose`; they do not replay an application request
+to obtain missing logs.
+
+Node fetch additionally uses passive Undici diagnostic channels inside hosted
+operation scopes. Request-object events distinguish creation, the start of a
+header write, local write completion, response headers and body completion.
+Connection events retain independent identities and explicitly unknown request
+association; only an observed actual socket establishes request/socket linkage.
+First tracked socket use remains unknown; reuse requires another observed
+request on the same socket. These observations never prove remote acceptance.
+Control-plane requests use a fixed Cloudflare alias and normalized tail route,
+without account, Worker, session, URL, header or body values.
+
+Cloudflare tail sockets use the provider's normal explicit transport stop only
+after the evidence drain completes, every registered request has matching native
+invocation evidence, and deletion of the owned tail session is confirmed. Reports
+record the coverage counts and shutdown mode. The socket must still close within
+three seconds and the total cleanup allowance remains 15 seconds. This verified
+provider stop is distinct from fallback termination: missing evidence, a stream
+gap, unconfirmed deletion, close timeout, or forced worker/browser termination
+still fails the attempt. A failed journey keeps its original failure.
+
+Hosted CLI workers honor explicit HTTP(S) proxy environment settings. On macOS,
+when none are provided, they reuse static system HTTP(S) proxy settings for that
+run. Node starts with environment proxy support, and Playwright receives the
+same proxy for browser and associated API requests. Loopback connections remain
+bypassed. Persistent proxy and TLS settings are unchanged; reports retain only
+configuration presence and source, never proxy URLs or credentials. An explicit
+`NODE_USE_ENV_PROXY=0` disables automatic system-proxy discovery. PAC-only or
+SOCKS-only system configurations stop preflight rather than silently using a
+different route.
+
+A direct-route comparison also requires explicit HTTP(S)/ALL proxy environment
+values to be absent: the opt-out does not disable the tail socket's explicit
+proxy agent. Record this as a separate attempt and preserve failures from both
+routes. A collector-only pass proves attachment and cleanup for those probes;
+it does not establish a full account pass or identify a historical reset's peer.
+
+Removing explicit proxy variables does not bypass an OS VPN or TUN interface.
+Verify the actual routing and DNS address class before calling two paths
+independent. Keep raw addresses and proxy configuration out of evidence.
+`node tools/verification/hosted-tls-check.js --profile default --target all`
+provides a supervised, TLS-only comparison against the pinned endpoints without
+HTTP requests or credentials. Its `classical` and `compact` profiles are diagnostic
+experiments, not changes to the account verifier's TLS policy. Each invocation
+freezes one handshake per selected target and stops at its first failure. A
+passing profile alone does not establish a cause; preserve the failed controls
+and require full account verification after a demonstrated fix.
+
+The `without-hybrid` TLS-only profile removes just the hybrid supported group
+for a controlled comparison. It is diagnostic only; short handshake passes did
+not establish a reliable fix in the full account run. Account verification
+retains its original TLS policy.
+
+For diagnostic budgets, each selected environment adds one readiness probe,
+two tail control requests (create/delete), and one persisted-access query,
+separate from the inner `2P + 13` API
+preflight count. After configuring the socket, each collector waits 12 seconds
+for attachment propagation before its single readiness probe. This wait counts
+once per target; waiting alone never proves readiness. The five-second drain
+counts once. Readiness has a 42-second operation ceiling (the attachment wait plus
+the existing 30-second allowance); the ceiling adds no further workload
+margin. Discovery retains its 120-second ceiling, and child envelopes are not
+tripled again. Full diagnostic budgets also reserve one potential proof query per
+planned account request and one shared 120-second maximum visibility wait. Only
+missing live matches cause these queries; each is attempted once. These
+observations diagnose an attempt; they do not establish a
+capacity, latency or release gate pass.
+
+Linux cloud verification must use the candidate branch and
+diff and transfer no `.env` or private household files. A VM without logind can
+prove strict preflight refusal and supervision, but cannot prove successful
+native inhibition. Native Windows validation remains separate from simulated
+adapter tests. No CI workflow is added for this hardening work.

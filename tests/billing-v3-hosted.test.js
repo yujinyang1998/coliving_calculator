@@ -28,7 +28,7 @@ function configs(){
   const firebase={projectId:settings.projectId,apiKey:settings.apiKey,appOrigin:settings.origin,authDomain:`${settings.projectId}.firebaseapp.com`,appId:'1:123:web:abc'};
   return {production,config,firebase};
 }
-async function fixture(t,{verified=true,wrongIssuer=false,missingTrace=false,failAfterWrites=Infinity}={}) {
+async function fixture(t,{verified=true,wrongIssuer=false,missingTrace=false,failAfterWrites=Infinity,periods=1}={}) {
   const db=nativeD1();db.sqlite.exec(modelSchemaSQL());t.after(()=>db.sqlite.close());
   let model=emptyModel({id:'synthetic-home',name:'Synthetic baseline',revision:0,primaryOwnerId:'A',currency:'SGD',writesPaused:false,
     policies:{internet:{method:'equal-people'},water:{method:'person-days'},gas:{method:'equal-people'}},checklistTemplate:['internet','water','gas'],roomNames:{room:'Shared'},entryPresets:[]});
@@ -37,6 +37,10 @@ async function fixture(t,{verified=true,wrongIssuer=false,missingTrace=false,fai
   model=executeWorkflow(model,'A',{type:'createInvoice',expectedRevision:0,commandId:'baseline-command',invoice:{id:'baseline-invoice',billingMonth:'2025-01',paidOn:'2025-02-01',
     bills:[{id:'baseline-bill',category:'internet',amount:'12.34',method:'equal-people',taxBasis:'inclusive',start:'2025-01-01',end:'2025-01-31',participantIds:['A','B']}]}}).state;
   model.notifications.push({id:'baseline-notice',recipientId:'B',type:'attendance-amended',status:'active',createdRevision:1,payload:{memberId:'B',changes:[]},history:[{at:'2025-02-01T00:00:00Z',actorId:'A'}]});
+  for(let n=1;n<periods;n++){
+    const start=new Date(Date.UTC(2030, n-1, 1)).toISOString().slice(0,10),end=new Date(Date.UTC(2030,n,0)).toISOString().slice(0,10);
+    model.billingPeriods.push({...model.billingPeriods[0],id:`synthetic-period-${n}`,label:start.slice(0,7),start,end,order:n});
+  }
   const repository=createBillingV3Repository(db);await repository.importModel(model);
   const tokens=new Map(),requests=[];let writes=0;
   // This is an offline HTTP-boundary fixture, not a hosted authentication claim.
@@ -184,4 +188,17 @@ test('CLI loads authorized .env only after target validation and saves private e
   await assert.rejects(runHostedVerification(options,dependencies),/not overwritten/);assert.equal(loaded,1);
   config.d1_databases[0].database_id=production.d1_databases[0].database_id;writeFileSync(join(root,'wrangler.billing-v3-staging.jsonc'),JSON.stringify(config));
   await assert.rejects(runHostedVerification({...options,output:'.private/rejected.json'},dependencies));assert.equal(loaded,1);
+});
+
+test('100-period financial workload completes beyond the former300-request limit',async t=>{
+  const app=await fixture(t,{periods:100}),result=await execute(app,{mode:'writes',runId:'limit-100'});
+  assert.equal(result.status,'passed',result.failure);
+  assert.equal(result.counts.requests,313);
+  assert.equal(result.verification.budget.counts.requests,313);
+  assert.ok(result.checks.some(row=>row.id==='all-existing-records-preserved'&&row.passed));
+});
+
+test('unsupported inventory stops before any financial command',async t=>{
+  const app=await fixture(t,{periods:101}),result=await execute(app,{mode:'writes',runId:'too-many'});
+  assert.equal(result.failure,'PERIOD_READ_BUDGET_EXCEEDED');assert.equal(app.writes,0);
 });

@@ -16,7 +16,7 @@ function fixture(options = {}) {
   let closed = false, dropped = 0;
   const request = { url: () => 'https://staging.example.test/api/v3/startup?memberId=private-person', method: () => 'GET',
     allHeaders: options.headers || (async () => ({ authorization: 'Bearer private-token' })), failure: () => ({ errorText: 'net::ERR_ABORTED' }) };
-  const context = { async close() { closed = true; options.closing?.(page, request); } };
+  const context = { async close() { closed = true; await options.closing?.(page, request); } };
   const observer = observeHostedApiReads({ page, context, origin: 'https://staging.example.test', role: 'owner', width: 1280,
     counters, errors, accept: (...args) => accepted.push(args), onDetailDropped: () => { dropped++; }, closeQuietMs: 0, timeoutMs: options.timeoutMs || 1000,
     settleBackground: options.settleBackground || (async () => {}), afterSettle: options.afterSettle });
@@ -216,4 +216,22 @@ test('real Chromium finishes scheduled Home reads before an immediately requeste
   assert.equal(await page.evaluate(() => sessionStorage.getItem('warmup-before-dispose')), 'true');
   await observer.close();
   assert.equal(counters.apiErrors, 0); assert.deepEqual(errors, []);
+});
+
+
+test('hung bodies, auxiliary proof and context close all finish as failures within bounded teardown', async () => {
+  const body = fixture({ timeoutMs: 30 }); body.page.emit('request', body.request);
+  body.respond(() => new Promise(() => {})); body.page.emit('requestfinished', body.request);
+  const began = Date.now(); await assert.rejects(body.observer.close());
+  assert.ok(Date.now() - began < 500); assert.equal(body.counters.apiErrors, 1);
+  const proof = fixture({ timeoutMs: 30, afterSettle: () => new Promise(() => {}) });
+  await assert.rejects(proof.observer.close()); assert.equal(proof.closed, true);
+  const close = fixture({ timeoutMs: 30, closing: () => new Promise(() => {}) });
+  await assert.rejects(close.observer.close());
+});
+
+test('an auxiliary proof failure stays primary when context cleanup also fails', async () => {
+  const h = fixture({ afterSettle: async () => { throw Object.assign(new Error('Primary proof failure'), { code: 'PRIMARY' }); },
+    closing: async () => { throw new Error('Secondary cleanup failure'); } });
+  await assert.rejects(h.observer.close(), { code: 'PRIMARY' });
 });

@@ -6,7 +6,6 @@ import { resolve, join, sep } from 'node:path';
 import { request as httpRequest } from 'node:http';
 import { createDevelopmentBackend, developmentOrigin } from '../tools/dev-backend.js';
 import { resetDevelopment, developmentPaths, acquireDevelopmentLock } from '../tools/dev-server.js';
-import { purgeRetiredBrowserData } from '../tools/dev-browser-cleanup.js';
 
 async function temporary(t) {
   const directory = await mkdtemp(join(tmpdir(), 'coliving-local-test-'));
@@ -17,12 +16,6 @@ async function temporary(t) {
   t?.after(remove);
   return directory;
 }
-function storage(initial) {
-  const values = new Map(Object.entries(initial));
-  return { get length() { return values.size; }, key: index => [...values.keys()][index],
-    removeItem: key => values.delete(key), getItem: key => values.get(key) ?? null };
-}
-
 test('fictional dev uses the current D1 schema and real v3 authorization, retries and persistent saves', async t => {
   const directory = await temporary();
   let backend = await createDevelopmentBackend({ persistencePath: directory, port: 0 });
@@ -102,16 +95,4 @@ test('concurrent stale-lock claimants and reset never remove the new running own
       assert.equal(await readFile(join(paths.data, 'fictional.sqlite'), 'utf8'), 'new running owner data');
     } finally { await Promise.all(owners.map(result => result.value())); }
   }
-});
-
-test('explicit retired browser cleanup preserves current v3 drafts and authentication', async () => {
-  const removed = [], indexedDB = { deleteDatabase(name) { removed.push(name); const request = {}; queueMicrotask(() => request.onsuccess()); return request; } };
-  const localStorage = storage({ 'coliving-billing-v3:production:home:A': 'current draft', 'firebase:authUser': 'current auth', 'coliving-preview-dataset': 'workbook' });
-  const sessionStorage = storage({ 'coliving-unsubmitted-v1:shared:home:A': 'retired draft', 'other-app': 'unrelated' });
-  const result = await purgeRetiredBrowserData({ indexedDB, localStorage, sessionStorage });
-  assert.deepEqual(removed, ['coliving-monthly-preview', 'coliving-workbook-household']);
-  assert.equal(result.databases.length, 2); assert.equal(result.keys.length, 2);
-  assert.equal(localStorage.getItem('coliving-billing-v3:production:home:A'), 'current draft');
-  assert.equal(localStorage.getItem('firebase:authUser'), 'current auth'); assert.equal(sessionStorage.getItem('other-app'), 'unrelated');
-  assert.equal(sessionStorage.getItem('coliving-unsubmitted-v1:shared:home:A'), null);
 });

@@ -1,3 +1,5 @@
+import { nativeCaptureBudget } from './hosted-budget.js';
+import { superviseHostedCli, registerHostedProcess } from './hosted-runtime.js';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, openSync, closeSync, writeFileSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
@@ -59,6 +61,18 @@ function markers(raw) {
   return values;
 }
 
+/** Correlation headers are the only request-header values retained. */
+export function diagnosticCorrelation(raw) {
+  const headers = (raw?.event?.request ?? raw?.$workers?.event?.request)?.headers;
+  const header = name => {
+    if (!headers || typeof headers !== 'object' || Array.isArray(headers)) return null;
+    const values = Object.entries(headers).filter(([key]) => key.toLowerCase() === name).map(([, value]) => value);
+    return values.length === 1 && typeof values[0] === 'string' ? values[0] : null;
+  };
+  const nonce = header('x-coliving-diagnostic-id'), ray = header('cf-ray');
+  return { diagnosticId: uuid(nonce), cfRay: typeof ray === 'string' && /^[a-f\d]{16}(?:-[a-z]{3})?$/i.test(ray) ? ray : null };
+}
+
 function nativeFields(raw) {
   const attrs = raw.attributes || {}, workers = raw.$workers || {}, request = raw.event?.request ?? workers.event?.request;
   const executionModel = raw.executionModel ?? workers.executionModel ?? attrs['cloudflare.execution_model'];
@@ -86,7 +100,7 @@ function nativeFields(raw) {
     truncated: typeof raw.truncated === 'boolean' ? raw.truncated : typeof workers.truncated === 'boolean' ? workers.truncated : null };
 }
 
-export function createInvocationCapture({ worker, maxEvents = 100000 }) {
+export function createInvocationCapture({ worker, maxEvents = 100000, diagnosticIds } = {}) {
   if (!Number.isInteger(maxEvents) || maxEvents < 1 || maxEvents > 100000) throw Error('Choose a bounded native invocation budget.');
   const events = [], unmarkedInvocations = [], actions = new Map(), conflicts = new Set(), versions = new Set();
   const diagnostics = { invocationRecords: 0, ignoredRecords: 0, ambiguousMarkers: 0, conflictingActions: 0, conflictingStorage: 0, droppedRecords: 0,
@@ -96,6 +110,9 @@ export function createInvocationCapture({ worker, maxEvents = 100000 }) {
     diagnostics,
     add(raw) {
       if (!raw || typeof raw !== 'object' || (raw.scriptName ?? raw.$workers?.scriptName) && (raw.scriptName ?? raw.$workers?.scriptName) !== worker) { diagnostics.ignoredRecords++; return; }
+      const correlation = diagnosticCorrelation(raw);
+      if (diagnosticIds && !diagnosticIds.has(correlation.diagnosticId)) { diagnostics.ignoredRecords++; return; }
+      const correlationFields = { ...(correlation.diagnosticId ? { diagnosticId: correlation.diagnosticId } : {}), ...(correlation.cfRay ? { cfRay: correlation.cfRay } : {}) };
       const native = nativeFields(raw);
       const retainUnmarked = reason => {
         if (!native.potentialApi) { diagnostics.ignoredRecords++; return; }
@@ -103,7 +120,7 @@ export function createInvocationCapture({ worker, maxEvents = 100000 }) {
         if (native.truncated) diagnostics.truncatedInvocations++;
         if (native.deploymentId) versions.add(native.deploymentId); else diagnostics.missingVersion++;
         if (events.length + unmarkedInvocations.length >= maxEvents || unmarkedInvocations.length >= MAX_UNMARKED_INVOCATIONS) { diagnostics.droppedRecords++; return; }
-        const event = normalizeUnmarkedInvocation({ ...native, idSource: native.id ? 'native' : null, reason });
+        const event = { ...normalizeUnmarkedInvocation({ ...native, idSource: native.id ? 'native' : null, reason }), ...correlationFields };
         unmarkedInvocations.push(event);
       };
       const found = markers(raw), requests = found.filter(value => value.event === 'household-api-request');
@@ -143,6 +160,7 @@ export function createInvocationCapture({ worker, maxEvents = 100000 }) {
         authStages: marker.kind === 'object' ? normalizeAuthStages(found.filter(value => value.event === 'household-api-auth-stage' && value.traceId === traceId)) : undefined });
       const timestamp = raw.eventTimestamp ?? raw.$metadata?.timestamp;
       Object.assign(event, { deploymentId: version, idSource: nativeId ? 'native' : 'trace-correlation',
+        ...correlationFields,
         eventTimestamp: Number.isSafeInteger(timestamp) && timestamp >= 0 ? timestamp : null,
         executionModel: nativeModels.has(executionModel) ? executionModel : null,
         entrypoint: nativeEntrypoints.has(entrypoint) ? entrypoint : null });
@@ -242,6 +260,7 @@ export async function captureCloudCpu({ output, seconds = 600, artifacts, billin
     child = spawnChild(process.execPath, [cli, 'tail', '--config', resolve(root, configFile), '--format', 'json'],
       { cwd: root, env: { ...env, WRANGLER_WRITE_LOGS: 'false', WRANGLER_LOG_SANITIZE: 'true', WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG: 'error' },
         shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    registerHostedProcess(child);
     child.stdout.on('data', chunk => parser.write(decoder.write(chunk)));
     child.stderr.on('data', chunk => { stderrBytes += chunk.length; });
     signal?.addEventListener('abort', onAbort, { once: true }); stdin?.on('data', onInput);
@@ -282,7 +301,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const args = parseCaptureArguments(process.argv.slice(2));
     if (args.help) console.log(usage);
-    else { process.once('SIGINT', interrupt); process.once('SIGTERM', interrupt); process.exitCode = (await captureCloudCpu({ ...args, signal: controller.signal })).exitCode; }
+    else { process.once('SIGINT', interrupt); process.once('SIGTERM', interrupt); process.exitCode = (await superviseHostedCli({ name: 'native-capture', root: ROOT, output: args.output, stdin: 'inherit', budget: nativeCaptureBudget(args.seconds) }, () => captureCloudCpu({ ...args, signal: controller.signal }))).exitCode; }
   } catch (error) { console.error(`CPU capture stopped: ${error.message}`); process.exitCode = 1; }
   finally { process.removeListener('SIGINT', interrupt); process.removeListener('SIGTERM', interrupt); }
 }

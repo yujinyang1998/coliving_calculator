@@ -7,15 +7,19 @@ import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { HOSTED_V3_TARGET, validateHostedTarget } from './billing-v3-hosted.js';
 import { privateEvidencePath } from './capture-cloud-cpu.js';
-import { bodyLimitForPath, readBoundedBytes, parseBodyBytes } from './response-proof.js';
+import { bodyLimitForPath } from './response-proof.js';
 import { safeTraceId } from '../../apps/api/telemetry.js';
 import { MODEL_CONTRACT, encodeRecord, decodeRecord } from '../../packages/billing-v3/storage-schema.js';
 import { executeWorkflow, outstandingObligations } from '../../packages/billing-v3/workflow.js';
+import { hash } from '../migration/billing-v3-operator.js';
 
+import { historicalBudget } from './hosted-budget.js';
+import { superviseHostedCli, freezeHostedWorkload, hostedCheckpoint, hostedTimeout } from './hosted-runtime.js';
+import { readHostedJson, fetchHosted as fetchWithDeadline } from './hosted-http.js';
+import { diagnosticSnapshot } from './hosted-diagnostics.js';
+
+const fetchHosted = (fetcher, url, options, diagnostics) => fetchWithDeadline(fetcher, url, options, 20000, diagnostics);
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const stable = value => Array.isArray(value) ? value.map(stable) : value && typeof value === 'object'
-  ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
-const hash = value => createHash('sha256').update(JSON.stringify(stable(value))).digest('hex');
 const fileHash = text => createHash('sha256').update(text).digest('hex');
 const briefState = state => ({ revision: state.household.revision, sha256: hash(state) });
 const modelHash = model => hash(Object.fromEntries(Object.entries(model).map(([key, value]) => [key, Array.isArray(value) ? [...value].sort((a, b) => a.id.localeCompare(b.id)) : value])));
@@ -78,8 +82,8 @@ export function validateHistoricalTarget(pinned, model) {
 }
 
 async function boundedJson(response, path = '') {
-  const maxBytes = bodyLimitForPath(path, 'GET');
-  return parseBodyBytes(await readBoundedBytes(response, { maxBytes }), { maxBytes });
+  const value = await readHostedJson(response, { maxBytes: bodyLimitForPath(path, 'GET'), timeoutMs: 20000 });
+  return { data: value, bytes: Buffer.byteLength(JSON.stringify(value)) };
 }
 // Genuine Firebase password sign-in and current-account lookup; tokens remain
 // in memory and the deployed API independently validates their signatures.
@@ -87,9 +91,10 @@ async function signIn(credentials, settings, fetcher, now) {
   const credential = credentials?.owner;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(credential?.email || '') || typeof credential.password !== 'string' || !credential.password || credential.password.length > 10000) stop('STAGING_CREDENTIALS_REQUIRED');
   async function auth(action, body) {
-    const response = await fetcher(`https://identitytoolkit.googleapis.com/v1/accounts:${action}?key=${encodeURIComponent(settings.apiKey)}`, {
-      method: 'POST', redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (response.status !== 200) { await response.body?.cancel(); stop('FIREBASE_SIGN_IN_REJECTED'); }
+    const response = await fetchHosted(fetcher, `https://identitytoolkit.googleapis.com/v1/accounts:${action}?key=${encodeURIComponent(settings.apiKey)}`, {
+      method: 'POST', redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(hostedTimeout(15000)), headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
+      { role: 'owner', operation: action === 'lookup' ? 'firebase-account-lookup' : 'firebase-password-sign-in' });
+    if (response.status !== 200) { void response.body?.cancel().catch(() => {}); stop('FIREBASE_SIGN_IN_REJECTED'); }
     return (await boundedJson(response)).data;
   }
   const signed = await auth('signInWithPassword', { email: credential.email, password: credential.password, returnSecureToken: true });
@@ -113,6 +118,7 @@ export async function historicalHostedJourney({ targetPlan, mode = 'preflight', 
     if (!['preflight', 'writes'].includes(mode) || !runPattern.test(runId || '') || mode === 'writes' && !validDate(testPaidOn)
       || !Number.isSafeInteger(partialCents) || partialCents < 1 || partialCents > 10000 || !Number.isInteger(paceMs) || paceMs < 0 || paceMs > 2000 || !targetShape(targetPlan)) stop('INVALID_HISTORICAL_OPTIONS');
     if (!Object.entries(HOSTED_V3_TARGET).every(([key, value]) => settings?.[key] === value) || !/^[A-Za-z0-9_-]{20,128}$/.test(settings?.apiKey || '')) stop('PINNED_STAGING_TARGET_REQUIRED');
+    const budget = historicalBudget({ mode, paceMs }); report.verification = { budget }; freezeHostedWorkload(budget);
     const token = await signIn(credentials, settings, fetcher, now);
     async function request(path, { body, phase = 'read' } = {}) {
       if (!['/api/v3/startup?section=household', '/api/backup', '/api/v3/commands'].includes(path)
@@ -120,11 +126,12 @@ export async function historicalHostedJourney({ targetPlan, mode = 'preflight', 
         || ++calls > 12) stop('OUTSIDE_LABELLED_HISTORICAL_COHORT');
       if (calls > 1 && paceMs) await pause(paceMs);
       const entry = { phase, path: path.split('?')[0], method: body ? 'POST' : 'GET', action: body ? body.type : path === '/api/backup' ? 'backup' : 'read', expectedStatus: 200, startedAt: now() };
-      report.requests.push(entry);
+      report.requests.push(entry); hostedCheckpoint('historical-request', { completed: calls - 1, total: budget.counts.requests });
       try {
-        const response = await fetcher(settings.origin + path, { method: entry.method, redirect: 'manual', credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(20000),
+        const response = await fetchHosted(fetcher, settings.origin + path, { method: entry.method, redirect: 'manual', credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(hostedTimeout(20000)),
           headers: { Authorization: 'Bearer ' + token, Origin: settings.origin, 'X-Coliving-Request': '1', 'X-Coliving-Trace': randomUUID(),
-            ...(body ? { 'Content-Type': 'application/json', 'X-Coliving-Actor': actor } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+            ...(body ? { 'Content-Type': 'application/json', 'X-Coliving-Actor': actor } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) },
+          { role: 'owner', operation: body ? 'historical-api-command' : path === '/api/backup' ? 'historical-owner-backup' : 'historical-owner-context' });
         entry.status = response.status; entry.traceId = safeTraceId(response.headers.get('X-Coliving-Trace'));
         const value = await boundedJson(response, path); entry.bytes = value.bytes;
         check(entry.status === 200 && !!entry.traceId, 'successful-traced-' + phase); return value.data;
@@ -185,7 +192,7 @@ export async function historicalHostedJourney({ targetPlan, mode = 'preflight', 
     check(hash(current.settlements.find(row => row.id === settlement.id).snapshot) === hash(settlement.snapshot), 'immutable-snapshot');
     report.after = briefState(current); report.status = 'passed';
   } catch (error) { report.status = 'failed'; report.failure = error instanceof Failure ? error.message : 'CURRENT_BASELINE_HISTORICAL_FAILURE'; }
-  finally { report.endedAt = now(); report.counts.requests = report.requests.length; report.counts.checks = report.checks.length; report.counts.passedChecks = report.checks.filter(row => row.passed).length; }
+  finally { report.diagnostics = diagnosticSnapshot(); report.endedAt = now(); report.counts.requests = report.requests.length; report.counts.checks = report.checks.length; report.counts.passedChecks = report.checks.filter(row => row.passed).length; }
   return report;
 }
 
@@ -207,6 +214,6 @@ export async function runHistoricalVerification(options, { root = ROOT, env = pr
   return { report, exitCode: report.status === 'passed' ? 0 : 1 };
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { const options = parseHistoricalArguments(process.argv.slice(2)); if (options.help) console.log(usage); else process.exitCode = (await runHistoricalVerification(options)).exitCode; }
+  try { const options = parseHistoricalArguments(process.argv.slice(2)); if (options.help) console.log(usage); else process.exitCode = (await superviseHostedCli({ name: 'historical-api', root: ROOT, output: options.output }, () => runHistoricalVerification(options))).exitCode; }
   catch { console.error('Historical verification stopped. Review the staging config, private current-baseline target, credentials and new output path. No private details were printed.'); process.exitCode = 1; }
 }

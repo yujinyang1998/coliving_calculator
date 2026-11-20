@@ -1,0 +1,11 @@
+<script>
+(() => {
+ const households=window.ownerMobileHouseholds,setup=window.ownerMobileSetup;
+ const saved=households.getState().setups.find(item=>item.name==='Maple House'&&!item.snapshot?.finished);
+ if(saved){households.resume(saved.id,'main');return;}
+ households.create('main');
+ const root=document.getElementById('owner-household-setup'),name=root.querySelector('[data-hs-field="name"]');
+ name.value='Maple House';name.dispatchEvent(new Event('input',{bubbles:true}));
+ root.querySelector('[data-hs-action="continue"]').click();
+})();
+</script>

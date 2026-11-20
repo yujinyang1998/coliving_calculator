@@ -34,7 +34,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'C:/Program Files/
   const inspect = () => page.evaluate(() => window.ownerResidentEntry.inspect());
   const cell = day => root.locator(`[data-re-date="2026-11-${String(day).padStart(2, '0')}"]`);
   assert.equal(await root.locator('h1').textContent(), 'Overview');
-  assert.match(await root.locator('main').textContent(), /Maple House/);
+  assert.match(await root.locator('.ac-brand').textContent(), /Maple House/);
+  assert.match(await root.locator('main').textContent(), /Financial setup in progress/);
+  assert.doesNotMatch(await root.locator('main').textContent(), /\$0\.00|No bills yet/);
   assert.equal(await page.evaluate(() => window.changes), 0, 'Opening must not write saved state');
   await root.locator('[data-re-action="attendance"]').first().tap();
   assert.equal(await root.locator('[data-re-date="2026-10-31"]').isDisabled(), true);

@@ -2,6 +2,14 @@
 
 These exact source copies preserve the work before the 30 October 2026 follow-up. They are historical references; use the current files listed in `DESIGN.md` for further changes. Archive status is based on the user's stated choices, not the last selected carousel item.
 
+## Before matching the confirmed light reference
+
+`archive/2026-11-08-before-light-reference-alignment/` preserves the complete current app, affected colour/appearance sources, builder and decision log before restoring the light screenshot's category and warning colours. The user identified `work/design/owner-mobile-home.png` as the appearance reference. This supersedes the drifted light swatches, while preserving subsequent accepted page layouts, controls and financial behaviour. Historical onboarding and resident Settings remain visually unapproved.
+
+## Before the historical-onboarding review revisions
+
+`archive/2026-11-08-before-onboarding-review-revisions/` preserves the full app, affected source fragments and earlier checks before adding required-error recovery, reviewed replacement/conflict handling and Finish-based resident financial activation. The user approved those workflow decisions and requested implementation; that approval does not grant visual approval to the new screens.
+
 ## Before six-digit DDMMYY input
 
 `archive/2026-11-04-before-ddmmyy-entry/` preserves the slash-date workbook assets, builder/manifest, historical source, complete preview and decision log. The user clarified that actual six-digit DDMMYY entry or paste is required. This supersedes the prior numeric display-only interpretation while preserving People, Bill type and the agreed onboarding journey.

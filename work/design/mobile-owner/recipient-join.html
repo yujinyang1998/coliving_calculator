@@ -48,7 +48,7 @@
  const switchValue=(origin,account)=>origin&&account&&origin.accountId===account.accountId&&['entry','review','verify','resident'].includes(origin.view)?{view:origin.view,accountId:account.accountId,token:typeof origin.token==='string'?origin.token:'',activeHouseholdId:typeof origin.activeHouseholdId==='string'?origin.activeHouseholdId:null,mailKind:['verify','reset'].includes(origin.mailKind)?origin.mailKind:null}:null;
  function hydrate(value){if(value?.version!==1||authRevision(value)<state.authRevision)return false;data()?.hydrate?.(value.data);window.ownerResidentPaymentsData?.hydrate?.(value.payments);window.ownerResidentSettings?.hydratePreferences?.(value.preferences);state={version:1,view:allowedViews.includes(value.view)?value.view:'review',intent:value.intent==='account'?'account':'invitation',authRevision:authRevision(value),token:typeof value.token==='string'?value.token:'',account:accountValue(value.account),email:typeof value.email==='string'?value.email:'',code:typeof value.code==='string'?value.code:'',mailKind:['verify','reset'].includes(value.mailKind)?value.mailKind:null,resident:value.resident||null,activeHouseholdId:typeof value.activeHouseholdId==='string'?value.activeHouseholdId:null,demoAccounts:Object.fromEntries(Object.entries(value.demoAccounts||{}).map(([email,a])=>[email,accountValue(a)]).filter(([,a])=>a)),switchOrigin:switchValue(value.switchOrigin,accountValue(value.account))};window.ownerResidentEntry?.restoreState?.(state.resident||{version:1,views:{}});return true;}
  hydrate(store()?.getJoinState?.());
- function getState(){return {...structuredClone(state),resident:window.ownerResidentEntry?.exportState?.()||state.resident,data:data()?.getState?.(),payments:window.ownerResidentPaymentsData?.getState?.(),preferences:window.ownerResidentSettings?.getPreferencesState?.()};}
+ function getState(){return {...structuredClone(state),onboardingDemoContext:window.ownerMobileOnboardingDemo?.getContext?.()||null,resident:window.ownerResidentEntry?.exportState?.()||state.resident,data:data()?.getState?.(),payments:window.ownerResidentPaymentsData?.getState?.(),preferences:window.ownerResidentSettings?.getPreferencesState?.()};}
  function remember(){if(!restoring)store()?.saveJoinState?.(getState());}
  function current(){return data().inspectInvitation(state.token);}
  function membership(invitation=current()){const m=state.account?.verified&&invitation?.householdId?data().getMembership(state.account.accountId,invitation.householdId):null;return m?.residentId===invitation.residentId?m:null;}
@@ -121,6 +121,109 @@
  });
  window.addEventListener('popstate',event=>{if(!active)return;const point=event.state?.recipientJoin;if(point?.session!==session){const origin=switchValue(state.switchOrigin,state.account);returnTo({view:origin?.view||(state.intent==='account'&&!state.account?'signin':'entry'),switchOrigin:null});startHistory();return;}const target=trail[point.index];if(!target||!allowedViews.includes(target.view))return;cursor=point.index;returnTo(target);});
  window.addEventListener('openai:set_globals',event=>{const next=event.detail?.globals?.widgetState?.modelContent?.recipientJoin;if(!next||JSON.stringify(next)===JSON.stringify(getState()))return;restoring=true;try{if(hydrate(next)&&active){startHistory();render();}}finally{restoring=false;}});
- window.ownerRecipientJoin={open,openHousehold,close,getState,inspect:()=>({active,view:state.view,account:accountValue(state.account),token:state.token,invitation:current(),error,notice}),simulateVerification(){verify();}};
+ window.ownerRecipientJoin={open,openHousehold,close,getState,saveDemo:remember,inspect:()=>({active,view:state.view,account:accountValue(state.account),token:state.token,invitation:current(),error,notice}),simulateVerification(){verify();}};
+})();
+</script>
+<style>
+.od-demo { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; padding:9px 20px; font-size:11px; color:var(--ac-muted,var(--bp-muted)); border-bottom:1px solid var(--ac-line,var(--bp-line)); }
+.od-demo button { min-height:44px; border:1px solid var(--ac-line,var(--bp-line)); border-radius:9px; padding:7px 10px; background:var(--ac-paper,var(--bp-paper)); color:var(--ac-accent,var(--bp-accent)); font:inherit; }
+.od-demo[hidden] { display:none!important; }
+</style>
+<script>
+/* One linked, fictional setup journey. The registry owns its reviewed records;
+   recipient state keeps only membership and saved own attendance. */
+(() => {
+ const clone=value=>structuredClone(value),prefix='onboarding-',data=()=>window.ownerRecipientData;
+ let activeContext=window.ownerMobileHouseholdStore?.getJoinState?.()?.onboardingDemoContext||null;
+ const householdId=id=>prefix+id,activated=s=>!!(s?.finished||s?.historical?.finalized);
+ const contextId=id=>typeof id==='string'&&id.startsWith(prefix)?id.slice(prefix.length):null;
+ const snapshot=id=>window.ownerMobileHouseholds?.getState?.().setups.find(item=>item.id===id)?.snapshot||(window.ownerMobileSetup?.getContextId?.()===id?window.ownerMobileSetup.getState():null);
+ const ownerApp=id=>window.ownerMobileAppFactory?.get?.(id);
+ const ownerApi=id=>{const app=ownerApp(id);return app?window[app.prefix+'Preview']:null;};
+ const ownerBills=id=>{const app=ownerApp(id);return app?window[app.prefix+'Bills']:null;};
+ const ownHome=id=>data()?.getState().households.find(home=>home.id===householdId(id));
+ const save=()=>window.ownerRecipientJoin?.saveDemo?.();
+ function sync(id,s,force=false){
+  if(!id||!s||!data())return false;
+  const state=data().getState(),existing=state.households.find(home=>home.id===householdId(id));
+  if(!existing&&!force)return true;
+  const residents=(s.residents||[]).filter(person=>person.name?.trim()&&/^\d{4}-\d{2}-\d{2}$/.test(person.start));
+  if(!residents.length)return false;
+  const authoritative=activated(s)&&existing?.setupIncomplete===false?ownerApi(id):null,ownerRecords=authoritative?.getSavedAttendance?.(),ownerGuests=authoritative?.getSavedGuests?.();
+  const ids=new Set(residents.map(person=>person.id)),home={id:householdId(id),name:s.name||'Your household',ownerName:'Alex',setupIncomplete:!activated(s)||existing?.setupIncomplete!==false,residents:residents.map(person=>{const old=existing?.residents.find(value=>value.id===person.id);return {id:person.id,name:person.name,roomName:s.rooms.find(room=>room.id===person.roomId)?.name||'Room',start:person.start,end:person.end||null,records:ownerRecords?.[person.id]||old?.records||{},guests:ownerGuests?.[person.id]||old?.guests||{}};}),accounts:Object.fromEntries(Object.entries(existing?.accounts||{}).filter(([residentId])=>ids.has(residentId))),invitations:(existing?.invitations||[]).filter(invitation=>ids.has(invitation.residentId))};
+  for(const invitation of s.invitations||[]){if(!ids.has(invitation.residentId)||home.invitations.some(value=>value.token===invitation.token))continue;home.invitations.push({...clone(invitation),id:id+'-'+invitation.id,householdId:home.id});}
+  if(existing)state.households[state.households.indexOf(existing)]=home;else state.households.push(home);
+  return data().hydrate(state);
+ }
+ function toolbar(root,owner=false,id){
+  if(!root)return;
+  let bar=root.querySelector('[data-onboarding-demo-toolbar]');
+  if(!bar){bar=document.createElement('div');bar.className='od-demo';bar.dataset.onboardingDemoToolbar='';const header=root.querySelector('.ac-header,.bp-header');header?.after(bar);}
+  if(owner){bar.innerHTML='<span>Sample household</span><button type="button" data-onboarding-resident="'+id+'">Preview as resident</button>';bar.hidden=false;}
+  else {bar.innerHTML='<span>Sample resident view</span><button type="button" data-onboarding-return-owner>Return to owner</button>';bar.hidden=!activeContext;}
+ }
+ function openResident(id,s=snapshot(id)){
+  if(!sync(id,s,true))return false;
+  const home=ownHome(id),resident=home.residents[0];if(!resident)return false;
+  activeContext=id;
+  let invitation=home.invitations.find(value=>value.residentId===resident.id&&value.status==='active'&&Date.parse(value.expiresAt)>Date.now());
+  const linked=home.accounts[resident.id],account=linked?{accountId:linked.accountId,email:linked.email,verified:true}:{accountId:'sample-'+id+'-'+resident.id,email:id+'-'+resident.id+'@example.invalid',verified:true};
+  if(!linked){
+   if(!invitation){const now=Date.now();invitation={id:'demo-invitation-'+id+'-'+resident.id,householdId:home.id,residentId:resident.id,token:'demo-token-'+id+'-'+resident.id,code:('DEMO'+id+resident.id).replace(/[^a-z0-9]/gi,'').toUpperCase(),createdAt:new Date(now).toISOString(),expiresAt:new Date(now+7*86400000).toISOString(),status:'active'};const state=data().getState(),target=state.households.find(value=>value.id===home.id);target.invitations.push(invitation);if(!data().hydrate(state))return false;}
+   window.ownerRecipientJoin.open({token:invitation.token,account});
+  }else window.ownerRecipientJoin.openHousehold({account,householdId:home.id});
+  toolbar(document.getElementById('recipient-join'));toolbar(document.getElementById('resident-entry'));save();return true;
+ }
+ function syncOwnerAccess(id){const home=ownHome(id);if(!home)return;window.ownerMobileSetup?.applyDemoAccess?.(id,home);window.ownerMobileHouseholds?.applyDemoAccess?.(id,home);const app=ownerApp(id);if(app)window[app.prefix+'People']?.applyDemoAccess?.(home);}
+ function returnOwner(){
+  const id=activeContext;if(!id)return false;syncOwnerAccess(id);
+  window.ownerRecipientJoin.close();activeContext=null;
+  document.getElementById('owner-household-app-mounts').hidden=false;
+  const s=snapshot(id);if(activated(s))window.ownerMobileHouseholds.switchTo(id);
+  else if(window.ownerMobileSetup.getContextId()!==id||!window.ownerMobileSetup.inspect().visible)window.ownerMobileHouseholds.resume(id,'main');
+  save();return true;
+ }
+ function finish(id,s){
+  const wasActive=ownHome(id)?.setupIncomplete===false;sync(id,s,true);
+  const home=ownHome(id),api=ownerApi(id);if(!wasActive)for(const resident of home?.residents||[]){if(Object.keys(resident.records).length||Object.keys(resident.guests).length)api?.applyResidentAttendance?.(resident.id,{records:{...resident.records,...api.getSavedAttendance()[resident.id]},guests:{...resident.guests,...api.getSavedGuests()[resident.id]}});}
+  data()?.finishSetup(householdId(id));sync(id,s,true);
+  const app=ownerApp(id);for(const rootId of [app?.rootId,app?.billsRootId])toolbar(document.getElementById(rootId),true,id);
+  save();
+ }
+ function attendanceSaved(accountId,requestedHouseholdId,changes){
+  const id=contextId(requestedHouseholdId),m=data()?.getMembership(accountId,requestedHouseholdId),api=id&&ownerApi(id);if(!id||!m||!api)return;
+  const records=api.getSavedAttendance()[m.residentId]||{},guests=api.getSavedGuests()[m.residentId]||{};
+  for(const [day,value]of Object.entries(changes?.edits||{})){if(value===null)delete records[day];else records[day]=value;}
+  for(const [day,value]of Object.entries(changes?.guestEdits||{})){if(value===0)delete guests[day];else guests[day]=value;}
+  api.applyResidentAttendance?.(m.residentId,{records,guests});sync(id,snapshot(id));save();
+ }
+ function paymentSource(requestedHouseholdId){
+  const id=contextId(requestedHouseholdId),s=id&&snapshot(id);if(!activated(s))return null;
+  const context=ownerBills(id)?.getPaymentContext?.();if(!context)return null;
+  const app=ownerApp(id),journal=window[app.prefix+'Payments']?.getExportData?.()||{records:[],openingCredits:[]},obligations=context.periods.flatMap(period=>period.obligations.map(row=>({...clone(row),label:period.label,start:period.start,end:period.end,opening:!!period.opening,bills:(row.bills||[]).map(bill=>({...bill,cents:bill.amountCents}))}))),byId=new Map(obligations.map(row=>[row.id,row]));
+  const allocation=row=>{const original=byId.get(row.obligationId);return original?{...clone(row),periodKey:original.periodKey,label:original.label}:null;};
+  const payments=journal.records.map(row=>({...clone(row),kind:'payment',creditCents:0,creditApplications:[],allocations:row.allocations.map(allocation).filter(Boolean)}));
+  for(const credit of journal.openingCredits||[])payments.push({id:'opening-credit-'+credit.id,kind:'opening-credit',fromId:credit.fromId,toId:credit.toId,amountCents:credit.amountCents,paidOn:s.historical.startDate,status:'confirmed',recordedBy:credit.toId,allocations:[],creditCents:credit.amountCents,creditApplications:credit.applications.map(allocation).filter(Boolean),history:[{status:'opening-credit',actorId:null,at:s.historical.startDate,reason:'Agreed starting credit brought over at setup.'}]});
+  return {people:clone(context.people),obligations,payments,ownerRecipientId:'setup-owner'};
+ }
+ function project(accountId,requestedHouseholdId){
+  const id=contextId(requestedHouseholdId),s=id&&snapshot(id),m=data()?.getMembership(accountId,requestedHouseholdId);if(!s||!m)return null;
+  const empty={householdId:requestedHouseholdId,householdName:m.householdName,residentId:m.residentId,residentName:m.residentName,haveBills:false,financialPending:!activated(s),defaultPeriodKey:null,summary:{outstandingCents:activated(s)?0:null,receivableCents:activated(s)?0:null,byRecipient:[],bySender:[]},periods:[],receipts:[]};
+  if(!activated(s))return empty;
+  const balance=window.ownerResidentPaymentsData?.balances(accountId,requestedHouseholdId),api=ownerBills(id),exported=api?.getExportData?.()||[],costs=api?.getOverviewCosts?.(m.residentId)||[],people=paymentSource(requestedHouseholdId)?.people||[];
+  const periods=exported.filter(p=>p.invoices.length||p.published&&p.history.at(-1)?.invoices.length).map(p=>{
+   const frozen=p.published?exported.find(value=>value.key===(p.settlementOwner||p.key))?.history.at(-1):null,issued=(frozen?.invoices||[]).filter(invoice=>(invoice.periodKey||invoice.sourcePeriodKey||(frozen.periods?.length===1?frozen.periods[0].key:p.key))===p.key),invoices=p.published?[...issued,...p.invoices.filter(invoice=>invoice.historyOnly&&!issued.some(value=>value.id===invoice.id))]:p.invoices,historyOnly=invoices.length>0&&invoices.every(invoice=>invoice.historyOnly),cost=costs.find(row=>row.key===p.key);
+   const bills=invoices.flatMap(invoice=>invoice.rows.map((row,index)=>{const allocation=row.allocation,recorded=invoice.historyOnly,share=recorded||p.published?allocation?.shares?.[m.residentId]:null,payer=people[row.payer??invoice.payer];return {id:invoice.id+(invoice.rows.length>1?'-'+index:''),category:row.category,cents:row.cents,start:row.start||invoice.start,end:row.end||invoice.end,payer:{id:payer?.id||'',name:payer?.name||'Household payer'},method:recorded?'recorded-history':allocation?.method||'person-days',methodLabel:recorded?'Recorded historical share':'Saved household rule',taxBasis:row.taxBasis||'inclusive',taxLabel:row.taxBasis==='exclusive'?'GST added':'GST included',personalShareCents:Number.isInteger(share)?share:null,published:!!p.published,historyOnly:recorded,personalDays:null,effectiveDays:null,guestDays:null,periodDays:null,fallbackApplied:false,engineVersion:allocation?.engineVersion||null,explanation:recorded?(Number.isInteger(share)?'Previously agreed share, kept as history. This is separate from any starting amount owed.':'Your historical share was not recorded. No amount has been invented.'):(p.published?'Your issued share is retained from the published calculation.':'The owner will review attendance and publish these bills before they become payable.')};}));
+   const known=bills.every(bill=>Number.isInteger(bill.personalShareCents)),own=balance?.obligations.filter(row=>row.periodKey===p.key)||[];
+   return {key:p.key,label:p.label+' '+p.end.slice(0,4),start:p.start,end:p.end,status:historyOnly?'history':p.published?'published':'unpublished',historyOnly,householdTotalCents:bills.reduce((total,bill)=>total+bill.cents,0),personalShareCents:known?bills.reduce((total,bill)=>total+bill.personalShareCents,0):null,estimateReady:historyOnly||!!p.published,attendanceReady:historyOnly||!!p.published||!!cost?.personalReady,missingOwnDates:[],waitingForOthers:!historyOnly&&!p.published&&!cost?.personalReady,outstandingCents:own.filter(row=>row.fromId===m.residentId).reduce((total,row)=>total+row.cents,0),receivableCents:own.filter(row=>row.toId===m.residentId).reduce((total,row)=>total+row.cents,0),bills,settlement:p.published?{id:'settlement-'+p.key+'-v'+p.version,version:p.version,publishedAt:'',includedPeriods:[{key:p.key,label:p.label,start:p.start,end:p.end}]}:null};
+  });
+  return {...empty,hasOpeningBalances:!!paymentSource(requestedHouseholdId)?.obligations.some(row=>row.opening),haveBills:periods.length>0,defaultPeriodKey:periods.at(-1)?.key||null,summary:balance?.summary||empty.summary,periods};
+ }
+ document.addEventListener('click',event=>{const resident=event.target.closest('[data-onboarding-resident]');if(resident)openResident(resident.dataset.onboardingResident);if(event.target.closest('[data-onboarding-return-owner]'))returnOwner();});
+ window.ownerMobileOnboardingDemo={sync,openResident,returnOwner,finish,attendanceSaved,paymentSource,project,getContext:()=>activeContext,financialPending:(accountId,id)=>!!data()?.getMembership(accountId,id)?.setupIncomplete};
+ const restoredJournal=window.ownerMobileHouseholdStore?.getJoinState?.()?.payments;
+ if(restoredJournal)window.ownerResidentPaymentsData?.hydrate?.(restoredJournal);
+ for(const item of window.ownerMobileHouseholds?.getState?.().setups||[])if(activated(item.snapshot)&&ownHome(item.id))finish(item.id,item.snapshot);
+ if(activeContext&&snapshot(activeContext)){toolbar(document.getElementById('recipient-join'));toolbar(document.getElementById('resident-entry'));window.ownerRecipientJoin.open();}
 })();
 </script>

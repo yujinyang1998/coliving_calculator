@@ -53,6 +53,7 @@
  // Read-only issued source for the resident payment ledger. Amounts and bill
  // composition come from retained allocations, never current attendance.
  function paymentSource(requestedHouseholdId){
+  const onboarding=window.ownerMobileOnboardingDemo?.paymentSource?.(requestedHouseholdId);if(onboarding)return onboarding;
   if(requestedHouseholdId!==householdId)return {people:[],obligations:[],payments:[]};
   const obligations=[];
   for(const settlement of published()){
@@ -98,7 +99,8 @@
  }
  function get(accountId,requestedHouseholdId,options={}){
   const source=window.ownerRecipientData,member=source?.getMembership?.(accountId,requestedHouseholdId);if(!member)return null;
-  const empty={householdId:member.householdId,householdName:member.householdName,residentId:member.residentId,residentName:member.residentName,haveBills:false,defaultPeriodKey:null,summary:{outstandingCents:0,receivableCents:0,byRecipient:[],bySender:[]},periods:[],receipts:[]};
+  const onboarding=window.ownerMobileOnboardingDemo?.project?.(accountId,requestedHouseholdId);if(onboarding)return clone(onboarding);
+  const empty={householdId:member.householdId,householdName:member.householdName,residentId:member.residentId,residentName:member.residentName,financialPending:!!member.setupIncomplete,haveBills:false,defaultPeriodKey:null,summary:{outstandingCents:0,receivableCents:0,byRecipient:[],bySender:[]},periods:[],receipts:[]};
   if(requestedHouseholdId!==householdId||!people.some(person=>person.id===member.residentId))return empty;
   const home=source.getState().households.find(home=>home.id===householdId),residentId=member.residentId,records=Object.fromEntries(home.residents.map(person=>[person.id,person.records])),guests=Object.fromEntries(home.residents.map(person=>[person.id,person.guests])),balance=window.ownerResidentPaymentsData?.balances(accountId,requestedHouseholdId)||balances(residentId),maximum=maximumMonth();
   const periods=definitions.filter(period=>options.includeHiddenPeriods===true||period.key<=maximum).map(period=>{

@@ -1,0 +1,86 @@
+<script>
+(() => {
+ const clone=value=>structuredClone(value),origin='https://household.example.invalid';
+ const ids={maple:'maple-house',cedar:'cedar-house',jay:'maple-jay',maya:'maple-maya',lin:'maple-lin',cedarJay:'cedar-jay'};
+ const tokens={maple:'sample-maple-jay',cedar:'sample-cedar-jay',expired:'sample-maple-expired',revoked:'sample-maple-revoked',used:'sample-maple-used',linked:'sample-maple-linked'};
+ const defaultAccount={accountId:'sample-jay',email:'jay@example.invalid',verified:true};
+ const mayaAccount={accountId:'sample-maya',email:'maya@example.invalid',verified:true};
+ const forbiddenKeys=new Set(['__proto__','constructor','prototype']);
+ const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
+ const identifier=value=>typeof value==='string'&&!!value.trim()&&value.length<=128&&!forbiddenKeys.has(value);
+ const email=value=>typeof value==='string'&&value.length<=254&&/^\S+@\S+\.\S+$/.test(value);
+ const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
+ const timestamp=value=>typeof value==='string'&&Number.isFinite(Date.parse(value));
+ const invitationUrl=invitation=>origin+'/join/'+encodeURIComponent(invitation.token);
+ const fail=(status,message)=>({ok:false,status,message});
+ function initialState(){
+  const now=Date.now(),issued=new Date(now).toISOString(),expires=new Date(now+7*86400000).toISOString();
+  const resident=(id,name,roomName,start='2026-11-01')=>({id,name,roomName,start,end:null,records:{},guests:{}});
+  const invitation=(key,residentId,code,options={})=>({id:'recipient-invitation-'+key,householdId:key==='cedar'?ids.cedar:ids.maple,residentId,token:tokens[key],code,createdAt:issued,expiresAt:expires,status:'active',...options});
+  return {version:1,households:[
+   {id:ids.maple,name:'Maple House',ownerName:'Alex',setupIncomplete:true,residents:[resident(ids.jay,'Jay','Room 2'),resident(ids.maya,'Maya','Room 1'),resident(ids.lin,'Lin','Room 3')],accounts:{[ids.maya]:{accountId:mayaAccount.accountId,email:mayaAccount.email,linkedAt:issued,invitationId:null}},invitations:[
+    invitation('maple',ids.jay,'MAPLEJAY'),
+    invitation('expired',ids.jay,'EXPIRED1',{createdAt:new Date(now-8*86400000).toISOString(),expiresAt:new Date(now-86400000).toISOString()}),
+    invitation('revoked',ids.jay,'REVOKED1',{status:'revoked'}),
+    invitation('used',ids.lin,'USEDLINK',{status:'used',usedBy:'sample-lin',usedAt:issued}),
+    invitation('linked',ids.maya,'LINKED01')
+   ]},
+   {id:ids.cedar,name:'Cedar House',ownerName:'Alex',setupIncomplete:false,residents:[resident(ids.cedarJay,'Jay','Room A')],accounts:{},invitations:[invitation('cedar',ids.cedarJay,'CEDARJAY')]}
+  ]};
+ }
+ let state=initialState();
+ const household=id=>state.households.find(item=>item.id===id);
+ function valueToken(value){const text=typeof value==='string'?value.trim():'';if(!text)return '';try{const url=new URL(text,origin);if(url.origin===origin&&url.pathname.startsWith('/join/'))return decodeURIComponent(url.pathname.slice(6));}catch{}return text;}
+ function findInvitation(value){const token=valueToken(value);for(const home of state.households){const invitation=home.invitations.find(item=>item.token===token||item.id===token||item.code===token.toUpperCase());if(invitation)return {home,invitation,resident:home.residents.find(item=>item.id===invitation.residentId)};}return null;}
+ function invitationStatus(invitation){return !invitation?'missing':invitation.status==='active'&&Date.now()>=Date.parse(invitation.expiresAt)?'expired':invitation.status;}
+ function inspectInvitation(value){
+  const found=findInvitation(value);if(!found)return {valid:false,status:'missing',invitation:null};
+  const {home,invitation,resident}=found,status=invitationStatus(invitation),linked=!!home.accounts[resident.id],shown=status==='active'&&linked?'linked':status;
+  return {valid:shown==='active',status:shown,householdId:home.id,householdName:home.name,ownerName:home.ownerName,residentId:resident.id,residentName:resident.name,expiresAt:invitation.expiresAt,url:invitationUrl(invitation),invitation:{id:invitation.id,householdId:home.id,residentId:resident.id,token:invitation.token,code:invitation.code,createdAt:invitation.createdAt,expiresAt:invitation.expiresAt,status:shown}};
+ }
+ function membership(home,resident){return {householdId:home.id,householdName:home.name,ownerName:home.ownerName,setupIncomplete:home.setupIncomplete,residentId:resident.id,residentName:resident.name,roomName:resident.roomName,start:resident.start,end:resident.end,records:clone(resident.records),guests:clone(resident.guests),balanceCents:0,haveBills:false};}
+ function getMembership(accountId,householdId){const home=household(householdId);if(!identifier(accountId)||!home)return null;const entry=Object.entries(home.accounts).find(([,account])=>account.accountId===accountId),resident=entry&&home.residents.find(item=>item.id===entry[0]);return resident?membership(home,resident):null;}
+ function memberships(accountId){return state.households.map(home=>getMembership(accountId,home.id)).filter(Boolean);}
+ function accept(value,account){
+  if(!identifier(account?.accountId)||account?.verified!==true||!email(account?.email))return fail('verified-account-required','Sign in with a verified account to join.');
+  const found=findInvitation(value);if(!found)return fail('missing','This invitation was not found.');
+  const {home,invitation,resident}=found,linked=home.accounts[resident.id];
+  if(linked?.accountId===account.accountId)return {ok:true,status:'already-joined',membership:membership(home,resident)};
+  const status=invitationStatus(invitation);if(status!=='active')return fail(status,'This invitation is no longer available.');
+  if(linked)return fail('linked','This resident record is already connected. Ask the household owner for help.');
+  if(Object.values(home.accounts).some(item=>item.accountId===account.accountId))return fail('account-already-linked','This account already belongs to another resident in this household.');
+  const linkedAt=new Date().toISOString();home.accounts[resident.id]={accountId:account.accountId,email:account.email.trim().toLowerCase(),linkedAt,invitationId:invitation.id};invitation.status='used';invitation.usedBy=account.accountId;invitation.usedAt=linkedAt;
+  return {ok:true,status:'joined',membership:membership(home,resident)};
+ }
+ function attendanceLimit(){const parts=new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Singapore'}).formatToParts(new Date()),year=Number(parts.find(item=>item.type==='year').value),month=Number(parts.find(item=>item.type==='month').value);return new Date(Date.UTC(year,month+1,0)).toISOString().slice(0,10);}
+ function saveAttendance(accountId,householdId,changes={}){
+  const own=getMembership(accountId,householdId);if(!own)return fail('forbidden','Join this household to save your own attendance.');
+  if(!object(changes)||changes.residentId&&changes.residentId!==own.residentId||changes.accountId&&changes.accountId!==accountId)return fail('forbidden','Only your own attendance is available.');
+  const edits=changes.edits??{},guestEdits=changes.guestEdits??{};if(!object(edits)||!object(guestEdits))return fail('validation','Choose valid attendance and guest changes.');
+  const dates=[...new Set([...Object.keys(edits),...Object.keys(guestEdits)])],limit=attendanceLimit();
+  if(dates.some(date=>!validDate(date)||date<own.start||own.end&&date>own.end||date>limit))return fail('date-outside-stay','Choose dates within your tenancy and no later than next month.');
+  if(Object.values(edits).some(value=>value!==null&&typeof value!=='boolean'))return fail('validation','Choose Present, Away or clear the date.');
+  if(Object.values(guestEdits).some(value=>!Number.isSafeInteger(value)||value<0||value>99))return fail('validation','Use a whole guest count from 0 to 99.');
+  const home=household(householdId),resident=home.residents.find(item=>item.id===own.residentId);
+  for(const [date,value]of Object.entries(edits)){if(value===null)delete resident.records[date];else resident.records[date]=value;}
+  for(const [date,value]of Object.entries(guestEdits)){if(value===0)delete resident.guests[date];else resident.guests[date]=value;}
+  return {ok:true,status:'saved',membership:membership(home,resident)};
+ }
+ function cleanDates(value,guest=false){if(value===undefined)return {};if(!object(value))throw new Error('Invalid dates.');const entries=Object.entries(value);if(entries.some(([date,item])=>!validDate(date)||(guest?(!Number.isSafeInteger(item)||item<0||item>99):typeof item!=='boolean')))throw new Error('Invalid date value.');return Object.fromEntries(entries.filter(([,item])=>!guest||item>0));}
+ function normalize(value){
+  if(value?.version!==1||!Array.isArray(value.households)||!value.households.length)throw new Error('Invalid recipient state.');
+  const homeIds=new Set(),invitationIds=new Set(),tokensSeen=new Set(),codesSeen=new Set();
+  return {version:1,households:value.households.map(home=>{
+   if(!identifier(home.id)||homeIds.has(home.id)||typeof home.name!=='string'||!home.name.trim()||typeof home.ownerName!=='string'||typeof home.setupIncomplete!=='boolean'||!Array.isArray(home.residents)||!object(home.accounts)||!Array.isArray(home.invitations))throw new Error('Invalid household.');homeIds.add(home.id);
+   const residentIds=new Set(),accountIds=new Set(),residents=home.residents.map(resident=>{if(!identifier(resident.id)||residentIds.has(resident.id)||typeof resident.name!=='string'||!resident.name.trim()||typeof resident.roomName!=='string'||!validDate(resident.start)||resident.end!=null&&(!validDate(resident.end)||resident.end<resident.start))throw new Error('Invalid resident.');residentIds.add(resident.id);return {id:resident.id,name:resident.name,roomName:resident.roomName,start:resident.start,end:resident.end||null,records:cleanDates(resident.records),guests:cleanDates(resident.guests,true)};});
+   const accounts=Object.fromEntries(Object.entries(home.accounts).map(([residentId,account])=>{if(!residentIds.has(residentId)||!identifier(account?.accountId)||accountIds.has(account.accountId)||!email(account.email))throw new Error('Invalid account link.');accountIds.add(account.accountId);return [residentId,{accountId:account.accountId,email:account.email.trim().toLowerCase(),linkedAt:timestamp(account.linkedAt)?account.linkedAt:null,invitationId:identifier(account.invitationId)?account.invitationId:null}];}));
+   const invitations=home.invitations.map(invitation=>{if(!identifier(invitation.id)||invitationIds.has(invitation.id)||invitation.householdId!==home.id||!residentIds.has(invitation.residentId)||!identifier(invitation.token)||tokensSeen.has(invitation.token)||typeof invitation.code!=='string'||!invitation.code.trim()||codesSeen.has(invitation.code.toUpperCase())||!timestamp(invitation.createdAt)||!timestamp(invitation.expiresAt)||Date.parse(invitation.expiresAt)<=Date.parse(invitation.createdAt)||!['active','expired','revoked','replaced','used'].includes(invitation.status))throw new Error('Invalid invitation.');invitationIds.add(invitation.id);tokensSeen.add(invitation.token);codesSeen.add(invitation.code.toUpperCase());return {id:invitation.id,householdId:home.id,residentId:invitation.residentId,token:invitation.token,code:invitation.code.toUpperCase(),createdAt:invitation.createdAt,expiresAt:invitation.expiresAt,status:invitation.status,...(identifier(invitation.usedBy)?{usedBy:invitation.usedBy}:{}),...(timestamp(invitation.usedAt)?{usedAt:invitation.usedAt}:{})};});
+   return {id:home.id,name:home.name,ownerName:home.ownerName,setupIncomplete:home.setupIncomplete,residents,accounts,invitations};
+  })};
+ }
+ function hydrate(value){try{state=normalize(value);return true;}catch{return false;}}
+ function finishSetup(householdId){const home=household(householdId);if(!home)return false;home.setupIncomplete=false;return true;}
+ function fixtures(){const descriptor=key=>{const inspected=inspectInvitation(tokens[key]);return {...inspected,token:tokens[key],code:inspected.invitation?.code||'',url:inspected.url||''};},maple=descriptor('maple');return {defaultInvitation:tokens.maple,defaultAccount:clone(defaultAccount),code:maple.code,url:maple.url,maple,cedar:descriptor('cedar'),expired:descriptor('expired'),revoked:descriptor('revoked'),used:descriptor('used'),linked:descriptor('linked'),accounts:{jay:clone(defaultAccount),maya:clone(mayaAccount)}};}
+ window.ownerRecipientData={inspectInvitation,accept,memberships,getMembership,saveAttendance,getState:()=>clone(state),hydrate,finishSetup,fixtures};
+})();
+</script>

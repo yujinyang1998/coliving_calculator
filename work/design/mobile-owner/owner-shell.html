@@ -18,7 +18,7 @@
 </div>
 <style>
 #owner-mobile-simple[hidden],#owner-bills-proposal[hidden] { display:none !important; }
-.ac-product { --ac-bg:light-dark(#f5f7f3,#141d19); --ac-paper:light-dark(#fff,#1b2821); --ac-ink:light-dark(#20372d,#edf3ee); --ac-muted:light-dark(#5e7065,#b0beb4); --ac-line:light-dark(#dfe7df,#3c4d41); --ac-accent:light-dark(#205d47,#b3dcc4); --ac-on:light-dark(#fff,#163c2c); --ac-soft:light-dark(#eaf2ec,#294333); --ac-warn:light-dark(#815a18,#e2bd78); --ac-warn-bg:light-dark(#faf1df,#30291e); --ac-danger:light-dark(#a22f2f,#f5a3a3); --ac-scrim:light-dark(#182e2366,#00000088); --ac-shadow:light-dark(#17352815,#00000035); color:var(--ac-ink); font:400 16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.ac-product { --ac-bg:light-dark(#f5f7f3,#141d19); --ac-paper:light-dark(#fff,#1b2821); --ac-ink:light-dark(#20372d,#edf3ee); --ac-muted:light-dark(#5e7065,#b0beb4); --ac-line:light-dark(#dfe7df,#3c4d41); --ac-accent:light-dark(#205d47,#b3dcc4); --ac-on:light-dark(#fff,#163c2c); --ac-soft:light-dark(#eaf2ec,#294333); --ac-warn:light-dark(#97681f,#e2bd78); --ac-warn-bg:light-dark(#faf4e7,#30291e); --ac-danger:light-dark(#a22f2f,#f5a3a3); --ac-scrim:light-dark(#182e2366,#00000088); --ac-shadow:light-dark(#17352815,#00000035); color:var(--ac-ink); font:400 16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 .ac-product * { box-sizing:border-box; }
 .ac-product [hidden] { display:none !important; }
 .ac-product .ac-stage { padding:28px 12px; }
@@ -215,7 +215,7 @@
 .ac-product .ac-history-caption { display:block; width:100%; min-height:48px; padding:6px 2px; border:1px solid var(--ac-line); border-radius:8px; color:var(--ac-muted); background:var(--ac-paper); text-align:center; }
 .ac-product .ac-history-caption strong { display:block; margin-top:3px; color:var(--ac-ink); font-size:12px; }
 .ac-product .ac-history-period[aria-pressed="true"] .ac-history-caption { background:var(--ac-soft); border-color:var(--ac-accent); }
-.ac-product .ac-breakdown { --ac-electricity:var(--ac-accent); --ac-water:light-dark(#547d93,#8cbace); --ac-gas:light-dark(#b18a55,#d4b279); --ac-refuse:light-dark(#86988b,#aebeb1); --ac-internet:light-dark(#967c91,#c6abc1); margin:24px 0 4px; }
+.ac-product .ac-breakdown { --ac-electricity:light-dark(#357454,#b3dcc4); --ac-water:light-dark(#698fba,#8cbace); --ac-gas:light-dark(#bf8b51,#d4b279); --ac-refuse:light-dark(#9182ad,#aebeb1); --ac-internet:light-dark(#7a8f87,#c6abc1); margin:24px 0 4px; }
 .ac-product .ac-breakdown-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:13px; }
 .ac-product .ac-breakdown-heading span { color:var(--ac-muted); font-size:12px; }
 .ac-product .ac-breakdown-stack { display:flex; width:100%; height:8px; border-radius:5px; background:var(--ac-soft); overflow:clip; margin-bottom:10px; }
@@ -499,6 +499,14 @@
   getExportData(){return structuredClone({formatVersion:1,sample:true,household:{name:app.name||'Household',currency:'SGD',timeZone:'Asia/Singapore'},people:members,periods:window.ownerMobileBills?.getExportData?.()||[],attendance:{records,guests,historicalCounts,audit},payments:window.ownerMobilePayments?.getExportData?.()||{records:[],context:{periods:[]}},preferences:window.ownerMobileSettings?.getState?.()||null,householdRules:window.ownerMobileRules?.getState?.()||null,peopleRooms:window.ownerMobilePeople?.getState?.()||null});},
   getAttendanceBlockers:scopedBlockers,
   getSavedAttendance(){return structuredClone(records);},
+  applyResidentAttendance(id,value){
+   const person=people.find(member=>member.id===id);if(!person||!value?.records||!value?.guests)return false;
+   const entries=Object.entries(value.records),guestEntries=Object.entries(value.guests),limit=window.ownerMobilePeriodStrip.bounds().maxMonth;
+   const eligible=day=>validRecordDate(day)&&day>=person.start&&(!person.end||day<=person.end)&&day.slice(0,7)<=limit;
+   if(entries.some(([day,present])=>!eligible(day)||typeof present!=='boolean')||guestEntries.some(([day,count])=>!eligible(day)||!validGuestCount(count)))return false;
+   records[id]=structuredClone(value.records);guests[id]=Object.fromEntries(guestEntries.filter(([,count])=>count>0));
+   window.ownerMobileBills?.guestsChanged?.();remember();return true;
+  },
   getHistoricalCounts(){return structuredClone(historicalCounts);},
   getHistoricalCountSnapshot(start,end,ids=people.map(member=>member.id)){const selected=new Set(ids.map(id=>typeof id==='number'?members[id]?.id:id));return structuredClone(historicalCounts.filter(record=>selected.has(record.personId)&&record.start===start&&record.end===end&&record.confirmed));},
   getSavedGuests(){return structuredClone(guests);},

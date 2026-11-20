@@ -61,10 +61,10 @@
   closeNotifications();const changed=state.activeId!==id;state.activeId=id;if(changed)showOnly(id,true);syncDrawers();if(changed)remember();return true;
  }
  function setupAppearance(app){return resolve(app?.settingsApi)?.getState?.()?.appearance;}
- function retainSetup(item,snapshot){item.snapshot=clone(snapshot);item.name=snapshot.name?.trim()||'New household';remember();}
+ function retainSetup(item,snapshot){item.snapshot=clone(snapshot);item.name=snapshot.name?.trim()||'New household';window.ownerMobileOnboardingDemo?.sync(item.id,snapshot);remember();}
  function mountCreated(item){
   if(apps.has(item.id))return apps.get(item.id);
-  const s=item.snapshot;if(!s?.finished)return null;
+  const s=item.snapshot;if(!s?.finished&&!s?.historical?.finalized)return null;
   const people=[...(s.livesHere?[{id:'setup-owner',name:'Alex',roomId:s.ownerStay.roomId,start:s.ownerStay.start}]:[]),...(s.residents||[])];
   const peopleState={version:1,serial:s.serial,rooms:clone(s.rooms),people:people.map(p=>({id:p.id,name:p.name,start:p.start,end:null,assignments:[{roomId:p.roomId,start:p.start,end:null}]})),accounts:{...clone(s.accounts||{}),...(s.livesHere?{'setup-owner':{accountId:'sample-alex',email:'alex@example.invalid',linkedAt:null}}:{})},invitations:clone(s.invitations||[]),inviteSerial:s.inviteSerial||0};
   const rosterPeople=people.map(p=>({id:p.id,name:p.name,label:p.id==='setup-owner'?'Alex (you)':p.name,room:s.rooms.find(r=>r.id===p.roomId)?.name||'',start:p.start,end:null,participates:true,isResident:true}));
@@ -76,6 +76,7 @@
   retainSetup(item,snapshot);
   if(!document.getElementById('owner-household-setup')?.hidden)window.ownerMobileSetup.close();
   const app=mountCreated(item);if(!app)return false;
+  window.ownerMobileOnboardingDemo?.finish(item.id,snapshot);
   state.activeId=app.id;showOnly(app.id,true);syncDrawers();remember();return true;
  }
  function completeLegacy(snapshot){
@@ -95,15 +96,15 @@
   const item={id:'setup-'+(++state.serial),name:'New household',snapshot:null};state.setups.push(item);
   if(!openSetup(item,originValue,true)){state.setups=state.setups.filter(entry=>entry!==item);return false;}syncDrawers();return item.id;
  }
- function resume(id,originValue){const item=state.setups.find(entry=>entry.id===id);if(item?.snapshot?.finished){mountCreated(item);return switchTo(id);}return item?openSetup(item,originValue,false):false;}
+ function resume(id,originValue){const item=state.setups.find(entry=>entry.id===id);if(item?.snapshot?.finished||item?.snapshot?.historical?.finalized){mountCreated(item);return switchTo(id);}return item?openSetup(item,originValue,false):false;}
  function handleAction(action,id,originValue){const app=context(originValue);if(!app)return false;if(action==='toggle'){expanded.has(app.id)?expanded.delete(app.id):expanded.add(app.id);syncDrawers();return true;}if(action==='switch')return switchTo(id);if(action==='create')return create(app.id);if(action==='resume')return resume(id,app.id);return false;}
- function restore(){for(const item of state.setups)if(item.snapshot?.finished)mountCreated(item);const id=apps.has(state.activeId)?state.activeId:'main';state.activeId=id;showOnly(id,false);syncDrawers();}
+ function restore(){for(const item of state.setups)if(item.snapshot?.finished||item.snapshot?.historical?.finalized)mountCreated(item);const id=apps.has(state.activeId)?state.activeId:'main';state.activeId=id;showOnly(id,false);syncDrawers();}
  register({id:'main',name:'Household',rootId:'owner-mobile-simple',billsRootId:'owner-bills-proposal',previewApi:'ownerMobilePreview',notificationsApi:'ownerMobileNotifications',settingsApi:'ownerMobileSettings'});
  register({id:'fern',name:'Fern House',rootId:'owner-mobile-fern',billsRootId:'owner-bills-fern',previewApi:'ownerFernPreview',notificationsApi:'ownerFernNotifications',settingsApi:'ownerFernSettings'});
  const legacy=window.ownerMobileSetup?.getLegacyState?.();
  if(legacy?.version===1&&(legacy.created||legacy.name?.trim())&&!state.setups.some(item=>item.id==='setup-legacy'))state.setups.push({id:'setup-legacy',name:legacy.name?.trim()||'New household',snapshot:clone(legacy)});
  window.addEventListener('openai:set_globals',event=>{const next=event.detail?.globals?.widgetState?.modelContent?.householdRegistry;if(next?.version!==1||!Array.isArray(next.setups)||JSON.stringify(next)===JSON.stringify(state)||window.ownerMobileSetup?.getContextId?.())return;const changed=next.activeId!==state.activeId;state=clone(next);if(changed)restore();else syncDrawers();});
- window.ownerMobileHouseholds={register,renderDrawer,handleAction,switchTo,create,resume,completeLegacy,restore,syncDrawers,getState,isActiveRoot(rootId){const app=[...apps.values()].find(app=>app.rootId===rootId||app.billsRootId===rootId);return !app||app.id===state.activeId;},getActiveId:()=>state.activeId,getActivePreview:()=>resolve(context(state.activeId)?.previewApi),getActiveRootId:()=>context(state.activeId)?.rootId,inspect(){return {state:getState(),contexts:[...apps.values()].map(({id,name,rootId,billsRootId,role})=>({id,name,rootId,billsRootId,role})),expanded:[...expanded],setupContextId:window.ownerMobileSetup?.getContextId?.()||null};}};
+ window.ownerMobileHouseholds={applyDemoAccess(id,home){const item=state.setups.find(value=>value.id===id);if(!item?.snapshot)return false;const s=item.snapshot;s.accounts||={};for(const [residentId,account]of Object.entries(home.accounts||{}))if(s.residents.some(person=>person.id===residentId))s.accounts[residentId]=clone(account);for(const incoming of home.invitations||[]){const old=s.invitations.find(value=>value.token===incoming.token);if(old)Object.assign(old,{status:incoming.status,usedBy:incoming.usedBy,usedAt:incoming.usedAt});else if(s.residents.some(person=>person.id===incoming.residentId))s.invitations.push(clone(incoming));}remember();return true;},register,renderDrawer,handleAction,switchTo,create,resume,completeLegacy,restore,syncDrawers,getState,isActiveRoot(rootId){const app=[...apps.values()].find(app=>app.rootId===rootId||app.billsRootId===rootId);return !app||app.id===state.activeId;},getActiveId:()=>state.activeId,getActivePreview:()=>resolve(context(state.activeId)?.previewApi),getActiveRootId:()=>context(state.activeId)?.rootId,inspect(){return {state:getState(),contexts:[...apps.values()].map(({id,name,rootId,billsRootId,role})=>({id,name,rootId,billsRootId,role})),expanded:[...expanded],setupContextId:window.ownerMobileSetup?.getContextId?.()||null};}};
  restore();
 })();
 </script>

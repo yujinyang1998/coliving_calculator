@@ -28,6 +28,9 @@ function render(input, output) {
   fs.writeFileSync(wrapper,fs.readFileSync(wrapper,'utf8').replace('sandbox="allow-scripts"','sandbox="allow-scripts allow-downloads"'));
 }
 render('owner-mobile.html', 'index.html');
+const lightReviewStart=fs.readFileSync(path.join(__dirname,'light-review-start.html'),'utf8');
+fs.writeFileSync(path.join(__dirname,'light-review.html'),lightReviewStart+'\n'+fragment);
+render('light-review.html','light-review-browser.html');
 const joinStart = fs.readFileSync(path.join(__dirname,'join-preview-start.html'),'utf8');
 fs.writeFileSync(path.join(__dirname,'join-preview.html'),fragment+'\n'+joinStart);
 render('join-preview.html','join-preview-browser.html');
@@ -68,7 +71,7 @@ const setupStart=fs.readFileSync(path.join(__dirname,'household-setup-preview-st
 fs.writeFileSync(path.join(__dirname,'household-setup-preview.html'),fragment+'\n'+setupStart);
 render('household-setup-preview.html','household-setup-preview-browser.html');
 const historicalStart=fs.readFileSync(path.join(__dirname,'historical-onboarding-preview-start.html'),'utf8');
-fs.writeFileSync(path.join(__dirname,'historical-onboarding-preview.html'),fragment+'\n'+historicalStart);
+fs.writeFileSync(path.join(__dirname,'historical-onboarding-preview.html'),lightReviewStart+'\n'+fragment+'\n'+historicalStart);
 render('historical-onboarding-preview.html','historical-onboarding-preview-browser.html');
 const switcherStart=fs.readFileSync(path.join(__dirname,'household-switcher-preview-start.html'),'utf8');
 fs.writeFileSync(path.join(__dirname,'household-switcher-preview.html'),fragment+'\n'+switcherStart);
